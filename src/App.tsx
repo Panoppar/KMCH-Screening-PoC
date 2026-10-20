@@ -1,0 +1,30 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { LanguageProvider } from './i18n/LanguageContext';
+import { ScreeningProvider } from './context/ScreeningContext';
+import { NavBar } from './components/layout/NavBar';
+import { Footer } from './components/layout/Footer';
+import { HomePage } from './pages/HomePage';
+import { ScreeningPage } from './pages/ScreeningPage';
+import { ResultsPage } from './pages/ResultsPage';
+import { StaffPage } from './pages/StaffPage';
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <ScreeningProvider>
+        <BrowserRouter>
+          <NavBar />
+          <main className="main-content">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/screening" element={<ScreeningPage />} />
+              <Route path="/results" element={<ResultsPage />} />
+              <Route path="/staff" element={<StaffPage />} />
+            </Routes>
+          </main>
+          <Footer />
+        </BrowserRouter>
+      </ScreeningProvider>
+    </LanguageProvider>
+  );
+}

@@ -1,0 +1,35 @@
+export interface CheckboxOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+export interface CheckboxGroupProps<T extends string> {
+  options: CheckboxOption<T>[];
+  value: T[];
+  onChange: (value: T[]) => void;
+  vertical?: boolean;
+}
+
+export function CheckboxGroup<T extends string>({ options, value, onChange, vertical }: CheckboxGroupProps<T>) {
+  function toggle(optValue: T) {
+    if (value.includes(optValue)) {
+      onChange(value.filter((v) => v !== optValue));
+    } else {
+      onChange([...value, optValue]);
+    }
+  }
+
+  return (
+    <div className={`option-group ${vertical ? 'vertical' : ''}`}>
+      {options.map((opt) => {
+        const selected = value.includes(opt.value);
+        return (
+          <label key={opt.value} className={`option-pill ${selected ? 'selected' : ''}`}>
+            <input type="checkbox" checked={selected} onChange={() => toggle(opt.value)} />
+            {opt.label}
+          </label>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+import type { StepId } from '../../types/screening';
+import { ConsentStep } from './steps/ConsentStep';
+import { DemographicsStep } from './steps/DemographicsStep';
+import { HistoryStep } from './steps/HistoryStep';
+import { CaregiverStep } from './steps/CaregiverStep';
+import { VaccinesStep } from './steps/VaccinesStep';
+import { AnthroStep } from './steps/AnthroStep';
+import { LifestyleStep } from './steps/LifestyleStep';
+import { TriageGatesStep } from './steps/TriageGatesStep';
+import { Phq9Step } from './steps/Phq9Step';
+import { AuditFullStep } from './steps/AuditFullStep';
+import { BarthelAdlStep } from './steps/BarthelAdlStep';
+import { OccRiskStep } from './steps/OccRiskStep';
+import { ReviewStep } from './steps/ReviewStep';
+
+/**
+ * Maps the current StepId (from the dynamic `requiredSteps` array) to its
+ * step component. Adding a new conditional module only requires: (1) a new
+ * StepId, (2) a trigger rule in utils/requiredSteps.ts, and (3) an entry
+ * here - CoreForm itself never needs to change.
+ */
+export function DynamicStepRenderer({ stepId }: { stepId: StepId }) {
+  switch (stepId) {
+    case 'consent':
+      return <ConsentStep />;
+    case 'demographics':
+      return <DemographicsStep />;
+    case 'history':
+      return <HistoryStep />;
+    case 'caregiver':
+      return <CaregiverStep />;
+    case 'vaccines':
+      return <VaccinesStep />;
+    case 'anthro':
+      return <AnthroStep />;
+    case 'lifestyle':
+      return <LifestyleStep />;
+    case 'triage-gates':
+      return <TriageGatesStep />;
+    case 'phq9':
+      return <Phq9Step />;
+    case 'audit-full':
+      return <AuditFullStep />;
+    case 'barthel-adl':
+      return <BarthelAdlStep />;
+    case 'occ-risk':
+      return <OccRiskStep />;
+    case 'review':
+      return <ReviewStep />;
+    default:
+      return null;
+  }
+}

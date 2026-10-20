@@ -1,0 +1,274 @@
+// Domain types for the KMCH proactive screening PoC.
+// Field names and value sets follow KMCH_Field_Screening_Form_v1.3_20261020
+// and the characteristic/service codes (C1-C10, SV1-SV12) defined in
+// KMCH_Risk_Screening_Care_Plan_IOC_v1.3 / KMCH_Screening_Criteria_for_Hospital_Review_v1.0.
+
+export type Language = 'th' | 'en';
+
+/** The two onboarding pathways required by the PoC. */
+export type Pathway = 'whole' | 'targeted';
+
+/** Targeted modules a user can request up front (subset exposed in the PoC). */
+export type TargetedModule = 'mental' | 'adl';
+
+export type Sex = 'male' | 'female';
+export type YesNo = 'yes' | 'no';
+export type YesNoUnknown = 'yes' | 'no' | 'unknown';
+
+export type EducationLevel = 'none' | 'primary_1_4' | 'primary_5_6' | 'above_primary';
+export type PersonType = 'student' | 'staff' | 'general';
+export type HelpWhenSick = 'always' | 'sometimes' | 'none';
+export type SelfcareAbility = 'none_needed' | 'can' | 'cannot';
+export type SmokingStatus = 'never' | 'former' | 'current';
+
+export type ChronicGroup =
+  | 'diabetes'
+  | 'hypertension'
+  | 'ckd'
+  | 'ihd'
+  | 'stroke'
+  | 'copd_asthma'
+  | 'cancer'
+  | 'other';
+
+export type VaccineAffectingCondition = 'immunocompromised' | 'asplenia' | 'thalassemia';
+
+export type Complication = 'eye' | 'kidney' | 'foot' | 'heart' | 'brain' | 'unknown';
+
+export type SelfcareTask =
+  | 'insulin'
+  | 'glucose_check'
+  | 'bp_check'
+  | 'wound_care'
+  | 'tube_feeding'
+  | 'other';
+
+export type OccHazardCategory = 'chemical' | 'biological' | 'radiation' | 'physical' | 'other_env';
+
+export type EmployerRiskLevel = 'acceptable' | 'low' | 'medium' | 'high' | 'very_high' | 'unknown';
+
+export interface ChildInCare {
+  id: string;
+  ageYears: number | null;
+}
+
+export type VaccineScreeningKey =
+  | 'influenza'
+  | 'td_tdap'
+  | 'pneumococcal'
+  | 'shingles'
+  | 'hpv_hepb'
+  | 'cervical_cancer'
+  | 'fit_colon'
+  | 'oral_screening'
+  | 'annual_dm_ht';
+
+export interface VaccineScreeningRecord {
+  key: VaccineScreeningKey;
+  status: 'done' | 'never' | 'unknown';
+  lastDate?: string;
+}
+
+/**
+ * The step identifiers that make up the dynamic form flow.
+ * `requiredSteps` in ScreeningState is always a subset+order of these,
+ * computed by `computeRequiredSteps` every time a trigger-relevant field changes.
+ */
+export type StepId =
+  | 'consent'
+  | 'demographics'
+  | 'history'
+  | 'caregiver'
+  | 'vaccines'
+  | 'anthro'
+  | 'lifestyle'
+  | 'triage-gates'
+  | 'phq9'
+  | 'audit-full'
+  | 'barthel-adl'
+  | 'occ-risk'
+  | 'review';
+
+/** Steps that belong to the mandatory Core Module (Feature 4, "Core Gateway"). */
+export const CORE_STEPS: StepId[] = [
+  'consent',
+  'demographics',
+  'history',
+  'caregiver',
+  'vaccines',
+  'anthro',
+  'lifestyle',
+  'triage-gates',
+];
+
+export interface ScreeningFormData {
+  // --- Consent (field-v1.3 sheet ก §1) ---
+  consentGiven: YesNo | null;
+
+  // --- Demographics (field-v1.3 sheet ก §2) ---
+  ageYears: number | null;
+  sex: Sex | null;
+  pregnant: YesNo | null;
+  gestationalWeeks: number | null;
+  educationLevel: EducationLevel | null;
+  personType: PersonType | null;
+  throughContract: YesNo | null;
+  employerName: string;
+  occupation: string;
+  subdistrict: string;
+  district: string;
+  childrenInCare: ChildInCare[];
+
+  // --- Health history (sheet ก §3) ---
+  chronicConditions: ChronicGroup[];
+  vaccineAffectingConditions: VaccineAffectingCondition[];
+  onDmHtMed: YesNo | null;
+  dmHtFollowup6m: YesNo | null;
+  complications: Complication[];
+  complicationNewThisMonth: YesNo | null;
+  familyHxDiabetes: YesNoUnknown | null;
+  medCount: number | null;
+  admit12m: number | null;
+  er12m: number | null;
+
+  // --- Caregiver & self-care (sheet ก §4) ---
+  liveAlone: YesNo | null;
+  helpWhenSick: HelpWhenSick | null;
+  selfcareTasks: SelfcareTask[];
+  selfcareAbility: SelfcareAbility | null;
+
+  // --- Vaccine / screening history (sheet ก §5) ---
+  vaccineHistory: VaccineScreeningRecord[];
+
+  // --- Anthropometrics (sheet ก §6) ---
+  weightKg: number | null;
+  heightCm: number | null;
+  /** Self-estimated; the staff station (sheet ค) re-measures and wins on conflict. */
+  waistCm: number | null;
+  /**
+   * Optional "last known reading" block. The protocol has BP/glucose measured
+   * at the staff station (sheet ค) or pulled from MedHIS, never self-reported
+   * on the field form - but a digital self-service portal commonly lets a
+   * returning patient volunteer their last known values so the engine can
+   * give a provisional pingpong color ahead of the in-person visit.
+   * Always tagged source=self_report and superseded by a station measurement.
+   */
+  lastFbs: number | null;
+  lastFastingAtLeast8h: YesNo | null;
+  lastHba1cPercent: number | null;
+  lastSbp: number | null;
+  lastDbp: number | null;
+
+  // --- Lifestyle: smoking + AUDIT-C (sheet ก §7) ---
+  smoking: SmokingStatus | null;
+  quitReady: YesNo | null;
+  /** AUDIT-C, 3 items, each 0-4 (sheet ก ข้อ 7.2 #1-3). */
+  auditC: [number | null, number | null, number | null];
+
+  // --- Mood 2Q (sheet ก §8) ---
+  mood2Q: [YesNo | null, YesNo | null];
+
+  // --- Triage gates that decide which extra sheets are handed out (sheet ก §9) ---
+  adlGateAnswer: YesNo | null; // 9.1
+  memoryGateAnswer: YesNo | 'unsure' | null; // 9.2
+  workGateAnswer: 'not_working' | 'no_exposure' | 'exposed' | null; // 9.3
+
+  // --- ข1: PHQ-9 (9Q), 9 items 0-3 ---
+  phq9: number[]; // length 9, -1 = unanswered
+
+  // --- ข2: AUDIT items 4-10, 7 items ---
+  auditFull: number[]; // length 7, -1 = unanswered
+
+  // --- ข3: Barthel ADL, 10 items ---
+  barthelRespondent: 'self' | 'relative' | null;
+  barthelItems: number[]; // length 10, -1 = unanswered, scored per item's own max
+
+  // --- ข4: occupational risk factors ---
+  occJobTitle: string;
+  occYears: number | null;
+  occHazards: OccHazardCategory[];
+  occRiskLevelEmployer: EmployerRiskLevel | null;
+}
+
+export interface OnboardingState {
+  pathway: Pathway | null;
+  targetedModule: TargetedModule | null;
+}
+
+export interface ScreeningState extends OnboardingState {
+  data: ScreeningFormData;
+  requiredSteps: StepId[];
+  currentStepIndex: number;
+  submitted: boolean;
+}
+
+// ---------- Recommendation engine output ----------
+
+export type ClinicalDomain =
+  | 'chronic'
+  | 'mental'
+  | 'adl'
+  | 'lifestyle'
+  | 'preventive'
+  | 'pediatric'
+  | 'care_coordination'
+  | 'other';
+
+export type TimeWindowCode = 'U0' | 'U1' | 'U2' | 'U3' | 'U4';
+
+export const TIME_WINDOW_ORDER: TimeWindowCode[] = ['U4', 'U3', 'U2', 'U1', 'U0'];
+
+export type CharacteristicCode =
+  | 'C1' | 'C2' | 'C3' | 'C4' | 'C5' | 'C6' | 'C7' | 'C8' | 'C9' | 'C10';
+
+export interface CharacteristicResult {
+  code: CharacteristicCode;
+  labelTh: string;
+  labelEn: string;
+  level: string; // e.g. 'S2' | 'white' | 'home_bound' | 'not_assessed' | 'not_eligible'
+  levelLabelTh: string;
+  levelLabelEn: string;
+  redFlag: boolean;
+}
+
+export interface RiskFlag {
+  code: string;
+  labelTh: string;
+  labelEn: string;
+  valueTh: string;
+  valueEn: string;
+}
+
+export interface CarePlanItem {
+  id: string;
+  svCode: string; // SV1-SV12 or 'NA' for "assess fully" items
+  serviceNameTh: string;
+  serviceNameEn: string;
+  unitTh: string;
+  unitEn: string;
+  timeWindow: TimeWindowCode;
+  intervalTh: string;
+  intervalEn: string;
+  triggeredBy: string[]; // rule_ids, kept for traceability (G3 / AC5)
+  domain: ClinicalDomain;
+  kmchAvailable: boolean;
+  referralTo?: string;
+  secondTier?: string;
+}
+
+export interface RedFlagAlert {
+  code: string;
+  messageTh: string;
+  messageEn: string;
+  ruleId: string;
+}
+
+export interface CarePlan {
+  hasRedFlag: boolean;
+  redFlags: RedFlagAlert[];
+  planTimeWindow: TimeWindowCode;
+  characteristics: CharacteristicResult[];
+  flags: RiskFlag[];
+  items: CarePlanItem[];
+  generatedAt: string;
+}

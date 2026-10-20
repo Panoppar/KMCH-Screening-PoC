@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KMCH Proactive Health Screening - PoC Documentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-orange: #F05A28;
+            --secondary-blue: #003366;
+            --accent-light-blue: #E6F0FA;
+            --text-dark: #333333;
+            --text-muted: #666666;
+            --bg-light: #F8F9FA;
+            --white: #FFFFFF;
+            --border-color: #E2E8F0;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        h1, h2, h3, h4 { color: var(--secondary-blue); font-weight: 600; }
+        h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+        h2 {
+            margin-top: 3rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--primary-orange);
+        }
+        h3 { margin-top: 1.75rem; }
+        code {
+            background: var(--accent-light-blue);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: var(--secondary-blue);
+            color: #e8f0ff;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        pre code { background: none; color: inherit; padding: 0; }
+
+        .navbar {
+            background-color: var(--white);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 3px solid var(--primary-orange);
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .navbar-brand { font-size: 1.25rem; font-weight: 600; color: var(--secondary-blue); }
+        .navbar-nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .navbar-nav a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .navbar-nav a:hover { color: var(--primary-orange); }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: var(--accent-light-blue);
+            color: var(--secondary-blue);
+        }
+        .badge.orange { background: #ffe6da; color: #d94a1c; }
+        .badge.red { background: #fdecea; color: #c0392b; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        th, td {
+            padding: 0.7rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            vertical-align: top;
+        }
+        th { background-color: var(--secondary-blue); color: var(--white); font-weight: 500; }
+        tr:last-child td { border-bottom: none; }
+
+        .status-box {
+            background: var(--white);
+            border-left: 4px solid var(--primary-orange);
+            border-radius: var(--radius-md);
+            padding: 1.25rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin: 1.25rem 0;
+        }
+        .status-box.warn { border-left-color: #b45309; background: #fff8ef; }
+
+        ul, ol { padding-left: 1.3rem; }
+        li { margin-bottom: 0.35rem; }
+
+        .toc {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .toc ol { margin: 0.5rem 0 0; }
+        .toc a { color: var(--secondary-blue); text-decoration: none; }
+        .toc a:hover { color: var(--primary-orange); }
+
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">📋 KMCH Screening PoC - Documentation</div>
+        <div class="navbar-nav">
+            <a href="index.html">Run the app</a>
+            <a href="README.md">README</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>KMCH Proactive Health Screening - PoC</h1>
+            <p style="color: var(--text-muted);">
+                Reference documentation for the React/TypeScript proof of concept built for the KMCH
+                Digital Healthcare Platform (SP693/SP695). Covers what was built, how the pieces fit
+                together, and what's intentionally mocked for this stage.
+            </p>
+        </header>
+
+        <div class="toc">
+            <strong>Contents</strong>
+            <ol>
+                <li><a href="#overview">Project overview &amp; goal</a></li>
+                <li><a href="#features">Core features</a></li>
+                <li><a href="#architecture">Technical architecture</a></li>
+                <li><a href="#state-machine">The dynamic step state machine</a></li>
+                <li><a href="#engine">Recommendation engine (C1-C10, SV1-SV12)</a></li>
+                <li><a href="#mock-data">Mock data &amp; API integration points</a></li>
+                <li><a href="#staff">Staff console</a></li>
+                <li><a href="#styling">Styling &amp; responsiveness</a></li>
+                <li><a href="#run">Running the project</a></li>
+                <li><a href="#limitations">Known simplifications &amp; PoC limitations</a></li>
+                <li><a href="#references">Reference documents</a></li>
+            </ol>
+        </div>
+
+        <h2 id="overview">1. Project overview &amp; goal</h2>
+        <p>
+            This PoC demonstrates <strong>functional screening triage</strong> for a proactive healthcare
+            screening portal aimed at hospital customers and patients. A user picks a language, chooses
+            between a <strong>Whole Health Screening</strong> or a <strong>Targeted Module Screening</strong>,
+            completes a mandatory Core Module, is dynamically routed through any risk-triggered sub-modules,
+            and receives a personal care plan filtered to what's clinically relevant to their chosen pathway -
+            with same-day "red flag" escalations always surfaced regardless of pathway.
+        </p>
+        <p>
+            A lightweight staff console shows the same-day referral queue a field team would act on.
+        </p>
+
+        <h2 id="features">2. Core features</h2>
+        <div class="grid">
+            <div class="card">
+                <h4>1. Language selection</h4>
+                <p>Thai / English, chosen before any form field is shown. Drives every screen via a single
+                translation dictionary.</p>
+            </div>
+            <div class="card">
+                <h4>2. Multi-step screening form</h4>
+                <p>13 step components, one per logical section of the field screening form (consent,
+                demographics, history, caregiver, vaccines, anthropometrics, lifestyle, triage gates, plus
+                conditional modules).</p>
+            </div>
+            <div class="card">
+                <h4>3. Conditional field visibility</h4>
+                <p>Fields hide/show based on prior answers - e.g. pregnancy only for sex=female, DM/HT
+                follow-up only if diabetes/hypertension is selected, employer name only if visiting via a
+                contract.</p>
+            </div>
+            <div class="card">
+                <h4>4. Whole vs. Targeted pathways</h4>
+                <p>Both pathways always run the mandatory Core Module first. Core-Module answers can force
+                extra modules into the flow even for a Targeted pathway, and the results view strictly
+                filters to the chosen module's domain plus any red flags.</p>
+            </div>
+            <div class="card">
+                <h4>5. Staff console</h4>
+                <p>Same-day referral queue derived from <code>KMCH_Screening_Criteria_for_Hospital_Review_v1.0</code>,
+                with an acknowledge action per case.</p>
+            </div>
+        </div>
+
+        <h2 id="architecture">3. Technical architecture</h2>
+        <p>React 19 + TypeScript + Vite 8, <code>react-router-dom</code> for page routing, hand-written CSS
+        (no UI framework) using the KMCH design tokens from <code>Design.html</code> (Kanit font, KMITL
+        orange <span class="badge orange">#F05A28</span> + Medical Blue <span class="badge">#003366</span>).</p>
+
+        <table>
+            <thead><tr><th>Path</th><th>Responsibility</th></tr></thead>
+            <tbody>
+                <tr><td><code>src/types/screening.ts</code></td><td>All form-state and recommendation-engine TypeScript interfaces/types</td></tr>
+                <tr><td><code>src/utils/requiredSteps.ts</code></td><td>Pure function computing the dynamic step array (the Core Gateway + trigger rules)</td></tr>
+                <tr><td><code>src/utils/carePlanEngine.ts</code></td><td>C1-C10 characteristic levels, risk flags, red-flag escalations, SV1-SV12 care plan items</td></tr>
+                <tr><td><code>src/utils/calculations.ts</code></td><td>BMI, waist-to-height ratio, Barthel/PHQ-9/AUDIT totals, Thai Diabetes Risk Score</td></tr>
+                <tr><td><code>src/context/ScreeningContext.tsx</code></td><td>Reducer-based state machine driving the whole form flow</td></tr>
+                <tr><td><code>src/data/</code></td><td>Service catalog (SV1-12), rule threshold tables, mock patient presets, shared option labels</td></tr>
+                <tr><td><code>src/hooks/useData.ts</code></td><td>Mock data-access layer; every function is a <code>TODO(api)</code> stand-in for a future Go REST call</td></tr>
+                <tr><td><code>src/components/form/steps/</code></td><td>One component per form step</td></tr>
+                <tr><td><code>src/components/results/</code></td><td><code>FilteredRecommendations</code> results dashboard</td></tr>
+                <tr><td><code>src/components/staff/</code></td><td>Staff console (red-flag queue)</td></tr>
+                <tr><td><code>src/i18n/</code></td><td>Translation dictionary + language context</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="state-machine">4. The dynamic step state machine</h2>
+        <p>
+            <code>ScreeningContext.tsx</code> holds a reducer with state shaped roughly as:
+        </p>
+        <pre><code>interface ScreeningState {
+  pathway: 'whole' | 'targeted' | null;
+  targetedModule: 'mental' | 'adl' | null;
+  data: ScreeningFormData;       // every field in the form
+  requiredSteps: StepId[];        // the CURRENT dynamic step order
+  currentStepIndex: number;
+  submitted: boolean;
+}</code></pre>
+        <p>
+            Every <code>UPDATE_FIELD</code> action re-runs <code>computeRequiredSteps(data, pathway, targetedModule)</code>
+            from <code>utils/requiredSteps.ts</code>, so <code>requiredSteps</code> always reflects the latest
+            answers in real time. The rules:
+        </p>
+        <ul>
+            <li>Every pathway always starts with the mandatory <strong>Core Module</strong> (consent,
+            demographics, history, caregiver, vaccines, anthropometrics, lifestyle, triage gates).</li>
+            <li>A positive mood-gate (2Q) answer forces the <strong>PHQ-9</strong> module in - even if the
+            user only asked for a Targeted "Daily Living" screening.</li>
+            <li>An AUDIT-C score over the sex-specific gate forces the full <strong>AUDIT</strong> module.</li>
+            <li>Age &ge; 60, or a positive ADL gate answer, forces the <strong>Barthel ADL</strong> module.</li>
+            <li>A work-exposure answer (or visiting via an employer contract) forces the
+            <strong>occupational risk</strong> module.</li>
+            <li>If the user chose a <strong>Targeted</strong> pathway, that module is guaranteed to be present
+            even if nothing in the Core Module would have triggered it on its own.</li>
+        </ul>
+        <p><code>DynamicStepRenderer.tsx</code> is a pure switch from <code>StepId</code> to its step
+        component - adding a new conditional module only requires a new <code>StepId</code>, a trigger rule,
+        and one new case there.</p>
+
+        <h2 id="engine">5. Recommendation engine (C1-C10, SV1-SV12)</h2>
+        <p>
+            <code>utils/carePlanEngine.ts</code> implements the characteristic/level/service model from the
+            IOC document: ten characteristics (<code>C1</code> health status through <code>C10</code>
+            scheduled/risk-specific services), each classified from the collected answers, feeding a rule
+            table that maps characteristic levels to one or more of twelve services (<code>SV1</code>-<code>SV12</code>),
+            a time window (<code>U0</code> routine &hellip; <code>U4</code> today), and a follow-up interval.
+        </p>
+        <table>
+            <thead><tr><th>Mechanism</th><th>What it does</th></tr></thead>
+            <tbody>
+                <tr><td>Pingpong 7-color classification (C2)</td><td>FBS / BP / HbA1c cut points -&gt; white&hellip;black, with "black" reserved for a diagnosed complication</td></tr>
+                <tr><td>Red flags</td><td>Self-harm ideation on PHQ-9 item 9, newly-found/unmanaged black pingpong, and bed-bound with no regular caregiver all raise a same-day escalation</td></tr>
+                <tr><td>Item de-duplication (P1/P2 rules)</td><td>The same service triggered by multiple rules collapses into one card using the fastest time window and the union of triggering rule IDs</td></tr>
+                <tr><td>Targeted filtering</td><td><code>filterCarePlanForPathway()</code> strictly limits the Targeted view to that module's domain, while always keeping same-day (<code>U4</code>) items visible</td></tr>
+            </tbody>
+        </table>
+        <p>Every generated care-plan item keeps a <code>triggeredBy</code> list of rule IDs (e.g.
+        <code>CR-C2-4</code>, <code>CR-C9-4</code>) for traceability, mirroring the IOC document's
+        acceptance criterion that every recommendation must be explainable.</p>
+
+        <h2 id="mock-data">6. Mock data &amp; API integration points</h2>
+        <p>
+            <code>src/hooks/useData.ts</code> is the only place that talks to "the backend." Every exported
+            function is async and already shaped like a real network call, with a <code>TODO(api)</code>
+            comment showing the intended Go REST endpoint:
+        </p>
+        <pre><code>// TODO(api): POST /api/screenings  { formData, pathway, targetedModule }
+submitScreening: (data, flags) =&gt; delay(buildCarePlan(data, flags))
+
+// TODO(api): GET /api/staff/red-flag-queue
+fetchRedFlagQueue: () =&gt; delay(redFlagQueueStore)</code></pre>
+        <p>
+            <code>src/data/mockPatients.ts</code> ships 11 realistic patient presets exercising different
+            branches of the rule engine - a healthy adult, the IOC &sect;5.3 vignette (complex chronic,
+            dependent), a bed-bound patient with and without a caregiver (red-flag contrast pair), a mental
+            health self-harm case, occupational exposure, pregnancy, a newly-found diabetic complication,
+            AUDIT Zone IV, polypharmacy, and children-in-care. They're reachable from the "Load a sample
+            record" link on the pathway screen and also seed the staff red-flag queue.
+        </p>
+
+        <h2 id="staff">7. Staff console</h2>
+        <p>
+            <code>/staff</code> shows the <strong>same-day referral queue</strong> (Section 2.1 of
+            <code>KMCH_Screening_Criteria_for_Hospital_Review_v1.0</code>): every mock patient whose care
+            plan carries a red flag, with the triggering rule ID and an "Acknowledge" action that records
+            who picked up the case.
+        </p>
+
+        <h2 id="styling">8. Styling &amp; responsiveness</h2>
+        <p>
+            <code>src/styles/theme.css</code> defines the KMCH design tokens (colors, radii, shadows) lifted
+            from <code>Design.html</code>; <code>src/styles/global.css</code> builds reusable primitives
+            (cards, buttons, option pills, tables, tabs, alerts) on top of them. Layout is responsive via
+            CSS grid auto-fit and a mobile breakpoint at 640px - verified down to a 390px-wide viewport.
+        </p>
+
+        <h2 id="run">9. Running the project</h2>
+        <pre><code>cd ScreeningPoC
+npm install
+npm run dev     # http://localhost:5173
+npm run build   # production build + full TypeScript check</code></pre>
+
+        <h2 id="limitations">10. Known simplifications &amp; PoC limitations</h2>
+        <div class="status-box warn">
+            <p style="margin:0;">These are deliberate PoC shortcuts, each marked with a <code>MOCK</code> or
+            <code>TODO</code> comment at the call site in <code>carePlanEngine.ts</code>:</p>
+        </div>
+        <ul>
+            <li><strong>Mini-Cog / MMSE (C7)</strong> and <strong>nursing-need assessment (C8)</strong> are
+            staff-administered in the real protocol and are not collected in the patient-facing form; the
+            engine marks them "pending station assessment" rather than guessing.</li>
+            <li><strong>8Q suicide-risk screen</strong> also requires a trained assessor; the self-harm item
+            on the patient-facing PHQ-9 (9Q) is used as a proxy trigger for the same-day escalation.</li>
+            <li><strong>Adolescent obesity (ages 15-19)</strong> should use the Dept. of Health
+            weight-for-height-for-age z-score tables; this PoC approximates with the adult BMI &ge; 25
+            cutoff.</li>
+            <li><strong>BP / fingerstick glucose</strong> are staff-measured in the field protocol; the
+            patient form offers an optional "last known reading" block instead, clearly marked
+            self-reported and superseded by the station measurement.</li>
+            <li>Several rules in the source documents are themselves marked <code>[P]</code> (team-proposed,
+            not yet panel-approved) - this PoC implements them as specified but they are not final clinical
+            guidance.</li>
+        </ul>
+
+        <h2 id="references">11. Reference documents</h2>
+        <ul>
+            <li><code>KMCH_Risk_Screening_Care_Plan_IOC_v1.3_20261020.md</code> - input/output/criteria spec for the C1-C10 / SV1-SV12 rule set</li>
+            <li><code>KMCH_Screening_Criteria_for_Hospital_Review_v1.0_20261020.docx</code> - the same rules written for clinical sign-off, including the same-day escalation table</li>
+            <li><code>KMCH_Field_Screening_Form_v1.3_20261020.docx</code> - the paper field form (sheets &#3585;, &#3586;1-&#3586;4, &#3588;, &#3591;) that the digital step components mirror</li>
+            <li><code>Design.html</code> - the KMCH visual design reference this app's theme is built from</li>
+        </ul>
+
+        <div class="footer">
+            KMCH Proactive Screening PoC &middot; Digital Healthcare Platform SP693/SP695
+        </div>
+    </div>
+
+</body>
+</html>
