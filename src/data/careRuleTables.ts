@@ -67,6 +67,7 @@ export function scoreBpForDrs(sbp: number | null, dbp: number | null): number {
 }
 
 export const OCC_HAZARD_LABELS: Record<string, { th: string; en: string }> = {
+  none: { th: 'ไม่มีข้อใดเลย', en: 'None of these' },
   chemical: { th: 'สารเคมีอันตราย', en: 'Hazardous chemicals' },
   biological: { th: 'จุลชีวันเป็นพิษ', en: 'Biological hazards' },
   radiation: { th: 'กัมมันตภาพรังสี', en: 'Radiation' },
@@ -75,13 +76,14 @@ export const OCC_HAZARD_LABELS: Record<string, { th: string; en: string }> = {
 };
 
 export const VACCINE_LABELS: Record<string, { th: string; en: string }> = {
-  influenza: { th: 'วัคซีนไข้หวัดใหญ่', en: 'Influenza vaccine' },
-  td_tdap: { th: 'วัคซีนบาดทะยัก-คอตีบ (Td/Tdap)', en: 'Tetanus-diphtheria (Td/Tdap)' },
-  pneumococcal: { th: 'วัคซีนปอดอักเสบ', en: 'Pneumococcal vaccine' },
+  influenza: { th: 'วัคซีนไข้หวัดใหญ่ (ปีนี้)', en: 'Influenza vaccine (this year)' },
+  td_tdap: { th: 'วัคซีนบาดทะยัก-คอตีบ (ภายใน 10 ปี)', en: 'Tetanus-diphtheria booster (within 10 years)' },
+  pneumococcal: { th: 'วัคซีนปอดอักเสบ', en: 'Pneumonia vaccine' },
   shingles: { th: 'วัคซีนงูสวัด', en: 'Shingles vaccine' },
-  hpv_hepb: { th: 'วัคซีน HPV / ตับอักเสบบี', en: 'HPV / Hepatitis B vaccine' },
-  cervical_cancer: { th: 'ตรวจมะเร็งปากมดลูก (HPV DNA/Pap)', en: 'Cervical cancer screening (HPV DNA/Pap)' },
-  fit_colon: { th: 'ตรวจเลือดในอุจจาระ (FIT)', en: 'Fecal immunochemical test (FIT)' },
-  oral_screening: { th: 'ตรวจคัดกรองช่องปาก', en: 'Oral cancer screening' },
-  annual_dm_ht: { th: 'ตรวจน้ำตาล/ความดันประจำปี', en: 'Annual glucose/BP screening' },
+  hpv_hepb: { th: 'วัคซีนตับอักเสบบี / HPV', en: 'Hepatitis B / HPV vaccine' },
+  cervical_cancer: { th: 'ตรวจมะเร็งปากมดลูก (ภายใน 5 ปี)', en: 'Cervical cancer test (within 5 years)' },
+  fit_colon: { th: 'ตรวจหาเลือดแฝงในอุจจาระ (ภายใน 2 ปี)', en: 'Hidden blood in stool test (within 2 years)' },
+  mammogram: { th: 'ตรวจเต้านมด้วยแมมโมแกรม (ภายใน 2 ปี)', en: 'Mammogram (within 2 years)' },
+  oral_screening: { th: 'ตรวจสุขภาพช่องปากกับทันตแพทย์ (ภายใน 1 ปี)', en: 'Dental check-up (within 1 year)' },
+  annual_dm_ht: { th: 'ตรวจน้ำตาล/ความดันประจำปี', en: 'Yearly blood sugar / blood pressure check' },
 };

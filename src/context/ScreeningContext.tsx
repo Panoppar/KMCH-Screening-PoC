@@ -79,7 +79,13 @@ function reducer(state: FullState, action: Action): FullState {
     case 'GO_TO_STEP':
       return { ...state, currentStepIndex: clampIndex(action.index, state.requiredSteps.length) };
     case 'SUBMIT_SUCCESS':
-      return { ...state, submitted: true, carePlan: action.carePlan };
+      // K5: caregiver-answered AD8 about an unregistered older person is never kept.
+      return {
+        ...state,
+        submitted: true,
+        carePlan: action.carePlan,
+        data: { ...state.data, elderSessions: [] },
+      };
     case 'RESET':
       return initialState();
     default:

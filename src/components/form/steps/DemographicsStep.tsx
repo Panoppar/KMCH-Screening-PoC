@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { Button } from '../../common/Button';
-import type { ChildInCare } from '../../../types/screening';
+import { SCHEME_LABELS } from '../../../data/planItems';
+import type { ChildInCare, CoverageScheme } from '../../../types/screening';
+
+const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
 
 /**
  * Feature 3 demo: fields are hidden rather than just disabled when not
@@ -16,6 +20,9 @@ export function DemographicsStep() {
   const { state, updateField } = useScreening();
   const d = state.data;
   const isTh = language === 'th';
+  const [hasChildren, setHasChildren] = useState<'yes' | 'no' | null>(
+    d.childrenInCare.length > 0 ? 'yes' : null,
+  );
 
   function addChild() {
     const child: ChildInCare = { id: `c-${Date.now()}`, ageYears: null };
@@ -115,6 +122,22 @@ export function DemographicsStep() {
         />
       </FormField>
 
+      <FormField
+        label={isTh ? 'สิทธิการรักษาของท่าน' : 'Your health coverage'}
+        hint={isTh ? 'ใช้บอกค่าใช้จ่ายในแผนดูแลสุขภาพเท่านั้น ไม่มีผลต่อการประเมินความเสี่ยง' : 'Used only to explain costs in your plan; it does not change your risk assessment'}
+      >
+        <RadioGroup
+          name="coverageScheme"
+          vertical
+          value={d.coverageScheme}
+          onChange={(v) => updateField('coverageScheme', v)}
+          options={SCHEME_KEYS.map((key) => ({
+            value: key,
+            label: key === 'unknown' ? (isTh ? 'ไม่ทราบ / ไม่แน่ใจ' : 'Not sure') : SCHEME_LABELS[key][language],
+          }))}
+        />
+      </FormField>
+
       <FormField label={t.fields.throughContract}>
         <RadioGroup
           name="throughContract"
@@ -138,6 +161,20 @@ export function DemographicsStep() {
         </FormField>
       )}
 
+      <FormField
+        label={isTh ? 'รหัสไปรษณีย์ที่พักอาศัย' : 'Home postal code'}
+        hint={isTh ? 'ใช้วางแผนบริการสุขภาพในพื้นที่เท่านั้น ไม่ต้องกรอกบ้านเลขที่' : 'Used only for area-level service planning; no street address needed'}
+      >
+        <input
+          type="text"
+          inputMode="numeric"
+          maxLength={5}
+          className="number-input"
+          value={d.postalCode}
+          onChange={(e) => updateField('postalCode', e.target.value.replace(/\D/g, '').slice(0, 5))}
+        />
+      </FormField>
+
       <FormField label={t.fields.occupation}>
         <input
           type="text"
@@ -148,7 +185,20 @@ export function DemographicsStep() {
       </FormField>
 
       <FormField label={isTh ? 'มีเด็กอายุ 0-14 ปีที่ท่านดูแลหรือไม่' : 'Do you care for any children aged 0-14?'}>
-        {d.childrenInCare.map((child) => (
+        <RadioGroup
+          name="hasChildren"
+          value={hasChildren}
+          onChange={(v) => {
+            setHasChildren(v);
+            if (v === 'no') updateField('childrenInCare', []);
+            if (v === 'yes' && d.childrenInCare.length === 0) addChild();
+          }}
+          options={[
+            { value: 'no', label: isTh ? 'ไม่มี' : 'No' },
+            { value: 'yes', label: isTh ? 'มี' : 'Yes' },
+          ]}
+        />
+        {hasChildren === 'yes' && d.childrenInCare.map((child) => (
           <div key={child.id} className="flex-row mt-1">
             <input
               type="number"
@@ -165,9 +215,11 @@ export function DemographicsStep() {
             </Button>
           </div>
         ))}
-        <Button variant="outline" size="sm" onClick={addChild} className="mt-2">
-          + {t.common.addItem}
-        </Button>
+        {hasChildren === 'yes' && (
+          <Button variant="outline" size="sm" onClick={addChild} className="mt-2">
+            + {isTh ? 'เพิ่มเด็กอีกคน' : 'Add another child'}
+          </Button>
+        )}
       </FormField>
     </div>
   );

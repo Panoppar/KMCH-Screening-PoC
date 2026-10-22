@@ -1,0 +1,49 @@
+import { useLanguage } from '../../../i18n/LanguageContext';
+import { AD8_INSTRUCTION, AD8_ITEMS, AD8_OPTIONS } from '../../../data/ad8Items';
+import type { Ad8Response } from '../../../types/screening';
+import { FormField } from '../../common/FormField';
+import { RadioGroup } from '../../common/RadioGroup';
+
+export interface Ad8QuestionsProps {
+  /** Unique radio-group prefix. */
+  name: string;
+  answers: Array<Ad8Response | null>;
+  onChange: (answers: Array<Ad8Response | null>) => void;
+  /** Reword the stem for a carer answering about someone else. */
+  about?: 'self' | 'other';
+}
+
+/** The 8 AD8 items. Wording is a placeholder until the official AD8-Thai text is licensed (data/ad8Items.ts). */
+export function Ad8Questions({ name, answers, onChange, about = 'self' }: Ad8QuestionsProps) {
+  const { language } = useLanguage();
+  const isTh = language === 'th';
+
+  function setAnswer(index: number, value: Ad8Response) {
+    const next = [...answers];
+    next[index] = value;
+    onChange(next);
+  }
+
+  const stem =
+    about === 'self'
+      ? isTh ? AD8_INSTRUCTION.th : AD8_INSTRUCTION.en
+      : isTh
+        ? `${AD8_INSTRUCTION.th.replace('มีการเปลี่ยนแปลง', 'ผู้สูงอายุมีการเปลี่ยนแปลง')}`
+        : AD8_INSTRUCTION.en.replace('has there been', 'has the older person shown');
+
+  return (
+    <div>
+      <p className="text-muted">{stem}</p>
+      {AD8_ITEMS.map((item, i) => (
+        <FormField key={item.id} label={`${i + 1}. ${isTh ? item.text.th : item.text.en}`}>
+          <RadioGroup
+            name={`${name}-${i}`}
+            value={answers[i]}
+            onChange={(v) => setAnswer(i, v)}
+            options={AD8_OPTIONS.map((o) => ({ value: o.value, label: isTh ? o.label.th : o.label.en }))}
+          />
+        </FormField>
+      ))}
+    </div>
+  );
+}

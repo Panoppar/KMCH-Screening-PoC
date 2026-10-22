@@ -4,9 +4,11 @@ import { CHRONIC_LABELS } from '../../../data/formOptionLabels';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
-import type { ChronicGroup } from '../../../types/screening';
+import { withExclusiveNone } from '../../../utils/exclusiveNone';
+import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../../../types/screening';
 
 const CHRONIC_KEYS: ChronicGroup[] = [
+  'none',
   'diabetes',
   'hypertension',
   'ckd',
@@ -24,6 +26,12 @@ export function HistoryStep() {
   const isTh = language === 'th';
 
   const hasDmOrHt = d.chronicConditions.includes('diabetes') || d.chronicConditions.includes('hypertension');
+  const vaccineConditionLabels: Record<VaccineAffectingCondition, string> = {
+    none: isTh ? 'ไม่มี' : 'None of these',
+    immunocompromised: isTh ? 'ภูมิคุ้มกันต่ำ (เช่น ใช้ยากดภูมิ ติดเชื้อเอชไอวี)' : 'Weak immunity (e.g. immune-suppressing drugs, HIV)',
+    asplenia: isTh ? 'ไม่มีม้าม / ตัดม้ามออก' : 'No spleen / spleen removed',
+    thalassemia: isTh ? 'ธาลัสซีเมีย' : 'Thalassemia',
+  };
 
   return (
     <div>
@@ -31,8 +39,38 @@ export function HistoryStep() {
         <CheckboxGroup
           vertical
           value={d.chronicConditions}
-          onChange={(v) => updateField('chronicConditions', v)}
+          onChange={(v) => updateField('chronicConditions', withExclusiveNone(d.chronicConditions, v, 'none'))}
           options={CHRONIC_KEYS.map((key) => ({ value: key, label: CHRONIC_LABELS[key][language] }))}
+        />
+      </FormField>
+
+      {d.chronicConditions.includes('other') && (
+        <FormField
+          label={isTh ? 'โรคอื่น ๆ คือโรคอะไร' : 'Which other condition?'}
+          hint={isTh ? 'เจ้าหน้าที่จะช่วยจัดกลุ่มโรคให้ภายหลัง' : 'Staff will help classify it later'}
+        >
+          <input
+            type="text"
+            className="text-input"
+            value={d.chronicOtherText}
+            onChange={(e) => updateField('chronicOtherText', e.target.value)}
+          />
+        </FormField>
+      )}
+
+      <FormField
+        label={isTh ? 'มีภาวะต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these? (affects vaccine advice)'}
+      >
+        <CheckboxGroup
+          vertical
+          value={d.vaccineAffectingConditions}
+          onChange={(v) =>
+            updateField('vaccineAffectingConditions', withExclusiveNone(d.vaccineAffectingConditions, v, 'none'))
+          }
+          options={(['none', 'immunocompromised', 'asplenia', 'thalassemia'] as VaccineAffectingCondition[]).map((key) => ({
+            value: key,
+            label: vaccineConditionLabels[key],
+          }))}
         />
       </FormField>
 
@@ -66,11 +104,13 @@ export function HistoryStep() {
               ]}
             />
           </FormField>
-          <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่' : 'Doctor has noted complications at'}>
+          <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
             <CheckboxGroup
+              vertical
               value={d.complications}
-              onChange={(v) => updateField('complications', v)}
+              onChange={(v) => updateField('complications', withExclusiveNone<Complication>(d.complications, v, 'none'))}
               options={[
+                { value: 'none', label: isTh ? 'ไม่มีโรคแทรกซ้อน' : 'No complications' },
                 { value: 'eye', label: isTh ? 'ตา' : 'Eye' },
                 { value: 'kidney', label: isTh ? 'ไต' : 'Kidney' },
                 { value: 'foot', label: isTh ? 'เท้า/แผล' : 'Foot/wound' },
@@ -80,7 +120,7 @@ export function HistoryStep() {
               ]}
             />
           </FormField>
-          {d.complications.some((c) => c !== 'unknown') && (
+          {d.complications.some((c) => c !== 'unknown' && c !== 'none') && (
             <FormField label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
               <RadioGroup
                 name="complicationNewThisMonth"

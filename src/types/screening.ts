@@ -17,11 +17,15 @@ export type YesNoUnknown = 'yes' | 'no' | 'unknown';
 
 export type EducationLevel = 'none' | 'primary_1_4' | 'primary_5_6' | 'above_primary';
 export type PersonType = 'student' | 'staff' | 'general';
+/** Treatment scheme (สิทธิการรักษา) - only used to explain costs, never in clinical rules. */
+export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'kmitl_group' | 'self' | 'unknown';
 export type HelpWhenSick = 'always' | 'sometimes' | 'none';
 export type SelfcareAbility = 'none_needed' | 'can' | 'cannot';
 export type SmokingStatus = 'never' | 'former' | 'current';
 
+/** `none` = the person explicitly answered "no chronic condition" (G1: an empty list means unanswered). */
 export type ChronicGroup =
+  | 'none'
   | 'diabetes'
   | 'hypertension'
   | 'ckd'
@@ -31,11 +35,12 @@ export type ChronicGroup =
   | 'cancer'
   | 'other';
 
-export type VaccineAffectingCondition = 'immunocompromised' | 'asplenia' | 'thalassemia';
+export type VaccineAffectingCondition = 'none' | 'immunocompromised' | 'asplenia' | 'thalassemia';
 
-export type Complication = 'eye' | 'kidney' | 'foot' | 'heart' | 'brain' | 'unknown';
+export type Complication = 'none' | 'eye' | 'kidney' | 'foot' | 'heart' | 'brain' | 'unknown';
 
 export type SelfcareTask =
+  | 'none'
   | 'insulin'
   | 'glucose_check'
   | 'bp_check'
@@ -43,7 +48,67 @@ export type SelfcareTask =
   | 'tube_feeding'
   | 'other';
 
-export type OccHazardCategory = 'chemical' | 'biological' | 'radiation' | 'physical' | 'other_env';
+/** Where the person works (asked with the occupational-risk sheet). */
+export type OccWorkSetting = 'factory' | 'agriculture' | 'construction' | 'healthcare' | 'service' | 'other';
+
+/** Factory product group, matching the OCC-C1..C13 modules of the service-package sheet. */
+export type OccIndustry =
+  | 'plastic_rubber'
+  | 'metal'
+  | 'can_food_beverage'
+  | 'chemical_paint_print'
+  | 'textile_leather'
+  | 'automotive'
+  | 'electronics'
+  | 'mineral_glass_cement'
+  | 'wood_furniture'
+  | 'auto_repair_laundry'
+  | 'recycling_waste'
+  | 'jewelry'
+  | 'other_industry';
+
+/** Which chemicals, when the person ticks "chemical" as an exposure. */
+export type OccChemical =
+  | 'herbicide'
+  | 'insecticide'
+  | 'fungicide_other_pesticide'
+  | 'solvent_paint'
+  | 'acid_alkali'
+  | 'heavy_metal'
+  | 'dust_silica'
+  | 'welding_fume'
+  | 'formaldehyde'
+  | 'other_chemical';
+
+export type OccPhysical = 'noise' | 'heat' | 'vibration' | 'cold';
+
+/** Why the person may need a medical certificate / health-check result. */
+export type CertPurpose = 'none' | 'driving_license' | 'study' | 'job';
+
+/** AD8 answer: change from before because of thinking / memory, no change, or unsure. */
+export type Ad8Response = 'yes_change' | 'no_change' | 'na_dont_know';
+
+export type ElderRelation = 'spouse' | 'child' | 'other_relative' | 'paid_carer' | 'other';
+export type ContactFrequency = 'daily' | 'several_weekly' | 'weekly' | 'less_weekly';
+export type KnownYears = 'lt1' | '1_5' | 'gt5';
+
+/**
+ * One caregiver-answered AD8 round about an older person who is not
+ * registered (cognitive module path A, agreement K5). It lives only in the
+ * browser while the form is open: the result is turned into a recommendation
+ * and these answers are discarded on submit.
+ */
+export interface ElderSession {
+  id: string;
+  ageYears: number | null;
+  relation: ElderRelation | null;
+  contactFreq: ContactFrequency | null;
+  knownYears: KnownYears | null;
+  aware: YesNo | null;
+  ad8: Array<Ad8Response | null>; // length 8
+}
+
+export type OccHazardCategory = 'none' | 'chemical' | 'biological' | 'radiation' | 'physical' | 'other_env';
 
 export type EmployerRiskLevel = 'acceptable' | 'low' | 'medium' | 'high' | 'very_high' | 'unknown';
 
@@ -60,6 +125,7 @@ export type VaccineScreeningKey =
   | 'hpv_hepb'
   | 'cervical_cancer'
   | 'fit_colon'
+  | 'mammogram'
   | 'oral_screening'
   | 'annual_dm_ht';
 
@@ -79,6 +145,7 @@ export type StepId =
   | 'demographics'
   | 'history'
   | 'caregiver'
+  | 'elder-check'
   | 'vaccines'
   | 'anthro'
   | 'lifestyle'
@@ -86,6 +153,7 @@ export type StepId =
   | 'phq9'
   | 'audit-full'
   | 'barthel-adl'
+  | 'ad8-self'
   | 'occ-risk'
   | 'review';
 
@@ -95,6 +163,7 @@ export const CORE_STEPS: StepId[] = [
   'demographics',
   'history',
   'caregiver',
+  'elder-check',
   'vaccines',
   'anthro',
   'lifestyle',
@@ -112,15 +181,20 @@ export interface ScreeningFormData {
   gestationalWeeks: number | null;
   educationLevel: EducationLevel | null;
   personType: PersonType | null;
+  coverageScheme: CoverageScheme | null;
   throughContract: YesNo | null;
   employerName: string;
   occupation: string;
+  /** 5-digit postal code; area-level planning only (G6), never an individual risk input. */
+  postalCode: string;
   subdistrict: string;
   district: string;
   childrenInCare: ChildInCare[];
 
   // --- Health history (sheet ก §3) ---
   chronicConditions: ChronicGroup[];
+  /** Free text for "other"; does not count as a chronic group until staff map it (IOC agreement 12). */
+  chronicOtherText: string;
   vaccineAffectingConditions: VaccineAffectingCondition[];
   onDmHtMed: YesNo | null;
   dmHtFollowup6m: YesNo | null;
@@ -188,6 +262,31 @@ export interface ScreeningFormData {
   occYears: number | null;
   occHazards: OccHazardCategory[];
   occRiskLevelEmployer: EmployerRiskLevel | null;
+  occWorkSetting: OccWorkSetting | null;
+  occIndustries: OccIndustry[];
+  occIndustryOther: string;
+  occChemicals: OccChemical[];
+  occChemicalOther: string;
+  occPhysical: OccPhysical[];
+
+  // --- Medical certificate / pre-study or pre-work check (asked of everyone) ---
+  healthCertPurposes: CertPurpose[];
+
+  // --- Cognitive module (Cognitive Screening Spec v1.0) ---
+  /** E1: looks after / is close to someone aged 60+. */
+  elderInCare: YesNo | null;
+  /** Path A rounds; cleared on submit (K5). */
+  elderSessions: ElderSession[];
+  /** Path B: the person's own AD8 (age 60+ or memory concern), cut-off >= 2. */
+  ad8Self: Array<Ad8Response | null>;
+  // Entered by staff (paper Mini-Cog / MMSE, imported by OCR) - not asked in the portal.
+  minicogWordlist: number | null;
+  minicogRecall: number | null;
+  minicogClock: number | null;
+  /** Path D: AD8 answered by a relative who came along, cut-off >= 3. */
+  ad8InformantRelation: ElderRelation | null;
+  ad8Informant: Array<Ad8Response | null>;
+  mmseTotal: number | null;
 }
 
 export interface OnboardingState {
@@ -239,21 +338,62 @@ export interface RiskFlag {
   valueEn: string;
 }
 
+/**
+ * One sub-service of the plan (IOC P8): the same `key` coming from several
+ * rules is a single item with the fastest window and every triggering rule.
+ */
 export interface CarePlanItem {
   id: string;
-  svCode: string; // SV1-SV12 or 'NA' for "assess fully" items
-  serviceNameTh: string;
-  serviceNameEn: string;
-  unitTh: string;
-  unitEn: string;
+  /** plan_item_key, looked up in data/planItems.ts */
+  key: string;
+  svCode: string; // SV1-SV12
+  /** Distinguishes repeated per-person items (one per child in care). */
+  instance?: string;
   timeWindow: TimeWindowCode;
   intervalTh: string;
   intervalEn: string;
   triggeredBy: string[]; // rule_ids, kept for traceability (G3 / AC5)
-  domain: ClinicalDomain;
-  kmchAvailable: boolean;
-  referralTo?: string;
-  secondTier?: string;
+  domains: ClinicalDomain[];
+  /** Child's age for per-child items (CR-C10-CHILD). */
+  param?: number;
+}
+
+export type ElderRecommendation = 'memory_check' | 'none' | 'incomplete' | 'blocked';
+
+export interface ElderOutcome {
+  id: string;
+  recommendation: ElderRecommendation;
+  /** Contact less than weekly: the result may be less accurate (6.2 step 3c). */
+  infrequentContact: boolean;
+}
+
+/** Staff view of the person's own cognitive screening (paths B-E). */
+export interface CognitiveSummary {
+  level: 'not_eligible' | 'not_assessed' | 'L0' | 'L1' | 'L2';
+  ad8Self: number | null;
+  ad8Informant: number | null;
+  minicogTotal: number | null;
+  minicogWordlist: number | null;
+  minicogRecall: number | null;
+  minicogClock: number | null;
+  mmseTotal: number | null;
+  mmseAbnormal: boolean | null;
+}
+
+/** Raw colour/level of each component, kept so the patient wording can be specific. */
+export interface PlanSignals {
+  glucose: 'normal' | 'slightly_high' | 'high' | 'very_high' | 'not_assessed';
+  bp: 'normal' | 'slightly_high' | 'high' | 'very_high' | 'not_assessed';
+  /** On treatment and inside target range. */
+  controlled: boolean;
+  hasComplication: boolean;
+  fbs: number | null;
+  sbp: number | null;
+  dbp: number | null;
+  bmi: number | null;
+  c9Level: string;
+  auditZone: string;
+  eligibleForCognitiveScreen: boolean;
 }
 
 export interface RedFlagAlert {
@@ -270,5 +410,10 @@ export interface CarePlan {
   characteristics: CharacteristicResult[];
   flags: RiskFlag[];
   items: CarePlanItem[];
+  signals: PlanSignals;
+  cognitive: CognitiveSummary;
+  /** Caregiver-side outcomes of path A (no scores, no identity - K5). */
+  elder: ElderOutcome[];
+  c1Status: 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
   generatedAt: string;
 }

@@ -4,6 +4,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { useData } from '../../../hooks/useData';
 import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS } from '../../../data/formOptionLabels';
+import { SCHEME_LABELS } from '../../../data/planItems';
 import { CORE_STEPS } from '../../../types/screening';
 import { Button } from '../../common/Button';
 import { Alert } from '../../common/Alert';
@@ -42,7 +43,11 @@ export function ReviewStep() {
       isTh ? 'โรคประจำตัว' : 'Chronic conditions',
       d.chronicConditions.length
         ? d.chronicConditions.map((c) => CHRONIC_LABELS[c][language]).join(', ')
-        : t.common.none,
+        : '-',
+    ],
+    [
+      isTh ? 'สิทธิการรักษา' : 'Health coverage',
+      d.coverageScheme ? SCHEME_LABELS[d.coverageScheme][language] : '-',
     ],
     [isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications', d.medCount != null ? String(d.medCount) : '-'],
     [isTh ? 'อยู่คนเดียว' : 'Lives alone', d.liveAlone === 'yes' ? t.common.yes : d.liveAlone === 'no' ? t.common.no : '-'],

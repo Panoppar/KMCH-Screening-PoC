@@ -11,9 +11,18 @@ function applicableKeys(ageYears: number | null, sex: string | null): VaccineScr
   if ((ageYears ?? 0) >= 50) keys.push('pneumococcal', 'shingles');
   if (sex === 'female' && (ageYears ?? 0) >= 30 && (ageYears ?? 0) <= 59) keys.push('cervical_cancer');
   if ((ageYears ?? 0) >= 50 && (ageYears ?? 0) <= 70) keys.push('fit_colon');
+  if (sex === 'female' && (ageYears ?? 0) >= 40 && (ageYears ?? 0) <= 69) keys.push('mammogram');
   if ((ageYears ?? 0) >= 40) keys.push('oral_screening');
   if ((ageYears ?? 0) >= 35) keys.push('annual_dm_ht');
   return keys;
+}
+
+const VACCINE_KEYS: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'pneumococcal', 'shingles', 'hpv_hepb'];
+
+/** "Had it" reads differently for a vaccine than for a test. */
+function doneLabel(key: VaccineScreeningKey, isTh: boolean): string {
+  if (VACCINE_KEYS.includes(key)) return isTh ? 'เคยฉีดแล้ว' : 'Had it';
+  return isTh ? 'เคยตรวจแล้ว' : 'Had it';
 }
 
 export function VaccinesStep() {
@@ -42,7 +51,7 @@ export function VaccinesStep() {
           <thead>
             <tr>
               <th>{isTh ? 'รายการ' : 'Item'}</th>
-              <th>{isTh ? 'เคยได้ / ไม่เคย / ไม่ทราบ' : 'Done / Never / Unknown'}</th>
+              <th>{isTh ? 'เคยทำตามช่วงเวลาที่แนะนำหรือไม่' : 'Done within the recommended time?'}</th>
             </tr>
           </thead>
           <tbody>
@@ -55,7 +64,7 @@ export function VaccinesStep() {
                     value={getStatus(key)}
                     onChange={(v) => setStatus(key, v)}
                     options={[
-                      { value: 'done', label: isTh ? 'เคยได้' : 'Done' },
+                      { value: 'done', label: doneLabel(key, isTh) },
                       { value: 'never', label: isTh ? 'ไม่เคย' : 'Never' },
                       { value: 'unknown', label: t.common.unknown },
                     ]}

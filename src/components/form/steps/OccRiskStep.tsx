@@ -4,9 +4,10 @@ import { OCC_HAZARD_LABELS } from '../../../data/careRuleTables';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
+import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import type { OccHazardCategory } from '../../../types/screening';
 
-const HAZARD_KEYS: OccHazardCategory[] = ['chemical', 'biological', 'radiation', 'physical', 'other_env'];
+const HAZARD_KEYS: OccHazardCategory[] = ['none', 'chemical', 'biological', 'radiation', 'physical', 'other_env'];
 
 export function OccRiskStep() {
   const { language, t } = useLanguage();
@@ -37,7 +38,7 @@ export function OccRiskStep() {
         <CheckboxGroup
           vertical
           value={d.occHazards}
-          onChange={(v) => updateField('occHazards', v)}
+          onChange={(v) => updateField('occHazards', withExclusiveNone(d.occHazards, v, 'none'))}
           options={HAZARD_KEYS.map((key) => ({ value: key, label: OCC_HAZARD_LABELS[key][language] }))}
         />
       </FormField>

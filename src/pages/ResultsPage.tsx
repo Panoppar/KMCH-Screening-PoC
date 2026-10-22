@@ -24,6 +24,7 @@ export function ResultsPage() {
       <div className="form-container">
         <FilteredRecommendations
           plan={state.carePlan}
+          data={state.data}
           pathway={state.pathway}
           targetedModule={state.targetedModule}
         />

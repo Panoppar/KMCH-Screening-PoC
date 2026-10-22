@@ -10,6 +10,8 @@ import { TriageGatesStep } from './steps/TriageGatesStep';
 import { Phq9Step } from './steps/Phq9Step';
 import { AuditFullStep } from './steps/AuditFullStep';
 import { BarthelAdlStep } from './steps/BarthelAdlStep';
+import { ElderCheckStep } from './steps/ElderCheckStep';
+import { Ad8SelfStep } from './steps/Ad8SelfStep';
 import { OccRiskStep } from './steps/OccRiskStep';
 import { ReviewStep } from './steps/ReviewStep';
 
@@ -29,6 +31,8 @@ export function DynamicStepRenderer({ stepId }: { stepId: StepId }) {
       return <HistoryStep />;
     case 'caregiver':
       return <CaregiverStep />;
+    case 'elder-check':
+      return <ElderCheckStep />;
     case 'vaccines':
       return <VaccinesStep />;
     case 'anthro':
@@ -43,6 +47,8 @@ export function DynamicStepRenderer({ stepId }: { stepId: StepId }) {
       return <AuditFullStep />;
     case 'barthel-adl':
       return <BarthelAdlStep />;
+    case 'ad8-self':
+      return <Ad8SelfStep />;
     case 'occ-risk':
       return <OccRiskStep />;
     case 'review':

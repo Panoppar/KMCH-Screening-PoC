@@ -1,10 +1,13 @@
 // Pure, side-effect-free clinical rule engine translating a filled-in
 // ScreeningFormData into the C1-C10 characteristic levels, risk flags,
-// red-flag escalations, and SV1-SV12 care plan items described in
-// KMCH_Risk_Screening_Care_Plan_IOC_v1.3 (sections 3-4) and the Hospital
-// Review criteria document. Simplifications made for this PoC (e.g. the
-// weight-for-height z-score table for 15-19y, and MMSE/Mini-Cog which are
-// staff-administered) are called out inline with TODO/MOCK comments.
+// red-flag escalations, and care plan items described in
+// KMCH_Risk_Screening_Care_Plan_IOC_v1.3.1 (sections 3-4). Each rule expands
+// into sub-services (`plan_item_key`, data/ruleItems.ts) that are merged by
+// key (P8). Turning those items into KMCH services, prices and wording is the
+// display layer's job (utils/carePlanDisplay.ts, Display Spec S8-S12).
+// Simplifications made for this PoC (e.g. the weight-for-height z-score table
+// for 15-19y, and MMSE/Mini-Cog which are staff-administered) are called out
+// inline with TODO/MOCK comments.
 
 import {
   AUDIT_ZONES,
@@ -12,16 +15,20 @@ import {
   BARTHEL_BANDS,
   PHQ9_BANDS,
 } from '../data/careRuleTables';
-import { SERVICE_CATALOG } from '../data/serviceCatalog';
+import { PLAN_ITEMS } from '../data/planItems';
+import { RULE_ITEMS, type ItemContext, type Organ, type RuleItem } from '../data/ruleItems';
 import type {
   CarePlan,
   CarePlanItem,
   CharacteristicResult,
+  ChronicGroup,
   ClinicalDomain,
+  PlanSignals,
   RedFlagAlert,
   RiskFlag,
   ScreeningFormData,
   TimeWindowCode,
+  VaccineScreeningKey,
 } from '../types/screening';
 import { TIME_WINDOW_ORDER } from '../types/screening';
 import {
@@ -32,9 +39,13 @@ import {
   computeThaiDrs,
   computeWaistHeightRatio,
 } from './calculations';
+import { assessCognition, elderOutcome } from './cognitive';
+import { isFluRiskGroup } from './eligibility';
 
 type PingpongColor =
   | 'white' | 'light_green' | 'dark_green' | 'yellow' | 'orange' | 'red' | 'black' | 'not_assessed';
+
+type ComponentColor = Exclude<PingpongColor, 'not_assessed' | 'black' | 'dark_green'>;
 
 const PINGPONG_LABELS: Record<PingpongColor, { th: string; en: string }> = {
   white: { th: 'ขาว', en: 'White' },
@@ -58,7 +69,7 @@ const COLOR_SEVERITY: Record<Exclude<PingpongColor, 'not_assessed'>, number> = {
 };
 
 /** Section 3.2 cut points; HbA1c only breaks ties when FBS is unavailable. */
-function classifyFromFbs(fbs: number): Exclude<PingpongColor, 'not_assessed' | 'black'> {
+function classifyFromFbs(fbs: number): ComponentColor {
   if (fbs < 100) return 'white';
   if (fbs <= 125) return 'light_green';
   if (fbs <= 154) return 'yellow';
@@ -66,7 +77,7 @@ function classifyFromFbs(fbs: number): Exclude<PingpongColor, 'not_assessed' | '
   return 'red';
 }
 
-function classifyFromBp(sbp: number, dbp: number): Exclude<PingpongColor, 'not_assessed' | 'black'> {
+function classifyFromBp(sbp: number, dbp: number): ComponentColor {
   if (sbp < 120 && dbp < 80) return 'white';
   if (sbp <= 139 && dbp <= 89) return 'light_green';
   if (sbp <= 159 && dbp <= 99) return 'yellow';
@@ -74,30 +85,44 @@ function classifyFromBp(sbp: number, dbp: number): Exclude<PingpongColor, 'not_a
   return 'red';
 }
 
-function classifyFromHba1c(hba1c: number): Exclude<PingpongColor, 'not_assessed' | 'black' | 'white' | 'light_green'> {
+function classifyFromHba1c(hba1c: number): ComponentColor {
   if (hba1c < 7) return 'yellow';
   if (hba1c <= 8) return 'orange';
   return 'red';
 }
 
 interface PingpongResult {
+  /** Colour the rules act on (CR-C2-*). */
   color: PingpongColor;
+  hasComplication: boolean;
   hasNewOrUnmanagedComplication: boolean;
   fbsUsable: boolean;
+  fbsColor: ComponentColor | null;
+  bpColor: ComponentColor | null;
+  hba1cColor: ComponentColor | null;
+  /** FBS >= 126 in someone with no diabetes diagnosis -> confirm first (CR-C2-6). */
+  undiagnosedHighGlucose: boolean;
 }
 
 function classifyPingpong(data: ScreeningFormData): PingpongResult {
-  const hasComplication = data.complications.some((c) => c !== 'unknown');
+  const hasComplication = data.complications.some((c) => c !== 'unknown' && c !== 'none');
   const fbsUsable = data.lastFbs != null && data.lastFastingAtLeast8h === 'yes';
-  const candidates: Exclude<PingpongColor, 'not_assessed' | 'black'>[] = [];
+  const hasDm = data.chronicConditions.includes('diabetes');
 
-  if (fbsUsable && data.lastFbs != null) candidates.push(classifyFromFbs(data.lastFbs));
-  if (data.lastSbp != null && data.lastDbp != null) {
-    candidates.push(classifyFromBp(data.lastSbp, data.lastDbp));
-  }
-  if (!fbsUsable && data.lastHba1cPercent != null) {
-    candidates.push(classifyFromHba1c(data.lastHba1cPercent));
-  }
+  const fbsColor = fbsUsable && data.lastFbs != null ? classifyFromFbs(data.lastFbs) : null;
+  const bpColor =
+    data.lastSbp != null && data.lastDbp != null ? classifyFromBp(data.lastSbp, data.lastDbp) : null;
+  const hba1cColor =
+    !fbsUsable && data.lastHba1cPercent != null ? classifyFromHba1c(data.lastHba1cPercent) : null;
+
+  const undiagnosedHighGlucose = !hasDm && fbsUsable && (data.lastFbs ?? 0) >= 126;
+
+  // A single high sugar reading in someone not yet diagnosed does not make
+  // them a "patient" (IOC 3.2): the glucose part waits for the confirm test.
+  const candidates: ComponentColor[] = [];
+  if (fbsColor && !undiagnosedHighGlucose) candidates.push(fbsColor);
+  if (bpColor) candidates.push(bpColor);
+  if (hba1cColor && !undiagnosedHighGlucose) candidates.push(hba1cColor);
 
   // "On medication and controlled" overrides light_green with dark_green (same numeric band).
   let color: PingpongColor;
@@ -114,7 +139,16 @@ function classifyPingpong(data: ScreeningFormData): PingpongResult {
     hasComplication &&
     (data.complicationNewThisMonth === 'yes' || data.dmHtFollowup6m === 'no');
 
-  return { color, hasNewOrUnmanagedComplication, fbsUsable };
+  return {
+    color,
+    hasComplication,
+    hasNewOrUnmanagedComplication,
+    fbsUsable,
+    fbsColor,
+    bpColor,
+    hba1cColor,
+    undiagnosedHighGlucose,
+  };
 }
 
 type BarthelLevel = 'social' | 'home_bound' | 'bed_bound' | 'not_assessed' | 'not_eligible';
@@ -171,14 +205,26 @@ function classifyC9(
 
 type C1Status = 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
 
-function classifyC1(chronicCount: number, pingpong: PingpongColor, barthel: BarthelLevel): C1Status {
+/**
+ * IOC 3.1 C1. Two deliberate choices beyond the table:
+ *  - S1 ("healthy") needs the explicit answer "no chronic condition" (G1).
+ *  - A diagnosed condition with readings in the white / light-green band is S2
+ *    (the table leaves that combination undefined; falling to S0 would drop
+ *    their routine follow-up).
+ */
+function classifyC1(
+  chronicCount: number,
+  chronicNone: boolean,
+  pingpong: PingpongColor,
+  barthel: BarthelLevel,
+): C1Status {
   const dependent = barthel === 'home_bound' || barthel === 'bed_bound';
   if (dependent) return 'S4';
   const complex = pingpong === 'orange' || pingpong === 'red' || pingpong === 'black' || chronicCount >= 2;
   if (complex) return 'S3';
-  const controlled = chronicCount >= 1 && (pingpong === 'dark_green' || pingpong === 'yellow');
-  if (controlled) return 'S2';
-  const healthy = chronicCount === 0 && (pingpong === 'white' || pingpong === 'light_green');
+  const readingKnown = pingpong !== 'not_assessed';
+  if (chronicCount >= 1 && readingKnown) return 'S2';
+  const healthy = chronicNone && (pingpong === 'white' || pingpong === 'light_green');
   if (healthy) return 'S1';
   return 'S0';
 }
@@ -218,44 +264,77 @@ function isDmScreenDue(data: ScreeningFormData, bmi: number | null, whtr: number
   return drs >= 8;
 }
 
+/** Sub-service for each age/sex-based history question (CR-C10-AGE). */
+const HISTORY_ITEM: Record<VaccineScreeningKey, string | null> = {
+  influenza: 'flu_vaccine',
+  td_tdap: 'td_vaccine',
+  pneumococcal: 'pneumo_vaccine',
+  shingles: 'shingles_vaccine',
+  hpv_hepb: 'hpv_hepb_vaccine',
+  cervical_cancer: 'cervical_screen',
+  fit_colon: 'stool_occult',
+  mammogram: 'mammogram',
+  oral_screening: 'oral_exam',
+  annual_dm_ht: null, // covered by CR-C10-DM / CR-NA
+};
+
+function historyStatus(data: ScreeningFormData, key: VaccineScreeningKey) {
+  return data.vaccineHistory.find((v) => v.key === key)?.status ?? 'unknown';
+}
+
+/** Which history items are due for this person (done in the interval -> not created, P8). */
+function dueHistoryItems(data: ScreeningFormData): string[] {
+  const age = data.ageYears ?? 0;
+  const sex = data.sex;
+  const bmi = computeBmi(data.weightKg, data.heightCm);
+  const notDone = (k: VaccineScreeningKey) => historyStatus(data, k) !== 'done';
+  const never = (k: VaccineScreeningKey) => historyStatus(data, k) === 'never';
+  const due: Array<[VaccineScreeningKey, boolean]> = [
+    ['influenza', (age >= 65 || isFluRiskGroup(data, bmi)) && notDone('influenza')],
+    ['td_tdap', never('td_tdap')],
+    ['pneumococcal', age >= 50 && notDone('pneumococcal')],
+    ['shingles', age >= 50 && notDone('shingles')],
+    ['hpv_hepb', age <= 45 && never('hpv_hepb')],
+    ['cervical_cancer', sex === 'female' && age >= 30 && age <= 59 && notDone('cervical_cancer')],
+    ['fit_colon', age >= 50 && age <= 70 && notDone('fit_colon')],
+    ['mammogram', sex === 'female' && age >= 40 && age <= 69 && notDone('mammogram')],
+    ['oral_screening', age >= 40 && notDone('oral_screening')],
+  ];
+  return due.filter(([, isDue]) => isDue).map(([key]) => HISTORY_ITEM[key]!);
+}
+
 let itemCounter = 0;
 function nextId(): string {
   itemCounter += 1;
   return `item-${itemCounter}`;
 }
 
-function makeItem(
-  svCode: string,
-  timeWindow: TimeWindowCode,
-  intervalTh: string,
-  intervalEn: string,
-  ruleId: string,
-  domain: ClinicalDomain,
-  nameOverride?: { th: string; en: string },
-): CarePlanItem {
-  const svc = SERVICE_CATALOG[svCode];
-  return {
-    id: nextId(),
-    svCode,
-    serviceNameTh: nameOverride?.th ?? svc?.nameTh ?? svCode,
-    serviceNameEn: nameOverride?.en ?? svc?.nameEn ?? svCode,
-    unitTh: svc?.unitTh ?? '',
-    unitEn: svc?.unitEn ?? '',
-    timeWindow,
-    intervalTh,
-    intervalEn,
-    triggeredBy: [ruleId],
-    domain,
-    kmchAvailable: svc?.kmchAvailable ?? true,
-    referralTo: svc?.referralTo,
-    secondTier: undefined,
-  };
+interface Interval {
+  th: string;
+  en: string;
+}
+const NONE: Interval = { th: '', en: '' };
+
+function organsOf(data: ScreeningFormData): Set<Organ> {
+  const organs = new Set<Organ>();
+  const chronic = data.chronicConditions;
+  if (chronic.includes('ihd')) organs.add('heart');
+  if (chronic.includes('ckd')) organs.add('kidney');
+  if (chronic.includes('stroke')) organs.add('brain');
+  if (chronic.includes('copd_asthma')) organs.add('lung');
+  for (const c of data.complications) {
+    if (c === 'heart') organs.add('heart');
+    if (c === 'kidney') organs.add('kidney');
+    if (c === 'brain') organs.add('brain');
+    if (c === 'eye') organs.add('eye');
+    if (c === 'foot') organs.add('foot');
+  }
+  return organs;
 }
 
-/** P1/P2: union of services; same svCode collapses into one item using the
- * fastest time window and the union of triggering rule_ids. */
+/** P1/P2/P8: one item per plan_item_key; fastest window wins, every rule is kept. */
 function mergeItem(items: CarePlanItem[], candidate: CarePlanItem) {
-  const existing = items.find((i) => i.svCode === candidate.svCode);
+  const existing = items.find((i) => i.key === candidate.key && i.instance === candidate.instance);
   if (!existing) {
     items.push(candidate);
     return;
@@ -264,10 +343,16 @@ function mergeItem(items: CarePlanItem[], candidate: CarePlanItem) {
     TIME_WINDOW_ORDER.indexOf(candidate.timeWindow) < TIME_WINDOW_ORDER.indexOf(existing.timeWindow);
   if (faster) {
     existing.timeWindow = candidate.timeWindow;
+    if (candidate.intervalTh) {
+      existing.intervalTh = candidate.intervalTh;
+      existing.intervalEn = candidate.intervalEn;
+    }
+  } else if (!existing.intervalTh && candidate.intervalTh) {
     existing.intervalTh = candidate.intervalTh;
     existing.intervalEn = candidate.intervalEn;
   }
   existing.triggeredBy = Array.from(new Set([...existing.triggeredBy, ...candidate.triggeredBy]));
+  existing.domains = Array.from(new Set([...existing.domains, ...candidate.domains]));
 }
 
 export interface EngineInputFlags {
@@ -276,10 +361,26 @@ export interface EngineInputFlags {
   barthelEligible: boolean;
 }
 
+type SignalLevel = PlanSignals['glucose'];
+
+function toSignal(color: ComponentColor | null): SignalLevel {
+  if (color === null) return 'not_assessed';
+  if (color === 'white') return 'normal';
+  if (color === 'light_green') return 'slightly_high';
+  if (color === 'yellow') return 'high';
+  return 'very_high';
+}
+
 export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags): CarePlan {
   const bmi = computeBmi(data.weightKg, data.heightCm);
   const whtr = computeWaistHeightRatio(data.waistCm, data.heightCm);
-  const chronicCount = data.chronicConditions.length;
+  const age = data.ageYears ?? 0;
+  // "none" (answered: no condition) and unmapped "other" never count as a group (IOC agreement 12).
+  const countedGroups = data.chronicConditions.filter(
+    (c): c is Exclude<ChronicGroup, 'none' | 'other'> => c !== 'none' && c !== 'other',
+  );
+  const chronicCount = countedGroups.length;
+  const chronicNone = data.chronicConditions.includes('none') && chronicCount === 0;
 
   const pingpong = classifyPingpong(data);
   const barthel = classifyBarthel(data, flags.barthelEligible);
@@ -287,47 +388,94 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
     computeAuditFullTotal(data.auditC, []) >= (data.sex === 'male' ? AUDIT_C_GATE.male : AUDIT_C_GATE.female);
   const audit = classifyAuditZone(data, auditGateTriggered && flags.auditFullAdministered);
   const c9 = classifyC9(data, flags.phq9Administered);
-  const c1Status = classifyC1(chronicCount, pingpong.color, barthel.level);
+  const c1Status = classifyC1(chronicCount, chronicNone, pingpong.color, barthel.level);
   const obesity = classifyObesity(data, bmi, whtr);
   const dmScreenDue = isDmScreenDue(data, bmi, whtr);
+
+  const bpMissing = data.lastSbp == null || data.lastDbp == null;
+  const itemCtx: ItemContext = {
+    data,
+    ageYears: age,
+    hasDm: data.chronicConditions.includes('diabetes'),
+    hasBp: !bpMissing,
+    hasWaist: data.waistCm != null,
+    hasGlucose: pingpong.fbsUsable || data.lastHba1cPercent != null,
+    hasChronic: chronicCount > 0,
+    organs: organsOf(data),
+  };
 
   const items: CarePlanItem[] = [];
   const redFlags: RedFlagAlert[] = [];
   const flagsOut: RiskFlag[] = [];
 
-  // ---- C1 health status ----
-  if (c1Status === 'S2') {
-    mergeItem(items, makeItem('SV4', 'U0', 'ตามนัดคลินิก', 'Per clinic appointment', 'CR-C1-1', 'chronic'));
-  } else if (c1Status === 'S3') {
-    mergeItem(items, makeItem('SV4', 'U2', 'ตามแพทย์', 'As directed by physician', 'CR-C1-2', 'chronic'));
-    mergeItem(
-      items,
-      makeItem('SV10', 'U2', 'ตามแพทย์', 'As directed by physician', 'CR-C1-2', 'care_coordination'),
+  /** Expand one rule into its sub-services and merge them into the plan. */
+  function addRule(
+    ruleId: string,
+    timeWindow: TimeWindowCode,
+    interval: Interval,
+    domain: ClinicalDomain,
+    only?: string[],
+    extra?: { instance?: string; param?: number },
+  ) {
+    const entries: Array<Pick<RuleItem, 'key' | 'when'>> = (RULE_ITEMS[ruleId] ?? []).flatMap((entry) =>
+      entry.expand ? entry.expand(itemCtx).map((key) => ({ key })) : [entry],
     );
-  } else if (c1Status === 'S4') {
-    mergeItem(items, makeItem('SV10', 'U2', 'ทุก 3 เดือน', 'Every 3 months', 'CR-C1-3', 'care_coordination'));
-  } else if (c1Status === 'S0') {
-    mergeItem(
-      items,
-      makeItem('NA-C1', 'U1', 'ประเมินให้ครบ', 'Complete pending assessments', 'CR-NA', 'other', {
-        th: 'ประเมินให้ครบ (สถานะสุขภาพ)',
-        en: 'Complete pending assessment (health status)',
-      }),
-    );
+    for (const entry of entries) {
+      if (only && !only.includes(entry.key)) continue;
+      if (entry.when && !entry.when(itemCtx)) continue;
+      const def = PLAN_ITEMS[entry.key];
+      mergeItem(items, {
+        id: nextId(),
+        key: entry.key,
+        svCode: def?.sv ?? 'SV1',
+        timeWindow,
+        intervalTh: interval.th,
+        intervalEn: interval.en,
+        triggeredBy: [ruleId],
+        domains: [domain],
+        instance: extra?.instance,
+        param: extra?.param,
+      });
+    }
   }
 
+  /** CR-NA: a characteristic the person qualifies for but nobody has assessed yet (G1). */
+  function addAssessItem(key: string, domain: ClinicalDomain) {
+    const def = PLAN_ITEMS[key];
+    mergeItem(items, {
+      id: nextId(),
+      key,
+      svCode: def?.sv ?? 'SV1',
+      timeWindow: 'U1',
+      intervalTh: '',
+      intervalEn: '',
+      triggeredBy: ['CR-NA'],
+      domains: [domain],
+    });
+  }
+
+  // ---- C1 health status ----
+  if (c1Status === 'S2') {
+    addRule('CR-C1-1', 'U0', { th: 'ตามนัดคลินิก', en: 'Per clinic appointment' }, 'chronic');
+  } else if (c1Status === 'S3') {
+    addRule('CR-C1-2', 'U2', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'chronic');
+  } else if (c1Status === 'S4') {
+    addRule('CR-C1-3', 'U2', { th: 'ทุก 3 เดือน', en: 'Every 3 months' }, 'care_coordination');
+  }
+  // S0 = "not enough data": the missing pieces below each raise their own CR-NA item.
+
   // ---- C2 pingpong ----
-  if (pingpong.color === 'not_assessed') {
-    mergeItem(
-      items,
-      makeItem('NA-C2', 'U1', 'วัดความดัน/น้ำตาลที่สถานี', 'BP/glucose check at station', 'CR-NA', 'other', {
-        th: 'วัดความดัน/น้ำตาลที่สถานีเจ้าหน้าที่',
-        en: 'BP/glucose check at the staff station',
-      }),
-    );
-  } else if (pingpong.color === 'black') {
+  const glucoseUnknown = !pingpong.fbsUsable && data.lastHba1cPercent == null;
+  if (pingpong.color === 'not_assessed' || bpMissing || glucoseUnknown) {
+    // Only the missing component is requested (e.g. FBS given but not fasting -> repeat FBS).
+    if (bpMissing) addAssessItem('bp', 'other');
+    if (glucoseUnknown && !pingpong.undiagnosedHighGlucose) addAssessItem('fbs', 'other');
+  }
+
+  const colorRule = pingpong.color;
+  if (colorRule === 'black') {
     if (pingpong.hasNewOrUnmanagedComplication) {
-      mergeItem(items, makeItem('SV5', 'U4', '-', '-', 'CR-C2-5a', 'chronic'));
+      addRule('CR-C2-5a', 'U4', NONE, 'chronic');
       redFlags.push({
         code: 'pingpong_black_new',
         messageTh: 'ปิงปองสีดำ (มีโรคแทรกซ้อน) เพิ่งพบ หรือไม่มีแพทย์ติดตามใน 6 เดือน',
@@ -335,91 +483,132 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
         ruleId: 'CR-C2-5a',
       });
     } else {
-      mergeItem(items, makeItem('SV5', 'U2', 'ตามระยะภาวะแทรกซ้อน', 'Per complication stage', 'CR-C2-5b', 'chronic'));
+      addRule('CR-C2-5b', 'U2', { th: 'ตามระยะภาวะแทรกซ้อน', en: 'Per complication stage' }, 'chronic');
     }
-  } else if (pingpong.color === 'orange' || pingpong.color === 'red') {
-    mergeItem(items, makeItem('SV4', 'U2', 'ตามแพทย์', 'As directed by physician', 'CR-C2-4', 'chronic'));
-    mergeItem(items, makeItem('SV10', 'U2', 'เยี่ยมบ้าน', 'Home visit', 'CR-C2-4', 'care_coordination'));
-  } else if (pingpong.color === 'yellow') {
-    mergeItem(
-      items,
-      makeItem('SV4', 'U2', 'ตรวจตา/เท้า/ไต ปีละครั้ง', 'Eye/foot/kidney check yearly', 'CR-C2-3', 'chronic'),
+  } else if (colorRule === 'orange' || colorRule === 'red') {
+    addRule('CR-C2-4', 'U2', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'chronic');
+  } else if (colorRule === 'yellow') {
+    addRule(
+      'CR-C2-3',
+      'U2',
+      { th: 'ตรวจตา/เท้า/ไต ปีละครั้ง', en: 'Eye/foot/kidney check yearly' },
+      'chronic',
     );
-  } else if (pingpong.color === 'dark_green') {
-    mergeItem(
-      items,
-      makeItem('SV4', 'U0', 'A1C ทุก 2-6 เดือน', 'A1C every 2-6 months', 'CR-C2-2', 'chronic'),
-    );
-  } else if (pingpong.color === 'light_green') {
-    if (pingpong.fbsUsable && data.lastFbs != null && data.lastFbs >= 110) {
-      mergeItem(
-        items,
-        makeItem('SV1', 'U1', 'ตรวจ OGTT หรือ A1C', 'OGTT or A1C test', 'CR-C2-1b', 'preventive'),
-      );
-    } else {
-      mergeItem(
-        items,
-        makeItem('SV1', 'U0', 'ตรวจน้ำตาลทุก 1 ปี', 'Glucose check yearly', 'CR-C2-1a', 'lifestyle'),
-      );
+  } else if (colorRule === 'dark_green') {
+    addRule('CR-C2-2', 'U0', { th: 'A1C ทุก 2-6 เดือน', en: 'A1C every 2-6 months' }, 'chronic');
+  } else if (colorRule === 'light_green') {
+    const fbs = pingpong.fbsColor === 'light_green' ? data.lastFbs : null;
+    if (fbs != null && fbs >= 110) {
+      addRule('CR-C2-1b', 'U1', { th: 'ตามผลตรวจ', en: 'Depending on the result' }, 'preventive');
+    } else if (fbs != null) {
+      addRule('CR-C2-1a', 'U0', { th: 'ตรวจน้ำตาลทุก 1 ปี', en: 'Blood sugar yearly' }, 'lifestyle');
     }
+    if (pingpong.bpColor === 'light_green' && pingpong.fbsColor !== 'light_green') {
+      addRule('CR-C2-1c', 'U0', { th: 'ปีละครั้ง', en: 'Yearly' }, 'lifestyle');
+    }
+  }
+  if (pingpong.undiagnosedHighGlucose) {
+    addRule('CR-C2-6', 'U3', NONE, 'chronic');
   }
 
   // ---- C3 ADL ----
+  const helpNotAlways = data.helpWhenSick === 'sometimes' || data.helpWhenSick === 'none';
   if (barthel.level === 'home_bound') {
-    mergeItem(items, makeItem('SV7', 'U2', 'ทุก 3 เดือน', 'Every 3 months', 'CR-C3-1', 'adl'));
-    mergeItem(items, makeItem('SV10', 'U2', 'ทุก 3 เดือน', 'Every 3 months', 'CR-C3-1', 'care_coordination'));
+    addRule('CR-C3-1', 'U2', { th: 'ทุก 3 เดือน', en: 'Every 3 months' }, 'adl');
   } else if (barthel.level === 'bed_bound') {
-    const noCaregiver = data.liveAlone === 'yes' || data.helpWhenSick === 'none';
-    if (noCaregiver) {
-      mergeItem(items, makeItem('SV10', 'U4', 'ทุกเดือน', 'Monthly', 'CR-C3-2', 'care_coordination'));
+    // C4 >= L1 = help only sometimes or never. Registry data is not collected in the portal.
+    if (helpNotAlways) {
+      addRule('CR-C3-2', 'U4', { th: 'ทุกเดือน', en: 'Monthly' }, 'care_coordination');
       redFlags.push({
         code: 'bedbound_no_caregiver',
-        messageTh: 'ติดเตียงและไม่มีผู้ดูแลประจำ หรืออยู่คนเดียว',
-        messageEn: 'Bed-bound with no regular caregiver, or living alone',
+        messageTh: 'ติดเตียงและไม่มีผู้ดูแลประจำ',
+        messageEn: 'Bed-bound without a regular caregiver',
         ruleId: 'CR-C3-2',
       });
     } else {
-      mergeItem(items, makeItem('SV10', 'U2', 'ทุกเดือน', 'Monthly', 'CR-C3-3', 'care_coordination'));
+      addRule('CR-C3-3', 'U2', { th: 'ทุกเดือน', en: 'Monthly' }, 'care_coordination');
     }
   } else if (barthel.level === 'not_assessed') {
-    mergeItem(
-      items,
-      makeItem('NA-C3', 'U1', 'ประเมิน Barthel ADL ให้ครบ', 'Complete Barthel ADL assessment', 'CR-NA', 'adl'),
-    );
+    // Barthel gate was positive but the sheet is incomplete -> keep it as an assessment task.
+    mergeItem(items, {
+      id: nextId(),
+      key: 'nurse_assess',
+      svCode: 'SV10',
+      timeWindow: 'U1',
+      intervalTh: '',
+      intervalEn: '',
+      triggeredBy: ['CR-NA'],
+      domains: ['adl'],
+    });
   }
 
-  // ---- C4 caregiver ----
-  if (data.liveAlone === 'yes' || data.helpWhenSick === 'none') {
-    mergeItem(items, makeItem('SV10', 'U1', 'ปีละครั้ง', 'Yearly', 'CR-C4-1', 'care_coordination'));
+  // ---- C4 caregiver: only matters for someone who needs care (agreement 9) ----
+  const needsCare =
+    age >= 60 ||
+    c1Status === 'S2' ||
+    c1Status === 'S3' ||
+    c1Status === 'S4' ||
+    barthel.level === 'home_bound' ||
+    barthel.level === 'bed_bound' ||
+    data.selfcareAbility === 'can' ||
+    data.selfcareAbility === 'cannot';
+  if (data.helpWhenSick === 'none' && needsCare) {
+    addRule('CR-C4-1', 'U1', { th: 'ปีละครั้ง', en: 'Yearly' }, 'care_coordination');
   }
 
   // ---- C5 polypharmacy ----
   if (data.medCount != null && data.medCount >= 10) {
-    mergeItem(items, makeItem('SV6', 'U0', 'ตามรอบห้องยา (ลำดับก่อน)', 'Per pharmacy schedule (priority)', 'CR-C5-1', 'chronic'));
+    addRule('CR-C5-1', 'U0', { th: 'ตามรอบห้องยา (ลำดับก่อน)', en: 'Per pharmacy schedule (priority)' }, 'chronic');
   } else if (data.medCount != null && data.medCount >= 5) {
-    mergeItem(items, makeItem('SV6', 'U0', 'ตามรอบห้องยา', 'Per pharmacy schedule', 'CR-C5-1', 'chronic'));
+    addRule('CR-C5-1', 'U0', { th: 'ตามรอบห้องยา', en: 'Per pharmacy schedule' }, 'chronic');
   }
 
   // ---- C6 self-care skill ----
   if (data.selfcareAbility === 'cannot') {
-    mergeItem(items, makeItem('SV11', 'U2', 'ตามพยาบาล', 'As directed by nurse', 'CR-C6-1', 'adl'));
+    addRule('CR-C6-1', 'U2', { th: 'ตามพยาบาล', en: 'As directed by nurse' }, 'adl');
   }
 
-  // ---- C7 memory: station-only (Mini-Cog), flagged for follow-up ----
-  const c7NeedsStationCheck = (data.ageYears ?? 0) >= 60 || data.memoryGateAnswer === 'yes';
+  // ---- C7 memory (Cognitive Screening Spec v1.0): AD8 / Mini-Cog / MMSE ----
+  const cognition = assessCognition(data);
+  const c7Eligible = cognition.eligible;
+  const c7Level = cognition.summary.level;
+  if (cognition.ad8SelfPositive && !cognition.minicogDone) {
+    addRule('CR-C7-0', 'U2', NONE, 'adl');
+  } else if (age >= 60 && cognition.ad8SelfComplete && !cognition.ad8SelfPositive && !cognition.minicogDone) {
+    // A reassuring self-rating never replaces the Mini-Cog (K2, G5).
+    addRule('CR-C7-0N', 'U0', NONE, 'adl');
+  }
+  if (c7Eligible && !cognition.minicogDone && !cognition.ad8SelfComplete) addAssessItem('minicog', 'adl');
+  if (cognition.minicogAbnormal || cognition.informantPositive) {
+    if (cognition.summary.mmseTotal == null) addRule('CR-C7-1', 'U2', NONE, 'adl');
+  }
+  if (c7Level === 'L2') addRule('CR-C7-2', 'U2', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'adl');
+  if (c7Level === 'L1' && cognition.educationMissing) addRule('CR-C7-3', 'U1', NONE, 'adl');
+
+  // ---- Caregiver side (path A): outcomes only, never scores or identity (K5) ----
+  const elder = data.elderSessions.map(elderOutcome);
+  if (data.elderInCare === 'yes') addRule('CR-ELDER-2', 'U0', NONE, 'other');
+
+  // ---- Medical certificate / pre-study / pre-work checks ----
+  if (data.healthCertPurposes.some((p) => p !== 'none')) {
+    addRule('CR-CERT', 'U0', { th: 'เมื่อต้องใช้เอกสาร', en: 'When you need the document' }, 'preventive');
+  }
 
   // ---- C8 nursing need: assessed by clinician only ----
+  if (c1Status === 'S3' || c1Status === 'S4') {
+    addRule('CR-C8-NA', 'U1', NONE, 'adl');
+  }
 
   // ---- C9 mental health ----
   if (c9.level === 'L1') {
-    mergeItem(items, makeItem('SV1', 'U1', '3-6 เดือน', 'Every 3-6 months', 'CR-C9-1', 'mental'));
+    addRule('CR-C9-1', 'U1', { th: '3-6 เดือน', en: 'Every 3-6 months' }, 'mental');
   } else if (c9.level === 'L2') {
-    mergeItem(items, makeItem('SV8', 'U3', '9Q ทุกเดือนระหว่างรักษา', 'PHQ-9 monthly during care', 'CR-C9-2', 'mental'));
+    addRule('CR-C9-2', 'U3', { th: '9Q ทุกเดือนระหว่างรักษา', en: 'PHQ-9 monthly during care' }, 'mental');
   } else if (c9.level === 'L3' || c9.level === 'L4') {
-    mergeItem(items, makeItem('SV8', 'U3', 'ตามแพทย์', 'As directed by physician', 'CR-C9-3', 'mental'));
+    addRule('CR-C9-3', 'U3', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'mental');
   }
   if (c9.selfHarmFlag) {
-    mergeItem(items, makeItem('SV8', 'U4', '-', '-', 'CR-C9-4', 'mental'));
+    addRule('CR-C9-4', 'U4', NONE, 'mental');
     redFlags.push({
       code: 'self_harm_ideation',
       messageTh: 'มีความคิดทำร้ายตนเองในแบบประเมิน 9 คำถาม — ต้องประเมิน 8 คำถามโดยผู้ผ่านการอบรมก่อนกลับ',
@@ -428,18 +617,43 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
     });
   }
 
-  // ---- C10: age-based screening/vaccines ----
+  // ---- C10: age-based screening / vaccines (prevention history removes what is already done) ----
   if (dmScreenDue) {
-    mergeItem(items, makeItem('SV1', 'U0', 'เจาะที่สถานีได้', 'Can be drawn at the station', 'CR-C10-DM', 'preventive'));
+    addRule('CR-C10-DM', 'U0', { th: 'เจาะที่สถานีได้', en: 'Can be drawn at the station' }, 'preventive');
   }
-  const dueVaccines = data.vaccineHistory.filter((v) => v.status !== 'done');
-  if (dueVaccines.length > 0) {
-    mergeItem(items, makeItem('SV3', 'U0', 'ตามรายการที่ยังไม่ครบ', 'Per outstanding items', 'CR-C10-AGE', 'preventive'));
+  const dueKeys = dueHistoryItems(data);
+  for (const key of dueKeys) {
+    const def = PLAN_ITEMS[key];
+    mergeItem(items, {
+      id: nextId(),
+      key,
+      svCode: def?.sv ?? 'SV3',
+      timeWindow: 'U0',
+      intervalTh: '',
+      intervalEn: '',
+      triggeredBy: ['CR-C10-AGE'],
+      domains: ['preventive'],
+    });
   }
+  if (bpMissing && age >= 15) {
+    mergeItem(items, {
+      id: nextId(),
+      key: 'bp',
+      svCode: 'SV1',
+      timeWindow: 'U0',
+      intervalTh: '',
+      intervalEn: '',
+      triggeredBy: ['CR-C10-AGE'],
+      domains: ['preventive'],
+    });
+  }
+  // Waist is measured for everyone 15+ (not self-measured from LINE); pregnancy excludes it.
+  if (data.waistCm == null && age >= 15 && data.pregnant !== 'yes') addAssessItem('waist', 'other');
 
   // ---- C10 occupational ----
-  if (data.occHazards.length > 0 || data.workGateAnswer === 'exposed' || data.throughContract === 'yes') {
-    const intervalByRisk: Record<string, { th: string; en: string }> = {
+  const realHazards = data.occHazards.filter((h) => h !== 'none');
+  if (realHazards.length > 0 || data.workGateAnswer === 'exposed' || data.throughContract === 'yes') {
+    const intervalByRisk: Record<string, Interval> = {
       high: { th: 'ทุก 6 เดือน', en: 'Every 6 months' },
       very_high: { th: 'ทุก 3 เดือน', en: 'Every 3 months' },
     };
@@ -448,7 +662,7 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
         th: 'ปีละครั้ง',
         en: 'Yearly',
       };
-    mergeItem(items, makeItem('SV2', 'U0', interval.th, interval.en, 'CR-C10-OCC', 'preventive'));
+    addRule('CR-C10-OCC', 'U0', interval, 'preventive');
   }
 
   // ---- C10 behavior flags (campaign-only unless a rule maps to a service) ----
@@ -461,9 +675,9 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
       valueEn: data.quitReady === 'yes' ? 'Smoker, ready to quit' : 'Smoker, not ready to quit',
     });
     if (data.quitReady === 'yes') {
-      mergeItem(items, makeItem('SV1', 'U3', 'ตั้งวันเลิก + คำปรึกษา หรือสายด่วน 1600', 'Set quit date + counseling or hotline 1600', 'CR-C10-SMK2', 'lifestyle'));
+      addRule('CR-C10-SMK2', 'U3', { th: 'ไม่สำเร็จใน 3 เดือน ส่งต่อ/1600', en: 'Not quit in 3 months: refer / 1600' }, 'lifestyle');
     } else {
-      mergeItem(items, makeItem('SV1', 'U0', 'ถามซ้ำทุกครั้งที่มา', 'Re-ask at every visit', 'CR-C10-SMK1', 'lifestyle'));
+      addRule('CR-C10-SMK1', 'U0', { th: 'ถามซ้ำทุกครั้งที่มา', en: 'Re-ask at every visit' }, 'lifestyle');
     }
   }
 
@@ -481,12 +695,14 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
       valueTh: zoneLabels[audit.zone].th,
       valueEn: zoneLabels[audit.zone].en,
     });
-    if (audit.zone === 'II') {
-      mergeItem(items, makeItem('SV1', 'U0', 'ปีละครั้ง', 'Yearly', 'CR-C10-ALC2', 'lifestyle'));
+    if (audit.zone === 'I' && (data.auditC[0] ?? 0) > 0) {
+      addRule('CR-C10-ALC1', 'U0', NONE, 'lifestyle');
+    } else if (audit.zone === 'II') {
+      addRule('CR-C10-ALC2', 'U0', { th: 'ปีละครั้ง', en: 'Yearly' }, 'lifestyle');
     } else if (audit.zone === 'III') {
-      mergeItem(items, makeItem('SV1', 'U1', 'ติดตาม 3-6 เดือน', 'Follow-up in 3-6 months', 'CR-C10-ALC3', 'lifestyle'));
+      addRule('CR-C10-ALC3', 'U1', { th: 'ติดตาม 3-6 เดือน', en: 'Follow-up in 3-6 months' }, 'lifestyle');
     } else if (audit.zone === 'IV') {
-      mergeItem(items, makeItem('SV8', 'U2', 'ตามแพทย์', 'As directed by physician', 'CR-C10-ALC4', 'mental'));
+      addRule('CR-C10-ALC4', 'U2', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'mental');
     }
   }
 
@@ -498,21 +714,29 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
       valueTh: `พบจาก: ${obesity.basis.join(', ')}`,
       valueEn: `Basis: ${obesity.basis.join(', ')}`,
     });
-    mergeItem(items, makeItem('SV1', 'U0', 'ปีละครั้ง', 'Yearly', 'CR-C10-OB', 'lifestyle'));
+    addRule('CR-C10-OB', 'U0', { th: 'ปีละครั้ง', en: 'Yearly' }, 'lifestyle');
   }
 
-  if (data.childrenInCare.length > 0) {
+  const childAges = data.childrenInCare
+    .map((c, index) => ({ index, age: c.ageYears }))
+    .filter((c) => c.age == null || (c.age >= 0 && c.age <= 14));
+  if (childAges.length > 0) {
     flagsOut.push({
       code: 'child_in_care',
       labelTh: 'เด็กในความดูแล',
       labelEn: 'Children in care',
-      valueTh: `${data.childrenInCare.length} คน`,
-      valueEn: `${data.childrenInCare.length} child(ren)`,
+      valueTh: `${childAges.length} คน`,
+      valueEn: `${childAges.length} child(ren)`,
     });
-    mergeItem(items, makeItem('SV12', 'U0', 'ตามตาราง EPI', 'Per EPI schedule', 'CR-C10-CHILD', 'pediatric'));
+    for (const child of childAges) {
+      addRule('CR-C10-CHILD', 'U0', { th: 'ตามตาราง EPI', en: 'Per EPI schedule' }, 'pediatric', undefined, {
+        instance: String(child.index),
+        param: child.age ?? undefined,
+      });
+    }
   }
 
-  // ---- Characteristics summary (ง1 equivalent) ----
+  // ---- Characteristics summary (ง1 equivalent, staff view) ----
   const characteristics: CharacteristicResult[] = [
     {
       code: 'C1',
@@ -525,8 +749,8 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
     },
     {
       code: 'C2',
-      labelTh: 'ปิงปองจราจร 7 สี',
-      labelEn: '7-color traffic light',
+      labelTh: 'น้ำตาลและความดัน (ปิงปองจราจร 7 สี)',
+      labelEn: 'Blood sugar & pressure (7-colour traffic light)',
       level: pingpong.color,
       levelLabelTh: PINGPONG_LABELS[pingpong.color].th,
       levelLabelEn: PINGPONG_LABELS[pingpong.color].en,
@@ -557,7 +781,7 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
               : barthel.level === 'not_eligible'
                 ? 'Not age-eligible'
                 : 'Not assessed',
-      redFlag: barthel.level === 'bed_bound' && (data.liveAlone === 'yes' || data.helpWhenSick === 'none'),
+      redFlag: barthel.level === 'bed_bound' && helpNotAlways,
     },
     {
       code: 'C4',
@@ -570,7 +794,7 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
           : data.helpWhenSick === 'sometimes'
             ? 'บางเวลา'
             : data.helpWhenSick === 'none'
-              ? 'ไม่มี/อยู่คนเดียว'
+              ? 'ไม่มี'
               : 'ยังไม่ได้ประเมิน',
       levelLabelEn:
         data.helpWhenSick === 'always'
@@ -578,7 +802,7 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
           : data.helpWhenSick === 'sometimes'
             ? 'Sometimes'
             : data.helpWhenSick === 'none'
-              ? 'None / lives alone'
+              ? 'None'
               : 'Not assessed',
       redFlag: false,
     },
@@ -618,9 +842,19 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
       code: 'C7',
       labelTh: 'ความจำ/การรู้คิด',
       labelEn: 'Memory / cognition',
-      level: 'not_assessed',
-      levelLabelTh: c7NeedsStationCheck ? 'นัดทดสอบที่สถานี (Mini-Cog)' : 'ยังไม่เข้าเกณฑ์',
-      levelLabelEn: c7NeedsStationCheck ? 'Station Mini-Cog test pending' : 'Not yet eligible',
+      level: c7Level,
+      levelLabelTh:
+        c7Level === 'not_eligible'
+          ? 'ยังไม่เข้าเกณฑ์'
+          : c7Level === 'not_assessed'
+            ? 'นัดทดสอบที่สถานี (Mini-Cog)'
+            : c7Level,
+      levelLabelEn:
+        c7Level === 'not_eligible'
+          ? 'Not yet eligible'
+          : c7Level === 'not_assessed'
+            ? 'Station Mini-Cog test pending'
+            : c7Level,
       redFlag: false,
     },
     {
@@ -645,9 +879,9 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
       code: 'C10',
       labelTh: 'บริการตามกำหนดและความเสี่ยงเฉพาะ',
       labelEn: 'Scheduled & risk-specific services',
-      level: dmScreenDue || dueVaccines.length > 0 ? 'L1' : 'L0',
-      levelLabelTh: dmScreenDue || dueVaccines.length > 0 ? 'มีรายการค้าง' : 'ไม่มีรายการค้าง',
-      levelLabelEn: dmScreenDue || dueVaccines.length > 0 ? 'Items due' : 'Nothing due',
+      level: dmScreenDue || dueKeys.length > 0 ? 'L1' : 'L0',
+      levelLabelTh: dmScreenDue || dueKeys.length > 0 ? 'มีรายการค้าง' : 'ไม่มีรายการค้าง',
+      levelLabelEn: dmScreenDue || dueKeys.length > 0 ? 'Items due' : 'Nothing due',
       redFlag: false,
     },
   ];
@@ -658,6 +892,20 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
       : fastest;
   }, 'U0');
 
+  const signals: PlanSignals = {
+    glucose: toSignal(pingpong.fbsColor ?? pingpong.hba1cColor),
+    bp: toSignal(pingpong.bpColor),
+    controlled: pingpong.color === 'dark_green',
+    hasComplication: pingpong.hasComplication,
+    fbs: pingpong.fbsUsable ? data.lastFbs : null,
+    sbp: data.lastSbp,
+    dbp: data.lastDbp,
+    bmi,
+    c9Level: c9.level,
+    auditZone: audit.zone,
+    eligibleForCognitiveScreen: c7Eligible,
+  };
+
   return {
     hasRedFlag: redFlags.length > 0,
     redFlags,
@@ -665,6 +913,10 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
     characteristics,
     flags: flagsOut,
     items,
+    signals,
+    cognitive: cognition.summary,
+    elder,
+    c1Status,
     generatedAt: new Date().toISOString(),
   };
 }
@@ -685,7 +937,7 @@ export function filterCarePlanForPathway(
     targetedModule === 'mental' ? ['mental'] : ['adl', 'care_coordination'];
 
   const items = plan.items.filter(
-    (item) => domainsForModule.includes(item.domain) || item.timeWindow === 'U4',
+    (item) => item.domains.some((d) => domainsForModule.includes(d)) || item.timeWindow === 'U4',
   );
 
   return { ...plan, items };

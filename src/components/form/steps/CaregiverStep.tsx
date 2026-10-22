@@ -4,19 +4,25 @@ import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
+import { withExclusiveNone } from '../../../utils/exclusiveNone';
+import type { SelfcareTask } from '../../../types/screening';
 
 export function CaregiverStep() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const { state, updateField } = useScreening();
   const d = state.data;
   const isTh = language === 'th';
 
+  // Only an explicit "nothing to do at home" answer means no self-care need (G1).
+  const noneChosen = d.selfcareTasks.includes('none');
   useEffect(() => {
-    if (d.selfcareTasks.length === 0 && d.selfcareAbility !== 'none_needed') {
+    if (noneChosen && d.selfcareAbility !== 'none_needed') {
       updateField('selfcareAbility', 'none_needed');
+    } else if (!noneChosen && d.selfcareAbility === 'none_needed') {
+      updateField('selfcareAbility', null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [d.selfcareTasks.length]);
+  }, [noneChosen]);
 
   return (
     <div>
@@ -26,8 +32,8 @@ export function CaregiverStep() {
           value={d.liveAlone}
           onChange={(v) => updateField('liveAlone', v)}
           options={[
-            { value: 'no', label: t.common.no },
-            { value: 'yes', label: t.common.yes },
+            { value: 'no', label: isTh ? 'ไม่ใช่ อยู่กับครอบครัว/ผู้อื่น' : 'No, I live with others' },
+            { value: 'yes', label: isTh ? 'ใช่ อยู่คนเดียว' : 'Yes, I live alone' },
           ]}
         />
       </FormField>
@@ -47,17 +53,18 @@ export function CaregiverStep() {
           options={[
             { value: 'always', label: isTh ? 'มีเป็นประจำ' : 'Yes, regularly' },
             { value: 'sometimes', label: isTh ? 'มีบางเวลา' : 'Sometimes' },
-            { value: 'none', label: isTh ? 'ไม่มี' : 'No' },
+            { value: 'none', label: isTh ? 'ไม่มี ต้องดูแลตัวเอง' : 'No, I look after myself' },
           ]}
         />
       </FormField>
 
-      <FormField label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่' : 'Do you regularly perform any of these at home?'}>
+      <FormField label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly do any of these at home? (select all that apply)'}>
         <CheckboxGroup
           vertical
           value={d.selfcareTasks}
-          onChange={(v) => updateField('selfcareTasks', v)}
+          onChange={(v) => updateField('selfcareTasks', withExclusiveNone<SelfcareTask>(d.selfcareTasks, v, 'none'))}
           options={[
+            { value: 'none', label: isTh ? 'ไม่มี' : 'None' },
             { value: 'insulin', label: isTh ? 'ฉีดอินซูลิน' : 'Insulin injection' },
             { value: 'glucose_check', label: isTh ? 'เจาะน้ำตาลปลายนิ้ว' : 'Fingerstick glucose check' },
             { value: 'bp_check', label: isTh ? 'วัดความดัน' : 'Blood pressure check' },
@@ -68,7 +75,7 @@ export function CaregiverStep() {
         />
       </FormField>
 
-      {d.selfcareTasks.length > 0 && (
+      {d.selfcareTasks.length > 0 && !noneChosen && (
         <FormField label={isTh ? 'ท่านหรือผู้ดูแลทำได้เองหรือไม่' : 'Can you or your caregiver do this yourself?'}>
           <RadioGroup
             name="selfcareAbility"

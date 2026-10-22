@@ -38,6 +38,10 @@ export function computeRequiredSteps(
   const ageTriggersAdl = data.ageYears != null && data.ageYears >= 60;
   if (ageTriggersAdl || data.adlGateAnswer === 'yes' || wantsAdl) steps.push('barthel-adl');
 
+  // Cognitive module path B: own AD8 from 60, or when memory worries were reported.
+  const memoryConcern = data.memoryGateAnswer === 'yes' || data.memoryGateAnswer === 'unsure';
+  if ((data.ageYears != null && data.ageYears >= 60) || memoryConcern) steps.push('ad8-self');
+
   const occExposed = data.workGateAnswer === 'exposed' || data.throughContract === 'yes';
   if (occExposed) steps.push('occ-risk');
 
