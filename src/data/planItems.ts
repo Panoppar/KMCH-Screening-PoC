@@ -481,7 +481,7 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
     key: 'minicog',
     sv: 'SV9',
     card: 'memory',
-    name: { th: 'ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 5 นาที)', en: 'Short memory check with staff (about 5 minutes)' },
+    name: { th: 'ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 3 นาที)', en: 'Short memory check with staff (about 3 minutes)' },
     availability: 'station',
     where: STATION_WHERE,
     sensitive: true,

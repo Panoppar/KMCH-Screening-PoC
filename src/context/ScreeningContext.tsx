@@ -48,11 +48,15 @@ function reducer(state: FullState, action: Action): FullState {
   switch (action.type) {
     case 'SELECT_PATHWAY': {
       const requiredSteps = computeRequiredSteps(state.data, action.pathway, action.targetedModule);
+      // Switching module (or module -> whole) starts at the first step again;
+      // answers in `data` are kept so nothing has to be re-typed.
       return {
         ...state,
         pathway: action.pathway,
         targetedModule: action.targetedModule,
         requiredSteps,
+        currentStepIndex: 0,
+        submitted: false,
       };
     }
     case 'UPDATE_FIELD': {

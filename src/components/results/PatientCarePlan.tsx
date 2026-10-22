@@ -180,6 +180,30 @@ export function PatientCarePlan({ plan, display, summary }: PatientCarePlanProps
         </section>
       ))}
 
+      {display.elder.map((e) => (
+        <Card key={e.id} className="mt-2">
+          <h2 style={{ marginTop: 0 }}>{isTh ? '👵 สำหรับผู้สูงอายุที่คุณดูแล' : '👵 For the older person you care for'}</h2>
+          <h3 className="plan-card-title">{isTh ? e.title.th : e.title.en}</h3>
+          {e.reasons.length > 0 && (
+            <p className="plan-card-why">
+              {isTh ? 'ทำไม: ' : 'Why: '}
+              {e.reasons.map((r) => (isTh ? r.th : r.en)).join(' · ')}
+            </p>
+          )}
+          {e.kind === 'memory_check' && (
+            <p className="plan-note">{isTh ? `${TIME_WINDOW_LABELS.U2.th} — เรื่องนี้ไม่เปลี่ยนช่วงเวลาของแผนสุขภาพของคุณเอง` : `${TIME_WINDOW_LABELS.U2.en} – this does not change the timing of your own plan`}</p>
+          )}
+          {e.rows.map((row) => (
+            <RowView key={row.key} row={row} />
+          ))}
+          {e.notes.map((n, i) => (
+            <p className="plan-note mb-0" key={i}>
+              {isTh ? n.th : n.en}
+            </p>
+          ))}
+        </Card>
+      ))}
+
       {display.advice.length > 0 && (
         <Card className="mt-2">
           <h2 style={{ marginTop: 0 }}>{isTh ? '💬 คำแนะนำสุขภาพ' : '💬 Health tips'}</h2>

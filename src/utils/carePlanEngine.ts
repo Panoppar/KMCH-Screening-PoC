@@ -29,6 +29,8 @@ import type {
   ScreeningFormData,
   TimeWindowCode,
   VaccineScreeningKey,
+  SelfReportedReadings,
+  TargetedModule,
 } from '../types/screening';
 import { TIME_WINDOW_ORDER } from '../types/screening';
 import {
@@ -371,7 +373,40 @@ function toSignal(color: ComponentColor | null): SignalLevel {
   return 'very_high';
 }
 
-export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags): CarePlan {
+/**
+ * Readings typed into the self-service portal are context for staff only (IOC §2.1 / L3):
+ * waist, BP and glucose are scored only when they come from the staff station or MedHIS.
+ * Self-reported values are therefore blanked before the rules run, so the plan still asks
+ * for a real measurement (CR-NA bp / fbs / waist).
+ */
+function scoredReadings(input: ScreeningFormData): ScreeningFormData {
+  if (input.measurementSource === 'station') return input;
+  return {
+    ...input,
+    waistCm: null,
+    lastFbs: null,
+    lastFastingAtLeast8h: null,
+    lastHba1cPercent: null,
+    lastSbp: null,
+    lastDbp: null,
+  };
+}
+
+function selfReportedReadings(input: ScreeningFormData): SelfReportedReadings | null {
+  if (input.measurementSource === 'station') return null;
+  const r: SelfReportedReadings = {
+    waistCm: input.waistCm,
+    fbs: input.lastFbs,
+    fasting: input.lastFastingAtLeast8h,
+    hba1c: input.lastHba1cPercent,
+    sbp: input.lastSbp,
+    dbp: input.lastDbp,
+  };
+  return Object.values(r).some((v) => v != null) ? r : null;
+}
+
+export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags): CarePlan {
+  const data = scoredReadings(input);
   const bmi = computeBmi(data.weightKg, data.heightCm);
   const whtr = computeWaistHeightRatio(data.waistCm, data.heightCm);
   const age = data.ageYears ?? 0;
@@ -917,6 +952,7 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
     cognitive: cognition.summary,
     elder,
     c1Status,
+    selfReported: selfReportedReadings(input),
     generatedAt: new Date().toISOString(),
   };
 }
@@ -926,19 +962,49 @@ export function buildCarePlan(data: ScreeningFormData, flags: EngineInputFlags):
  * output to that module's domain, plus any red-flag/critical items from the
  * Core Module regardless of domain. Whole Health returns everything.
  */
+/** Rules (by id prefix) whose recommendations belong to each stand-alone module. */
+export const MODULE_RULES: Record<TargetedModule, string[]> = {
+  mental: ['CR-C9-'],
+  memory: ['CR-C7-', 'CR-ELDER-'],
+  lifestyle: ['CR-C10-SMK', 'CR-C10-ALC'],
+  adl: ['CR-C3-', 'CR-C4-1', 'CR-C6-1', 'CR-C8-', 'CR-C1-3'],
+  occupational: ['CR-C10-OCC'],
+  vaccines: ['CR-C10-AGE', 'CR-C10-CHILD'],
+  metabolic: ['CR-C1-1', 'CR-C1-2', 'CR-C2-', 'CR-C10-OB', 'CR-C10-DM'],
+};
+
+/** Assessment-only items (CR-NA) that belong to each module, by plan_item_key. */
+const MODULE_ASSESS_KEYS: Record<TargetedModule, string[]> = {
+  mental: [],
+  memory: ['minicog'],
+  lifestyle: [],
+  adl: [],
+  occupational: [],
+  vaccines: [],
+  metabolic: ['bp', 'fbs', 'waist'],
+};
+
+export function itemBelongsToModule(item: CarePlanItem, module: TargetedModule): boolean {
+  if (item.triggeredBy.some((rule) => MODULE_RULES[module].some((prefix) => rule.startsWith(prefix)))) return true;
+  return item.triggeredBy.includes('CR-NA') && MODULE_ASSESS_KEYS[module].includes(item.key);
+}
+
+/**
+ * Feature 4.2 ("Recommendation Engine"): a stand-alone module shows only that module's
+ * recommendations, plus any same-day (U4) escalation regardless of module.
+ * Whole Health returns everything.
+ */
 export function filterCarePlanForPathway(
   plan: CarePlan,
   pathway: 'whole' | 'targeted',
-  targetedModule: 'mental' | 'adl' | null,
+  targetedModule: TargetedModule | null,
 ): CarePlan {
   if (pathway === 'whole' || !targetedModule) return plan;
-
-  const domainsForModule: ClinicalDomain[] =
-    targetedModule === 'mental' ? ['mental'] : ['adl', 'care_coordination'];
-
-  const items = plan.items.filter(
-    (item) => item.domains.some((d) => domainsForModule.includes(d)) || item.timeWindow === 'U4',
+  const items = plan.items.filter((item) => itemBelongsToModule(item, targetedModule) || item.timeWindow === 'U4');
+  const planTimeWindow = items.reduce<TimeWindowCode>(
+    (fastest, item) =>
+      TIME_WINDOW_ORDER.indexOf(item.timeWindow) < TIME_WINDOW_ORDER.indexOf(fastest) ? item.timeWindow : fastest,
+    'U0',
   );
-
-  return { ...plan, items };
+  return { ...plan, items, planTimeWindow };
 }

@@ -86,8 +86,8 @@ export function TriageGatesStep() {
       <FormField
         label={
           isTh
-            ? '9.3 ในงานปัจจุบัน ท่านสัมผัสสารเคมี/ฝุ่น เชื้อโรค รังสี เสียงดัง/ความร้อน/ความเย็น หรือที่สูง/ที่อับอากาศ เป็นประจำหรือไม่'
-            : '9.3 At your current job, are you regularly exposed to chemicals/dust, pathogens, radiation, noise/heat/cold, or heights/confined spaces?'
+            ? '9.3 ในงานปัจจุบัน ท่านสัมผัสสิ่งต่อไปนี้เป็นประจำหรือไม่: สารเคมี/ฝุ่น · เชื้อโรค · รังสี · เสียงดัง/ความร้อน/ความเย็น/เครื่องสั่น · ที่สูง/ที่อับอากาศ/ยกของหนัก'
+            : '9.3 At your current job, are you regularly exposed to: chemicals/dust · pathogens · radiation · noise/heat/cold/vibration · heights/confined spaces/heavy lifting?'
         }
       >
         <RadioGroup

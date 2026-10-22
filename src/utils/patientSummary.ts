@@ -176,9 +176,22 @@ export function buildPatientSummary(plan: CarePlan, data: ScreeningFormData): Su
     rows.push({ key: 'selfcare', title: b('การดูแลตนเองที่บ้าน', 'Care at home'), tone: 'good', text: b('ทำสิ่งที่ต้องดูแลที่บ้านได้เอง', 'You can manage your care tasks at home') });
   }
 
-  // ---- memory ----
-  if (s.eligibleForCognitiveScreen) {
-    rows.push({ key: 'memory', title: b('ความจำ', 'Memory'), tone: 'info', text: b('ยังไม่ได้ทดสอบความจำ ควรทำแบบทดสอบสั้น ๆ กับเจ้าหน้าที่เมื่อมาโรงพยาบาล', 'Memory has not been tested yet; a short test with staff at your visit is recommended') });
+  // ---- memory (never "normal" after a self-rating, and no disease names - spec 6.1) ----
+  const memoryTitle = b('ความจำ', 'Memory');
+  if (plan.cognitive.level === 'L0') {
+    rows.push({ key: 'memory', title: memoryTitle, tone: 'good', text: b('ตรวจความจำเบื้องต้นแล้ว ยังไม่พบสิ่งที่ต้องตรวจเพิ่ม แต่หากสังเกตเห็นว่าจำอะไรได้น้อยลง ให้แจ้งเจ้าหน้าที่ได้ทุกเมื่อ', 'Your short memory check did not call for more tests; tell staff any time if you notice changes') });
+  } else if (plan.cognitive.level === 'L1' || plan.cognitive.level === 'L2') {
+    rows.push({ key: 'memory', title: memoryTitle, tone: 'act', text: b('ผลตรวจความจำเบื้องต้นแนะนำให้ผู้เชี่ยวชาญประเมินเพิ่มเติม', 'Your short memory check suggests a specialist should take a closer look') });
+  } else if (s.eligibleForCognitiveScreen) {
+    const selfAnswered = plan.cognitive.ad8Self != null;
+    rows.push({
+      key: 'memory',
+      title: memoryTitle,
+      tone: 'info',
+      text: selfAnswered
+        ? b('ยังไม่ได้ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ แนะนำให้ตรวจตามที่ระบุในแผน แม้คำตอบของคุณจะไม่น่ากังวล', 'The short memory check with staff has not been done yet; it is still recommended')
+        : b('ยังไม่ได้ทดสอบความจำ ควรทำแบบทดสอบสั้น ๆ กับเจ้าหน้าที่เมื่อมาโรงพยาบาล', 'Memory has not been checked yet; a short test with staff at your visit is recommended'),
+    });
   }
 
   // ---- mood ----

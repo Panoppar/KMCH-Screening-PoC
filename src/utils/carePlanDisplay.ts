@@ -74,8 +74,19 @@ export interface PackageDisplay {
   moreExtras: boolean;
 }
 
+/** Caregiver-side card about an older person (path A). Outside the plan's time windows (P3). */
+export interface ElderDisplay {
+  id: string;
+  kind: 'memory_check' | 'none' | 'incomplete';
+  title: Bi;
+  reasons: Bi[];
+  rows: DisplayRow[];
+  notes: Bi[];
+}
+
 export interface CarePlanDisplay {
   groups: DisplayGroup[];
+  elder: ElderDisplay[];
   advice: Array<{ key: string; text: Bi }>;
   package: PackageDisplay | null;
   /** Cards due within 6 months / routine cards, for the headline. */
@@ -301,6 +312,32 @@ function fill(text: Bi, values: { procedure?: Bi; age?: number | null }): Bi {
   return { th, en };
 }
 
+function buildRow(
+  def: PlanItemDef,
+  ctx: CostContext,
+  svCode: string,
+  triggeredBy: string[],
+  timeWindow: TimeWindowCode,
+): DisplayRow {
+  const cost = resolveCost(def, ctx);
+  return {
+    key: def.key,
+    name: def.name,
+    availability: def.availability,
+    where: resolveWhere(def),
+    cost: cost.cost,
+    costKind: cost.kind,
+    price: cost.price,
+    tip: def.tip,
+    secondTier: def.secondTier,
+    kmchRefs: def.serviceIds ?? [],
+    svCode,
+    triggeredBy,
+    timeWindow,
+    sensitive: Boolean(def.sensitive),
+  };
+}
+
 function ruleRank(ruleId: string): number {
   const index = RULE_PRIORITY.indexOf(ruleId);
   return index === -1 ? RULE_PRIORITY.length : index;
@@ -342,23 +379,7 @@ export function buildCarePlanDisplay(
       if (!adviceKeys.includes(item.key)) adviceKeys.push(item.key);
       continue;
     }
-    const cost = resolveCost(def, ctx);
-    rowsByItem.set(item, {
-      key: item.key,
-      name: def.name,
-      availability: def.availability,
-      where: resolveWhere(def),
-      cost: cost.cost,
-      costKind: cost.kind,
-      price: cost.price,
-      tip: def.tip,
-      secondTier: def.secondTier,
-      kmchRefs: def.serviceIds ?? [],
-      svCode: item.svCode,
-      triggeredBy: item.triggeredBy,
-      timeWindow: item.timeWindow,
-      sensitive: Boolean(def.sensitive),
-    });
+    rowsByItem.set(item, buildRow(def, ctx, item.svCode, item.triggeredBy, item.timeWindow));
   }
 
   // D3a: items of one card are shown together (one card per child for CR-C10-CHILD)
@@ -489,14 +510,66 @@ export function buildCarePlanDisplay(
     }
   }
 
+  // Path A: caregiver cards about the older person (outcome only, K5)
+  const elder: ElderDisplay[] = [];
+  for (const outcome of plan.elder) {
+    const notes: Bi[] = [];
+    if (outcome.infrequentContact) {
+      notes.push({
+        th: 'ผลอาจคลาดเคลื่อนเพราะพบกันไม่บ่อย',
+        en: 'The result may be less accurate because you see each other rarely.',
+      });
+    }
+    if (outcome.recommendation === 'memory_check') {
+      const def = PLAN_ITEMS.elder_memory_check;
+      notes.push({
+        th: 'ชวนผู้สูงอายุลงทะเบียน LINE ของตนเองได้ หากต้องการมีแผนดูแลสุขภาพของตัวเอง',
+        en: 'You can invite them to register on LINE themselves if they want a personal plan.',
+      });
+      elder.push({
+        id: outcome.id,
+        kind: 'memory_check',
+        title: RULE_TEXT['CR-ELDER-1'].action,
+        reasons: [RULE_TEXT['CR-ELDER-1'].reason],
+        rows: [buildRow(def, ctx, def.sv, ['CR-ELDER-1'], 'U2')],
+        notes,
+      });
+    } else if (outcome.recommendation === 'none') {
+      elder.push({
+        id: outcome.id,
+        kind: 'none',
+        title: { th: 'ขอบคุณที่ช่วยสังเกตผู้สูงอายุที่คุณดูแล', en: 'Thank you for looking out for the older person you care for' },
+        reasons: [],
+        rows: [],
+        notes: [
+          {
+            th: 'หากสังเกตเห็นการเปลี่ยนแปลงเพิ่มเติม สามารถประเมินซ้ำได้ทุกเมื่อ',
+            en: 'If you notice more changes, you can do the questions again at any time.',
+          },
+          ...notes,
+        ],
+      });
+    } else if (outcome.recommendation === 'incomplete') {
+      elder.push({
+        id: outcome.id,
+        kind: 'incomplete',
+        title: { th: 'การประเมินผู้สูงอายุยังตอบไม่ครบ 8 ข้อ', en: 'The older-person questions are not fully answered' },
+        reasons: [],
+        rows: [],
+        notes: [{ th: 'กรุณาย้อนกลับไปตอบให้ครบทุกข้อ', en: 'Please go back and answer every question.' }],
+      });
+    }
+  }
+
   return {
     groups,
+    elder,
     advice,
     package: pkg,
     soonCount: soonCards.length,
     routineCount: cards.length - soonCards.length,
     soonestWindow: soonCards.length > 0 ? fastest(soonCards.map((c) => c.window)) : null,
     hasToday,
-    isEmpty: cards.length === 0 && advice.length === 0,
+    isEmpty: cards.length === 0 && advice.length === 0 && elder.length === 0,
   };
 }

@@ -28,7 +28,14 @@ export function AnthroStep() {
             onChange={(e) => updateField('heightCm', e.target.value === '' ? null : Number(e.target.value))}
           />
         </FormField>
-        <FormField label={isTh ? 'รอบเอว (ซม., ประมาณ)' : 'Waist (cm, estimated)'} hint={t.common.optional}>
+        <FormField
+          label={isTh ? 'รอบเอว (ซม.) ถ้าทราบ' : 'Waist (cm) if known'}
+          hint={
+            isTh
+              ? 'ไม่บังคับ · เป็นข้อมูลประกอบ เจ้าหน้าที่จะวัดรอบเอวจริงเมื่อมาโรงพยาบาลหรือจุดออกหน่วย'
+              : 'Optional · context only; staff measure your waist at the hospital or outreach site'
+          }
+        >
           <input
             type="number"
             className="number-input"
@@ -39,11 +46,11 @@ export function AnthroStep() {
       </div>
 
       <div className="card mt-2" style={{ background: 'var(--accent-light-blue)' }}>
-        <h4>{isTh ? 'ค่าตรวจล่าสุด (ถ้าทราบ)' : 'Latest readings (if known)'}</h4>
+        <h4>{isTh ? 'ค่าที่เคยตรวจ (ถ้าทราบ)' : 'Previous readings (if known)'}</h4>
         <p className="text-muted">
           {isTh
-            ? 'ไม่บังคับ — ค่าจริงจะถูกวัดซ้ำที่สถานีเจ้าหน้าที่เสมอ'
-            : "Optional - the staff station will always re-measure the authoritative value"}
+            ? 'ไม่บังคับ · ใช้เป็นข้อมูลประกอบให้เจ้าหน้าที่เท่านั้น ระบบจะแนะนำให้วัดความดันและตรวจน้ำตาลจริงที่จุดคัดกรอง'
+            : 'Optional · shown to staff as context only; the plan will still ask for a real BP and blood-sugar check'}
         </p>
         <FormField label={isTh ? 'น้ำตาลหลังอดอาหาร (FBS, mg/dL)' : 'Fasting blood sugar (FBS, mg/dL)'}>
           <input

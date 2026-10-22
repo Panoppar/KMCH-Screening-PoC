@@ -107,7 +107,7 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('ให้ทำได้อย่างมั่นใจและปลอดภัย', 'So you can do it confidently and safely'),
   },
   'CR-C7-0': {
-    action: t('ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 5 นาที)', 'Short memory check with staff (about 5 minutes)'),
+    action: t('ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 3 นาที)', 'Short memory check with staff (about 3 minutes)'),
     reason: t('คำตอบของคุณแนะนำให้ตรวจเพิ่มเพื่อความแน่ใจ', 'Your answers suggest a quick check to be sure'),
     sensitive: true,
   },
@@ -129,6 +129,11 @@ export const RULE_TEXT: Record<string, RuleText> = {
   'CR-C7-3': {
     action: t('แจ้งระดับการศึกษาเพิ่มเติม', 'Tell us your education level'),
     reason: t('ใช้แปลผลการตรวจความจำให้ถูกต้อง', 'It is needed to read your memory results correctly'),
+  },
+  'CR-ELDER-1': {
+    action: t('ควรพาผู้สูงอายุที่คุณดูแลไปตรวจความจำ', 'Please take the older person you care for for a memory check'),
+    reason: t('คำตอบของคุณพบการเปลี่ยนแปลงที่ควรให้แพทย์ประเมิน', 'Your answers show changes that a doctor should assess'),
+    sensitive: true,
   },
   'CR-ELDER-2': {
     action: t('เกร็ดการดูแลผู้สูงอายุ', 'Tips for caring for an older person'),
@@ -229,7 +234,7 @@ export const RULE_TEXT: Record<string, RuleText> = {
         reason: t('ยังไม่มีผลวัดความดัน น้ำตาล หรือรอบเอวล่าสุดของคุณ', 'We do not yet have your latest blood pressure, sugar or waist measurement'),
       },
       memory: {
-        action: t('ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 5 นาที)', 'Short memory check with staff (about 5 minutes)'),
+        action: t('ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 3 นาที)', 'Short memory check with staff (about 3 minutes)'),
         reason: t('แนะนำสำหรับผู้ที่อายุ 60 ปีขึ้นไป หรือสังเกตว่าความจำเปลี่ยนไป', 'Recommended from age 60, or if you have noticed memory changes'),
       },
       assess: {

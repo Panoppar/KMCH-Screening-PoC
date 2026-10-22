@@ -9,7 +9,18 @@ export type Language = 'th' | 'en';
 export type Pathway = 'whole' | 'targeted';
 
 /** Targeted modules a user can request up front (subset exposed in the PoC). */
-export type TargetedModule = 'mental' | 'adl';
+export type TargetedModule =
+  | 'mental'
+  | 'memory'
+  | 'lifestyle'
+  | 'adl'
+  | 'occupational'
+  | 'vaccines'
+  | 'metabolic';
+
+/** Where the BP / glucose / waist values came from. Only `station` values (sheet ค or MedHIS)
+ * are used by the rules; `self_report` values are shown to staff as context (IOC L3, §2.1). */
+export type MeasurementSource = 'self_report' | 'station';
 
 export type Sex = 'male' | 'female';
 export type YesNo = 'yes' | 'no';
@@ -146,6 +157,8 @@ export type StepId =
   | 'history'
   | 'caregiver'
   | 'elder-check'
+  | 'module-basics'
+  | 'mood-2q'
   | 'vaccines'
   | 'anthro'
   | 'lifestyle'
@@ -187,6 +200,8 @@ export interface ScreeningFormData {
   occupation: string;
   /** 5-digit postal code; area-level planning only (G6), never an individual risk input. */
   postalCode: string;
+  /** DOPA CCAATT of the sub-district picked from the list filtered by postal code; null = not sure. */
+  geoId: string | null;
   subdistrict: string;
   district: string;
   childrenInCare: ChildInCare[];
@@ -217,8 +232,10 @@ export interface ScreeningFormData {
   // --- Anthropometrics (sheet ก §6) ---
   weightKg: number | null;
   heightCm: number | null;
-  /** Self-estimated; the staff station (sheet ค) re-measures and wins on conflict. */
+  /** Self-estimated in the portal (context only) unless measurementSource = 'station'. */
   waistCm: number | null;
+  /** 'self_report' in the portal: waist/BP/glucose are kept for staff but not scored (IOC §2.1, L3). */
+  measurementSource: MeasurementSource;
   /**
    * Optional "last known reading" block. The protocol has BP/glucose measured
    * at the staff station (sheet ค) or pulled from MedHIS, never self-reported
@@ -396,6 +413,15 @@ export interface PlanSignals {
   eligibleForCognitiveScreen: boolean;
 }
 
+export interface SelfReportedReadings {
+  waistCm: number | null;
+  fbs: number | null;
+  fasting: YesNo | null;
+  hba1c: number | null;
+  sbp: number | null;
+  dbp: number | null;
+}
+
 export interface RedFlagAlert {
   code: string;
   messageTh: string;
@@ -415,5 +441,7 @@ export interface CarePlan {
   /** Caregiver-side outcomes of path A (no scores, no identity - K5). */
   elder: ElderOutcome[];
   c1Status: 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
+  /** Values the person typed in the portal; context for staff only, never scored. */
+  selfReported: SelfReportedReadings | null;
   generatedAt: string;
 }

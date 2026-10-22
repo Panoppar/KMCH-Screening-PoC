@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { ScreeningPage } from './pages/ScreeningPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { StaffPage } from './pages/StaffPage';
+import { ModuleStartPage } from './pages/ModuleStartPage';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/screening" element={<ScreeningPage />} />
+              <Route path="/module/:moduleId" element={<ModuleStartPage />} />
               <Route path="/results" element={<ResultsPage />} />
               <Route path="/staff" element={<StaffPage />} />
             </Routes>

@@ -6,6 +6,7 @@ import { PATIENT_PRESETS } from '../../data/mockPatients';
 import type { Pathway, TargetedModule } from '../../types/screening';
 import { Button } from '../common/Button';
 import { Card } from '../common/Card';
+import { MODULES } from '../../data/modules';
 
 /**
  * Feature 4 onboarding: choose "Whole Health Screening" vs "Targeted Module
@@ -59,16 +60,16 @@ export function PathwaySelector() {
         <div className="mt-3">
           <h4>{t.onboarding.selectModule}</h4>
           <div className="grid-2">
-            <Card onClick={() => setModule('mental')} selected={module === 'mental'}>
-              <div className="card-icon">🧠</div>
-              <h3 className="card-title">{t.onboarding.mentalModule}</h3>
-              <p className="text-muted">{t.onboarding.mentalModuleDesc}</p>
-            </Card>
-            <Card onClick={() => setModule('adl')} selected={module === 'adl'}>
-              <div className="card-icon">🦽</div>
-              <h3 className="card-title">{t.onboarding.adlModule}</h3>
-              <p className="text-muted">{t.onboarding.adlModuleDesc}</p>
-            </Card>
+            {MODULES.map((m) => (
+              <Card key={m.id} onClick={() => setModule(m.id)} selected={module === m.id}>
+                <div className="card-icon">{m.icon}</div>
+                <h3 className="card-title">{m.title[language]}</h3>
+                <p className="text-muted">{m.desc[language]}</p>
+                <p className="text-muted mb-0">
+                  {language === 'th' ? `ประมาณ ${m.minutes} นาที` : `About ${m.minutes} min`}
+                </p>
+              </Card>
+            ))}
           </div>
         </div>
       )}

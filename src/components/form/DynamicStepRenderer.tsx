@@ -14,6 +14,8 @@ import { ElderCheckStep } from './steps/ElderCheckStep';
 import { Ad8SelfStep } from './steps/Ad8SelfStep';
 import { OccRiskStep } from './steps/OccRiskStep';
 import { ReviewStep } from './steps/ReviewStep';
+import { ModuleBasicsStep } from './steps/ModuleBasicsStep';
+import { Mood2QStep } from './steps/Mood2QStep';
 
 /**
  * Maps the current StepId (from the dynamic `requiredSteps` array) to its
@@ -51,6 +53,10 @@ export function DynamicStepRenderer({ stepId }: { stepId: StepId }) {
       return <Ad8SelfStep />;
     case 'occ-risk':
       return <OccRiskStep />;
+    case 'module-basics':
+      return <ModuleBasicsStep />;
+    case 'mood-2q':
+      return <Mood2QStep />;
     case 'review':
       return <ReviewStep />;
     default:

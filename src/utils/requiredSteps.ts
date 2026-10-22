@@ -3,48 +3,85 @@ import { CORE_STEPS, type Pathway, type ScreeningFormData, type StepId, type Tar
 import { computeAuditCTotal } from './calculations';
 
 /**
- * Feature 4.1 "Mandatory Trigger Enforcement" + "Targeted Pathway Fulfillment".
+ * Feature 4.1 "Mandatory Trigger Enforcement" + stand-alone module tests.
  *
- * Every pathway always runs CORE_STEPS first. On top of that:
- *  - a positive answer on the mood gate (2Q) forces the PHQ-9 module, even if
- *    the user only asked for a Targeted "Daily Living" screening;
- *  - an AUDIT-C score over the sex-specific gate forces the full AUDIT module;
- *  - age >= 60 or a positive ADL gate forces the Barthel ADL module;
- *  - an occupational exposure answer (or visiting via an employer contract)
- *    forces the occupational risk module;
- *  - a Targeted pathway additionally *guarantees* its chosen module is present
- *    even when none of the Core Module triggers above would have added it.
+ * Whole Health: every CORE_STEP, then the extra sheets whose gates fire
+ * (2Q -> 9Q, AUDIT-C -> full AUDIT, age/ADL gate -> Barthel, memory gate -> AD8,
+ * work exposure -> occupational sheet).
  *
- * This function is pure and is re-run by the reducer on every field update,
- * so `requiredSteps` always reflects the latest answers (real-time field
- * changes -> dynamic step array), per the state-machine requirement.
+ * Targeted (one module, for promotion - e.g. a LINE rich-menu link to the
+ * memory test): consent + a short "basics" step (age, sex, area) + only that
+ * module's questions, keeping the same gates inside the module (e.g. 2Q still
+ * decides whether 9Q is asked). The person can continue to Whole Health
+ * afterwards without re-typing anything.
+ *
+ * Pure function, re-run by the reducer on every field update.
  */
 export function computeRequiredSteps(
   data: ScreeningFormData,
   pathway: Pathway | null,
   targetedModule: TargetedModule | null,
 ): StepId[] {
+  if (pathway === 'targeted' && targetedModule) {
+    return ['consent', 'module-basics', ...moduleSteps(data, targetedModule), 'review'];
+  }
+
   const steps: StepId[] = [...CORE_STEPS];
-
-  const moodPositive = data.mood2Q.some((a) => a === 'yes');
-  const wantsMental = targetedModule === 'mental' && pathway === 'targeted';
-  if (moodPositive || wantsMental) steps.push('phq9');
-
-  const auditCTotal = computeAuditCTotal(data.auditC);
-  const auditGate = data.sex === 'male' ? AUDIT_C_GATE.male : AUDIT_C_GATE.female;
-  if (auditCTotal >= auditGate) steps.push('audit-full');
-
-  const wantsAdl = targetedModule === 'adl' && pathway === 'targeted';
-  const ageTriggersAdl = data.ageYears != null && data.ageYears >= 60;
-  if (ageTriggersAdl || data.adlGateAnswer === 'yes' || wantsAdl) steps.push('barthel-adl');
-
-  // Cognitive module path B: own AD8 from 60, or when memory worries were reported.
-  const memoryConcern = data.memoryGateAnswer === 'yes' || data.memoryGateAnswer === 'unsure';
-  if ((data.ageYears != null && data.ageYears >= 60) || memoryConcern) steps.push('ad8-self');
-
-  const occExposed = data.workGateAnswer === 'exposed' || data.throughContract === 'yes';
-  if (occExposed) steps.push('occ-risk');
-
+  if (moodPositive(data)) steps.push('phq9');
+  if (auditGate(data)) steps.push('audit-full');
+  if (adlGate(data)) steps.push('barthel-adl');
+  if (memoryGate(data)) steps.push('ad8-self');
+  if (occGate(data)) steps.push('occ-risk');
   steps.push('review');
   return steps;
+}
+
+function moodPositive(data: ScreeningFormData): boolean {
+  return data.mood2Q.some((a) => a === 'yes');
+}
+
+function auditGate(data: ScreeningFormData): boolean {
+  const gate = data.sex === 'male' ? AUDIT_C_GATE.male : AUDIT_C_GATE.female;
+  return computeAuditCTotal(data.auditC) >= gate;
+}
+
+function adlGate(data: ScreeningFormData): boolean {
+  return (data.ageYears != null && data.ageYears >= 60) || data.adlGateAnswer === 'yes';
+}
+
+/** Cognitive module path B: own AD8 from 60, or when memory worries were reported. */
+function memoryGate(data: ScreeningFormData): boolean {
+  const concern = data.memoryGateAnswer === 'yes' || data.memoryGateAnswer === 'unsure';
+  return (data.ageYears != null && data.ageYears >= 60) || concern;
+}
+
+function occGate(data: ScreeningFormData): boolean {
+  return data.workGateAnswer === 'exposed' || data.throughContract === 'yes';
+}
+
+/** Questions of each stand-alone module, after consent + basics. */
+export function moduleSteps(data: ScreeningFormData, module: TargetedModule): StepId[] {
+  switch (module) {
+    case 'mental':
+      // 2Q first; 9Q only when 2Q is positive (IOC §3.4).
+      return moodPositive(data) ? ['mood-2q', 'phq9'] : ['mood-2q'];
+    case 'memory':
+      // Path A (caregiver answers for an older person) for everyone; path B (own AD8)
+      // from age 60 or when the basics step reports a memory concern.
+      return memoryGate(data) ? ['elder-check', 'ad8-self'] : ['elder-check'];
+    case 'lifestyle':
+      return auditGate(data) ? ['lifestyle', 'audit-full'] : ['lifestyle'];
+    case 'adl':
+      // The person chose this module, so Barthel is always asked.
+      return ['caregiver', 'barthel-adl'];
+    case 'occupational':
+      return ['occ-risk'];
+    case 'vaccines':
+      // History feeds the flu/pneumococcal risk groups.
+      return ['history', 'vaccines'];
+    case 'metabolic':
+      return ['history', 'anthro'];
+    default:
+      return [];
+  }
 }

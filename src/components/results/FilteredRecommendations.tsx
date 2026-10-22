@@ -17,13 +17,23 @@ import { RedFlagBanner } from './RedFlagBanner';
 
 const DOMAIN_CHARACTERISTICS: Record<TargetedModule, CharacteristicCode[]> = {
   mental: ['C9'],
+  memory: ['C7'],
+  lifestyle: [],
   adl: ['C3', 'C4', 'C6', 'C8'],
+  occupational: ['C10'],
+  vaccines: ['C10'],
+  metabolic: ['C1', 'C2'],
 };
 
 /** Summary rows that belong to each targeted module. */
 const DOMAIN_SUMMARY_KEYS: Record<TargetedModule, string[]> = {
   mental: ['mood'],
-  adl: ['adl', 'support', 'selfcare', 'memory'],
+  memory: ['memory'],
+  lifestyle: ['smoking', 'alcohol'],
+  adl: ['adl', 'support', 'selfcare'],
+  occupational: [],
+  vaccines: [],
+  metabolic: ['overall', 'glucose', 'bp', 'complication', 'weight', 'medicines'],
 };
 
 export interface FilteredRecommendationsProps {
@@ -96,7 +106,7 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
       </span>
 
       {view === 'patient' ? (
-        <PatientCarePlan plan={plan} display={display} summary={summary} />
+        <PatientCarePlan plan={filtered} display={display} summary={summary} />
       ) : (
         <div>
           <RedFlagBanner redFlags={plan.redFlags} />
@@ -130,6 +140,73 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
               </tbody>
             </table>
           </div>
+
+          <h2 className="mt-3">{isTh ? 'ผลคัดกรองความจำ (C7)' : 'Cognitive screening (C7)'}</h2>
+          <div className="table-wrapper">
+            <table>
+              <tbody>
+                <tr><th>{isTh ? 'ระดับ C7' : 'C7 level'}</th><td>{plan.cognitive.level}</td></tr>
+                <tr><th>AD8 ({isTh ? 'ตอบเอง, ตัดที่ ≥2' : 'self, cut-off ≥2'})</th><td>{plan.cognitive.ad8Self ?? '—'}</td></tr>
+                <tr><th>AD8 ({isTh ? 'ญาติตอบ, ตัดที่ ≥3' : 'informant, cut-off ≥3'})</th><td>{plan.cognitive.ad8Informant ?? '—'}</td></tr>
+                <tr>
+                  <th>Mini-Cog</th>
+                  <td>
+                    {plan.cognitive.minicogTotal == null
+                      ? '—'
+                      : `${plan.cognitive.minicogTotal}/5 (${isTh ? 'ชุดคำ' : 'word list'} ${plan.cognitive.minicogWordlist ?? '—'} · ${isTh ? 'จำคำ' : 'recall'} ${plan.cognitive.minicogRecall} · ${isTh ? 'นาฬิกา' : 'clock'} ${plan.cognitive.minicogClock})`}
+                  </td>
+                </tr>
+                <tr>
+                  <th>MMSE-Thai</th>
+                  <td>
+                    {plan.cognitive.mmseTotal == null
+                      ? '—'
+                      : `${plan.cognitive.mmseTotal}/30 ${plan.cognitive.mmseAbnormal ? (isTh ? '(ต่ำกว่าเกณฑ์ตามการศึกษา)' : '(below education cut-off)') : ''}`}
+                  </td>
+                </tr>
+                <tr>
+                  <th>{isTh ? 'ผู้สูงอายุที่ผู้ดูแลประเมินแทน (เส้นทาง A)' : 'Older people assessed by carer (path A)'}</th>
+                  <td>
+                    {plan.elder.length === 0
+                      ? '—'
+                      : isTh
+                        ? `${plan.elder.length} รอบ — ไม่เก็บคะแนนหรือตัวตนรายบุคคล (เก็บเฉพาะยอดรวม)`
+                        : `${plan.elder.length} round(s) – no scores or identity kept (totals only)`}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {plan.selfReported && (
+            <>
+              <h2 className="mt-3">{isTh ? 'ค่าที่ผู้รับบริการแจ้งเอง (ไม่ใช้คำนวณ)' : 'Self-reported readings (not scored)'}</h2>
+              <p className="text-muted">
+                {isTh
+                  ? 'ใช้เป็นข้อมูลประกอบเท่านั้น ระบบยังให้วัดความดัน ตรวจน้ำตาล และวัดรอบเอวที่จุดคัดกรอง (IOC §2.1, L3)'
+                  : 'Context only; the plan still asks for a station BP, blood sugar and waist measurement (IOC §2.1, L3).'}
+              </p>
+              <div className="table-wrapper">
+                <table>
+                  <tbody>
+                    <tr><th>{isTh ? 'รอบเอว' : 'Waist'}</th><td>{plan.selfReported.waistCm ?? '—'}</td></tr>
+                    <tr>
+                      <th>FBS</th>
+                      <td>
+                        {plan.selfReported.fbs ?? '—'}
+                        {plan.selfReported.fbs != null && plan.selfReported.fasting === 'no' ? (isTh ? ' (ไม่อดอาหาร)' : ' (not fasting)') : ''}
+                      </td>
+                    </tr>
+                    <tr><th>HbA1c</th><td>{plan.selfReported.hba1c ?? '—'}</td></tr>
+                    <tr>
+                      <th>{isTh ? 'ความดัน' : 'Blood pressure'}</th>
+                      <td>{plan.selfReported.sbp != null ? `${plan.selfReported.sbp}/${plan.selfReported.dbp ?? '—'}` : '—'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
 
           {pathway === 'whole' && plan.flags.length > 0 && (
             <>
