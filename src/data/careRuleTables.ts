@@ -80,10 +80,10 @@ export const VACCINE_LABELS: Record<string, { th: string; en: string }> = {
   td_tdap: { th: 'วัคซีนบาดทะยัก-คอตีบ (ภายใน 10 ปี)', en: 'Tetanus-diphtheria booster (within 10 years)' },
   pneumococcal: { th: 'วัคซีนปอดอักเสบ', en: 'Pneumonia vaccine' },
   shingles: { th: 'วัคซีนงูสวัด', en: 'Shingles vaccine' },
-  hpv_hepb: { th: 'วัคซีนตับอักเสบบี / HPV', en: 'Hepatitis B / HPV vaccine' },
+  hpv: { th: 'วัคซีน HPV (ป้องกันมะเร็งปากมดลูก)', en: 'HPV vaccine (cervical cancer prevention)' },
+  hepb: { th: 'วัคซีนตับอักเสบบี', en: 'Hepatitis B vaccine' },
   cervical_cancer: { th: 'ตรวจมะเร็งปากมดลูก (ภายใน 5 ปี)', en: 'Cervical cancer test (within 5 years)' },
   fit_colon: { th: 'ตรวจหาเลือดแฝงในอุจจาระ (ภายใน 2 ปี)', en: 'Hidden blood in stool test (within 2 years)' },
-  mammogram: { th: 'ตรวจเต้านมด้วยแมมโมแกรม (ภายใน 2 ปี)', en: 'Mammogram (within 2 years)' },
   oral_screening: { th: 'ตรวจสุขภาพช่องปากกับทันตแพทย์ (ภายใน 1 ปี)', en: 'Dental check-up (within 1 year)' },
   annual_dm_ht: { th: 'ตรวจน้ำตาล/ความดันประจำปี', en: 'Yearly blood sugar / blood pressure check' },
 };

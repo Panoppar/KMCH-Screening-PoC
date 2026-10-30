@@ -1,8 +1,13 @@
-// Display Spec v0.2 §3.3 `package_contents.csv`: KMCH's three existing
-// health-check programmes (Excel sheet "A-ตามวัย"). Prices come from the
-// service sheet (ราคา KMCH rows PKG-2039 / PKG-4049 / PKG-50UP). The other
-// packages in the Excel are proposals (ราคาเสนอ, draft) and are not offered.
+// Display Spec v0.2 §3.3 `package_contents.csv`, extended with the draft
+// packages of KMCH_Service_Packages_Draft_v0.2_20261025.xlsx ("สรุปแพ็กเกจ").
+// Only the three existing age programmes (PKG-2039 / PKG-4049 / PKG-50UP) have
+// a real KMCH price (service sheet). Every other package uses the workbook's
+// ราคาเสนอ (draft, 20% bundle discount) and is shown as a draft price.
+// Contents list only the items counted in the package (column "นับในแพ็กเกจ" = Y).
+// Who each package is recommended for lives in utils/packageRecommendation.ts.
+// FW-MOPH (migrant-worker check) is left out: the portal does not ask nationality.
 
+import type { OccIndustry } from '../types/screening';
 import type { Bi } from './planItems';
 
 export interface PackageContent {
@@ -19,22 +24,38 @@ const c = (key: string, th: string, en: string, covers?: string): PackageContent
   covers,
 });
 
+// ---- shared items ----
+const PE = c('pe', 'ตรวจร่างกายโดยแพทย์', 'Physical exam by a doctor');
+const VS = c('vitals', 'วัดความดัน น้ำหนัก ส่วนสูง รอบเอว', 'Blood pressure, weight, height, waist', 'bp');
+const VA = c('va', 'วัดสายตา', 'Vision test');
+const CXR = c('cxr', 'เอกซเรย์ทรวงอก', 'Chest X-ray');
+const CBC = c('cbc', 'ตรวจเม็ดเลือด', 'Blood count');
+const FBS = c('fbs', 'น้ำตาลในเลือด', 'Blood sugar', 'fbs');
+const CHOL = c('lipid', 'ไขมันในเลือด (คอเลสเตอรอล)', 'Blood fats (cholesterol)', 'lipid');
+const HDL = c('hdl', 'ไขมันดี (HDL)', 'Good cholesterol (HDL)');
+const UA = c('ua', 'ตรวจปัสสาวะ', 'Urine test');
+const RENAL = c('renal', 'ตรวจการทำงานของไต', 'Kidney function', 'kidney_check');
+const OCCULT = c('stool_occult', 'เลือดแฝงในอุจจาระ', 'Hidden blood in stool', 'stool_occult');
+const CERT = c('cert', 'ออกใบรับรองแพทย์', 'Medical certificate');
+const FLU = c('flu', 'วัคซีนไข้หวัดใหญ่', 'Influenza vaccine', 'flu_vaccine');
+
+// ---- KMCH's existing age programmes (unchanged) ----
 const BASE: PackageContent[] = [
-  c('pe', 'ตรวจร่างกายโดยแพทย์', 'Physical exam by a doctor'),
-  c('va', 'วัดสายตา', 'Vision test'),
-  c('cxr', 'เอกซเรย์ทรวงอก', 'Chest X-ray'),
-  c('cbc', 'ตรวจเม็ดเลือด', 'Blood count'),
-  c('fbs', 'น้ำตาลในเลือด', 'Blood sugar', 'fbs'),
-  c('lipid', 'ไขมันในเลือด', 'Blood fats', 'lipid'),
+  PE,
+  VA,
+  CXR,
+  CBC,
+  FBS,
+  CHOL,
   c('lft', 'ตรวจตับ', 'Liver tests'),
-  c('ua', 'ตรวจปัสสาวะ', 'Urine test'),
-  c('renal', 'ตรวจการทำงานของไต', 'Kidney function', 'kidney_check'),
+  UA,
+  RENAL,
   c('uric', 'กรดยูริก', 'Uric acid'),
   c('stool_exam', 'ตรวจอุจจาระ', 'Stool exam'),
 ];
 
 const FROM_40: PackageContent[] = [
-  c('stool_occult', 'เลือดแฝงในอุจจาระ', 'Hidden blood in stool', 'stool_occult'),
+  OCCULT,
   c('ekg', 'คลื่นไฟฟ้าหัวใจ', 'Heart tracing (EKG)'),
   c('us_upper_abd', 'อัลตราซาวด์ช่องท้องส่วนบน', 'Upper abdomen ultrasound'),
 ];
@@ -45,39 +66,231 @@ const FROM_50: PackageContent[] = [
   c('vit_d', 'วิตามินดี', 'Vitamin D'),
 ];
 
+// ---- factory modules (sheet C) ----
+const AUDIO = c('audiometry', 'ตรวจการได้ยิน', 'Hearing test', 'occ_audiometry');
+const SPIRO = c('spirometry', 'ตรวจสมรรถภาพปอด', 'Lung function test', 'occ_spirometry');
+const OCC_VA = c('occ_vision', 'ตรวจสายตาอาชีวอนามัยและตาบอดสี', 'Occupational eyesight and colour vision', 'occ_vision');
+const TOLUENE = c('toluene', 'ตรวจปัสสาวะหาสารโทลูอีน', 'Urine toluene test', 'occ_toluene');
+const LEAD = c('lead', 'ตะกั่วในเลือด', 'Blood lead', 'occ_lead');
+const STOOL_CULTURE = c('stool_culture', 'เพาะเชื้อในอุจจาระ', 'Stool culture', 'occ_stool_culture');
+
+const OCC_BASE: PackageContent[] = [PE, VS, FBS, CHOL, HDL];
+
+export type PackageGroup = 'age' | 'women' | 'ncd' | 'cert' | 'occupation' | 'vaccine';
+
 export interface CarePackage {
-  /** Row id in the service sheet - price comes from there. */
+  /** Package code in the workbook; also the service-sheet row id when KMCH sells it. */
   serviceId: string;
+  group: PackageGroup;
   nameTh: string;
   nameEn: string;
-  ageMin: number;
-  ageMax: number | null;
+  /** Workbook ราคาเสนอ (draft) - used only when the service sheet has no price. */
+  draftPrice?: number;
+  /** How often (sheet column "ความถี่"). */
+  frequency: Bi;
   includes: PackageContent[];
 }
 
+const YEARLY: Bi = { th: 'ปีละ 1 ครั้ง', en: 'Once a year' };
+
 export const CARE_PACKAGES: CarePackage[] = [
   {
+    serviceId: 'PKG-STU',
+    group: 'age',
+    nameTh: 'ตรวจสุขภาพนักศึกษา / วัยเริ่มทำงาน (อายุ 17–25 ปี)',
+    nameEn: 'Student / early-career health check (age 17–25)',
+    draftPrice: 330,
+    frequency: { th: 'ปีละ 1 ครั้ง / ตรวจแรกเข้า', en: 'Once a year / on entry' },
+    includes: [PE, VS, CBC, CHOL, c('hbsag', 'ไวรัสตับอักเสบบี (HBsAg)', 'Hepatitis B test (HBsAg)')],
+  },
+  {
     serviceId: 'PKG-2039',
+    group: 'age',
     nameTh: 'โปรแกรมตรวจสุขภาพ อายุ 20–39 ปี',
     nameEn: 'Health check programme, age 20–39',
-    ageMin: 20,
-    ageMax: 39,
+    frequency: YEARLY,
     includes: BASE,
   },
   {
     serviceId: 'PKG-4049',
+    group: 'age',
     nameTh: 'โปรแกรมตรวจสุขภาพ อายุ 40–49 ปี',
     nameEn: 'Health check programme, age 40–49',
-    ageMin: 40,
-    ageMax: 49,
+    frequency: YEARLY,
     includes: [...BASE, ...FROM_40],
   },
   {
     serviceId: 'PKG-50UP',
+    group: 'age',
     nameTh: 'โปรแกรมตรวจสุขภาพ อายุ 50 ปีขึ้นไป',
     nameEn: 'Health check programme, age 50 and over',
-    ageMin: 50,
-    ageMax: null,
+    frequency: YEARLY,
     includes: [...BASE, ...FROM_40, ...FROM_50],
   },
+  {
+    serviceId: 'PKG-60UP',
+    group: 'age',
+    nameTh: 'ตรวจสุขภาพผู้สูงอายุ (60 ปีขึ้นไป) + ประเมินภาวะพึ่งพิง',
+    nameEn: 'Older-adult health check (60+) with independence assessment',
+    draftPrice: 500,
+    frequency: YEARLY,
+    includes: [
+      PE,
+      VS,
+      c('elder_assess', 'ประเมินกิจวัตรประจำวัน ความเสี่ยงหกล้ม ความจำ และอารมณ์', 'Daily activities, fall risk, memory and mood check', 'minicog'),
+      VA,
+      CBC,
+      FBS,
+      CHOL,
+      HDL,
+      RENAL,
+      UA,
+      OCCULT,
+    ],
+  },
+  {
+    serviceId: 'PKG-WOMEN',
+    group: 'women',
+    nameTh: 'คัดกรองมะเร็งสตรี (เสริมจากโปรแกรมตามวัย)',
+    nameEn: "Women's cancer screening (add-on to an age programme)",
+    draftPrice: 480,
+    frequency: { th: 'ปากมดลูกทุก 3–5 ปี · เต้านมตามแพทย์', en: 'Cervix every 3–5 years · breast as advised by a doctor' },
+    includes: [c('thinprep', 'ตรวจคัดกรองมะเร็งปากมดลูก (ThinPrep)', 'Cervical cancer screening (ThinPrep)', 'cervical_screen')],
+  },
+  {
+    serviceId: 'PKG-NCD',
+    group: 'ncd',
+    nameTh: 'คัดกรองเบาหวาน–ความดัน–ไขมัน',
+    nameEn: 'Diabetes, blood pressure and cholesterol screening',
+    draftPrice: 190,
+    frequency: YEARLY,
+    includes: [VS, FBS, CHOL, HDL],
+  },
+  {
+    serviceId: 'CERT-DL',
+    group: 'cert',
+    nameTh: 'ใบรับรองแพทย์สำหรับใบอนุญาตขับรถ (ขอใหม่/ต่ออายุ)',
+    nameEn: 'Medical certificate for a driving licence (new / renewal)',
+    draftPrice: 250,
+    frequency: { th: 'เมื่อขอ/ต่ออายุ', en: 'When applying / renewing' },
+    includes: [PE, VS, VA, { ...CERT, covers: 'cert_driver' }],
+  },
+  {
+    serviceId: 'CERT-5',
+    group: 'cert',
+    nameTh: 'ใบรับรองแพทย์ 5 โรค (สมัครงาน / สมัครเรียน)',
+    nameEn: '5-disease medical certificate (job / study application)',
+    draftPrice: 200,
+    frequency: { th: 'เมื่อใช้เอกสาร', en: 'When you need the document' },
+    includes: [PE, VS, { ...CERT, covers: 'cert_study' }],
+  },
+  {
+    serviceId: 'PRE-EMP',
+    group: 'cert',
+    nameTh: 'ตรวจสุขภาพก่อนเข้าทำงาน (พนักงานใหม่)',
+    nameEn: 'Pre-employment health check (new employee)',
+    draftPrice: 200,
+    frequency: { th: 'ครั้งเดียวตอนรับเข้า', en: 'Once, when you start the job' },
+    includes: [PE, VS, { ...CERT, covers: 'cert_job' }],
+  },
+  {
+    serviceId: 'OCC-BASE',
+    group: 'occupation',
+    nameTh: 'ตรวจสุขภาพประจำปีพนักงานโรงงาน (ส่วนพื้นฐาน)',
+    nameEn: 'Annual factory-worker health check (basic part)',
+    draftPrice: 230,
+    frequency: YEARLY,
+    includes: OCC_BASE,
+  },
+  {
+    serviceId: 'VAC-ORG-FLU',
+    group: 'vaccine',
+    nameTh: 'วัคซีนไข้หวัดใหญ่สำหรับองค์กร',
+    nameEn: 'Influenza vaccine for organisations',
+    draftPrice: 400,
+    frequency: { th: 'ปีละ 1 ครั้ง (ก่อนฤดูฝน)', en: 'Once a year (before the rainy season)' },
+    includes: [FLU],
+  },
+  {
+    serviceId: 'VAC-ORG-HEP',
+    group: 'vaccine',
+    nameTh: 'ชุดวัคซีนตับอักเสบสำหรับผู้สัมผัสอาหาร/ของเสีย',
+    nameEn: 'Hepatitis vaccine set for food / waste handlers',
+    draftPrice: 4520,
+    frequency: { th: 'ครั้งเดียว (ครบชุด)', en: 'Once (full course)' },
+    includes: [
+      c('anti_hav', 'ตรวจภูมิตับอักเสบเอ', 'Hepatitis A immunity test'),
+      c('anti_hbs', 'ตรวจภูมิตับอักเสบบี', 'Hepatitis B immunity test'),
+      c('hav_vac', 'วัคซีนตับอักเสบเอ 2 เข็ม', 'Hepatitis A vaccine, 2 doses', 'occ_hav_vaccine'),
+      c('hbv_vac', 'วัคซีนตับอักเสบบี 3 เข็ม', 'Hepatitis B vaccine, 3 doses', 'hepb_vaccine'),
+    ],
+  },
+  {
+    serviceId: 'VAC-ELDER',
+    group: 'vaccine',
+    nameTh: 'ชุดวัคซีนผู้สูงอายุ',
+    nameEn: 'Vaccine set for older adults',
+    draftPrice: 11200,
+    frequency: { th: 'ตามตารางวัคซีน', en: 'Per vaccine schedule' },
+    includes: [
+      FLU,
+      c('pcv15', 'วัคซีนปอดอักเสบ PCV15', 'Pneumococcal vaccine PCV15', 'pneumo_vaccine'),
+      c('shingrix', 'วัคซีนงูสวัด 2 เข็ม', 'Shingles vaccine, 2 doses', 'shingles_vaccine'),
+    ],
+  },
+  {
+    serviceId: 'VAC-INJ',
+    group: 'vaccine',
+    nameTh: 'วัคซีนบาดทะยัก-คอตีบ สำหรับงานเสี่ยงบาดแผล',
+    nameEn: 'Tetanus-diphtheria vaccine for work with injury risk',
+    draftPrice: 720,
+    frequency: { th: 'กระตุ้นทุก 10 ปี', en: 'Booster every 10 years' },
+    includes: [c('boostrix', 'วัคซีนคอตีบ-บาดทะยัก-ไอกรน', 'Tetanus-diphtheria-pertussis vaccine', 'td_vaccine')],
+  },
 ];
+
+/** OCC-C1..C13: factory module added on top of OCC-BASE (sheet C, price = base + module). */
+export interface OccModule {
+  serviceId: string;
+  nameTh: string;
+  nameEn: string;
+  draftPrice: number;
+  includes: PackageContent[];
+}
+
+export const OCC_MODULES: Record<OccIndustry, OccModule> = {
+  plastic_rubber: { serviceId: 'OCC-C1', nameTh: 'พลาสติกและยาง', nameEn: 'plastics and rubber', draftPrice: 490, includes: [AUDIO, SPIRO, TOLUENE] },
+  metal: { serviceId: 'OCC-C2', nameTh: 'โลหะ งานกลึง เชื่อม ชุบ หล่อ', nameEn: 'metal, machining, welding, plating, casting', draftPrice: 380, includes: [AUDIO, SPIRO, OCC_VA] },
+  automotive: { serviceId: 'OCC-C3', nameTh: 'ยานยนต์และชิ้นส่วน', nameEn: 'automotive and parts', draftPrice: 490, includes: [AUDIO, SPIRO, TOLUENE] },
+  electronics: { serviceId: 'OCC-C4', nameTh: 'อิเล็กทรอนิกส์และเครื่องใช้ไฟฟ้า', nameEn: 'electronics and appliances', draftPrice: 280, includes: [OCC_VA] },
+  textile_leather: { serviceId: 'OCC-C5', nameTh: 'สิ่งทอ ตัดเย็บ หนัง และรองเท้า', nameEn: 'textiles, garments, leather and shoes', draftPrice: 330, includes: [SPIRO, AUDIO] },
+  can_food_beverage: { serviceId: 'OCC-C6', nameTh: 'อาหาร เครื่องดื่ม และห้องเย็น', nameEn: 'food, drinks and cold storage', draftPrice: 470, includes: [STOOL_CULTURE] },
+  chemical_paint_print: { serviceId: 'OCC-C7', nameTh: 'เคมี สี ยา เครื่องสำอาง กระดาษ และการพิมพ์', nameEn: 'chemicals, paint, pharma, cosmetics, paper and printing', draftPrice: 440, includes: [TOLUENE, SPIRO] },
+  mineral_glass_cement: { serviceId: 'OCC-C8', nameTh: 'แร่อโลหะ แก้ว ซีเมนต์ เซรามิก', nameEn: 'minerals, glass, cement, ceramics', draftPrice: 330, includes: [SPIRO, AUDIO] },
+  wood_furniture: { serviceId: 'OCC-C9', nameTh: 'ไม้และเฟอร์นิเจอร์', nameEn: 'wood and furniture', draftPrice: 330, includes: [SPIRO, AUDIO] },
+  auto_repair_laundry: { serviceId: 'OCC-C10', nameTh: 'ซ่อมและพ่นสียานยนต์ / ซักรีด', nameEn: 'vehicle repair and spray painting / laundry', draftPrice: 440, includes: [TOLUENE, SPIRO] },
+  recycling_waste: { serviceId: 'OCC-C11', nameTh: 'คัดแยก รีไซเคิล และกำจัดของเสีย', nameEn: 'sorting, recycling and waste disposal', draftPrice: 810, includes: [LEAD, SPIRO] },
+  jewelry: { serviceId: 'OCC-C12', nameTh: 'เครื่องประดับและอัญมณี', nameEn: 'jewellery and gems', draftPrice: 330, includes: [OCC_VA, SPIRO] },
+  other_industry: { serviceId: 'OCC-C13', nameTh: 'อื่น ๆ (ป้าย นาฬิกา ของเล่น ออปติก ฯลฯ)', nameEn: 'other (signs, watches, toys, optics, etc.)', draftPrice: 280, includes: [OCC_VA] },
+};
+
+export function getCarePackage(serviceId: string): CarePackage {
+  const pkg = CARE_PACKAGES.find((p) => p.serviceId === serviceId);
+  if (!pkg) throw new Error(`Unknown care package ${serviceId}`);
+  return pkg;
+}
+
+/** OCC-BASE + the industry module, as one package. */
+export function occupationPackage(industry: OccIndustry): CarePackage {
+  const module = OCC_MODULES[industry];
+  const base = getCarePackage('OCC-BASE');
+  return {
+    serviceId: module.serviceId,
+    group: 'occupation',
+    nameTh: `ตรวจสุขภาพพนักงานโรงงาน กลุ่ม${module.nameTh}`,
+    nameEn: `Factory-worker health check: ${module.nameEn}`,
+    draftPrice: module.draftPrice,
+    frequency: base.frequency,
+    includes: [...base.includes, ...module.includes],
+  };
+}

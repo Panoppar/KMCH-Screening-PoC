@@ -133,10 +133,10 @@ export type VaccineScreeningKey =
   | 'td_tdap'
   | 'pneumococcal'
   | 'shingles'
-  | 'hpv_hepb'
+  | 'hpv'
+  | 'hepb'
   | 'cervical_cancer'
   | 'fit_colon'
-  | 'mammogram'
   | 'oral_screening'
   | 'annual_dm_ht';
 

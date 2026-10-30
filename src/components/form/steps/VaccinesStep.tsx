@@ -7,17 +7,17 @@ import type { VaccineScreeningKey } from '../../../types/screening';
 /** Feature 3: age/sex-specific rows (e.g. cervical screening) only render
  * for the people they actually apply to, instead of showing N/A clutter. */
 function applicableKeys(ageYears: number | null, sex: string | null): VaccineScreeningKey[] {
-  const keys: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'hpv_hepb'];
+  const keys: VaccineScreeningKey[] = ['influenza', 'td_tdap'];
+  if ((ageYears ?? 0) <= 45) keys.push('hpv', 'hepb');
   if ((ageYears ?? 0) >= 50) keys.push('pneumococcal', 'shingles');
   if (sex === 'female' && (ageYears ?? 0) >= 30 && (ageYears ?? 0) <= 59) keys.push('cervical_cancer');
   if ((ageYears ?? 0) >= 50 && (ageYears ?? 0) <= 70) keys.push('fit_colon');
-  if (sex === 'female' && (ageYears ?? 0) >= 40 && (ageYears ?? 0) <= 69) keys.push('mammogram');
   if ((ageYears ?? 0) >= 40) keys.push('oral_screening');
   if ((ageYears ?? 0) >= 35) keys.push('annual_dm_ht');
   return keys;
 }
 
-const VACCINE_KEYS: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'pneumococcal', 'shingles', 'hpv_hepb'];
+const VACCINE_KEYS: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'pneumococcal', 'shingles', 'hpv', 'hepb'];
 
 /** "Had it" reads differently for a vaccine than for a test. */
 function doneLabel(key: VaccineScreeningKey, isTh: boolean): string {

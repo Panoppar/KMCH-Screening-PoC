@@ -345,13 +345,22 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
     serviceIds: ['VAC-12'],
   }),
   def({
-    key: 'hpv_hepb_vaccine',
+    key: 'hpv_vaccine',
     sv: 'SV3',
     card: 'vaccine',
-    name: { th: 'วัคซีนตับอักเสบบี และ HPV', en: 'Hepatitis B and HPV vaccines' },
+    name: { th: 'วัคซีน HPV (ป้องกันมะเร็งปากมดลูก)', en: 'HPV vaccine (cervical cancer prevention)' },
     availability: 'available',
-    serviceIds: ['VAC-09', 'VAC-05'],
-    priceText: { th: 'ตับอักเสบบี 500 บาท · HPV 5,500 บาทต่อเข็ม', en: 'Hepatitis B 500 baht · HPV 5,500 baht per dose' },
+    serviceIds: ['VAC-05'],
+    priceText: { th: '5,500 บาทต่อเข็ม', en: '5,500 baht per dose' },
+  }),
+  def({
+    key: 'hepb_vaccine',
+    sv: 'SV3',
+    card: 'vaccine',
+    name: { th: 'วัคซีนตับอักเสบบี', en: 'Hepatitis B vaccine' },
+    availability: 'available',
+    serviceIds: ['VAC-09'],
+    priceText: { th: '500 บาทต่อเข็ม', en: '500 baht per dose' },
   }),
 
   // ---- Screening by age / sex ----
@@ -443,6 +452,19 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
   }),
 
   // ---- Campaign messages (no card) ----
+  def({
+    key: 'breast_awareness',
+    sv: 'SV1',
+    card: 'screening',
+    kind: 'advice',
+    name: {
+      th: 'ตรวจเต้านมด้วยตนเองทุกเดือน · อายุ 40 ปีขึ้นไปให้แพทย์หรือพยาบาลตรวจเต้านมปีละครั้ง · ถ้าคลำพบก้อนหรือมีสิ่งผิดปกติ ให้มาพบแพทย์',
+      en: 'Check your breasts every month · from 40, have a doctor or nurse examine them once a year · see a doctor if you feel a lump or notice a change',
+    },
+    availability: 'station',
+    where: { th: 'ส่งทาง LINE เป็นระยะ', en: 'Sent by LINE from time to time' },
+    secondTier: { th: 'แพทย์จะพิจารณาแมมโมแกรม/อัลตราซาวด์เต้านมถ้าจำเป็น', en: 'Your doctor will decide on a mammogram / breast ultrasound if needed' },
+  }),
   def({
     key: 'lifestyle_advice',
     sv: 'SV1',

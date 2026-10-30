@@ -272,10 +272,10 @@ const HISTORY_ITEM: Record<VaccineScreeningKey, string | null> = {
   td_tdap: 'td_vaccine',
   pneumococcal: 'pneumo_vaccine',
   shingles: 'shingles_vaccine',
-  hpv_hepb: 'hpv_hepb_vaccine',
+  hpv: 'hpv_vaccine',
+  hepb: 'hepb_vaccine',
   cervical_cancer: 'cervical_screen',
   fit_colon: 'stool_occult',
-  mammogram: 'mammogram',
   oral_screening: 'oral_exam',
   annual_dm_ht: null, // covered by CR-C10-DM / CR-NA
 };
@@ -296,10 +296,10 @@ function dueHistoryItems(data: ScreeningFormData): string[] {
     ['td_tdap', never('td_tdap')],
     ['pneumococcal', age >= 50 && notDone('pneumococcal')],
     ['shingles', age >= 50 && notDone('shingles')],
-    ['hpv_hepb', age <= 45 && never('hpv_hepb')],
+    ['hpv', age <= 45 && never('hpv')],
+    ['hepb', age <= 45 && never('hepb')],
     ['cervical_cancer', sex === 'female' && age >= 30 && age <= 59 && notDone('cervical_cancer')],
     ['fit_colon', age >= 50 && age <= 70 && notDone('fit_colon')],
-    ['mammogram', sex === 'female' && age >= 40 && age <= 69 && notDone('mammogram')],
     ['oral_screening', age >= 40 && notDone('oral_screening')],
   ];
   return due.filter(([, isDue]) => isDue).map(([key]) => HISTORY_ITEM[key]!);
@@ -663,6 +663,19 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
       id: nextId(),
       key,
       svCode: def?.sv ?? 'SV3',
+      timeWindow: 'U0',
+      intervalTh: '',
+      intervalEn: '',
+      triggeredBy: ['CR-C10-AGE'],
+      domains: ['preventive'],
+    });
+  }
+  // Breast cancer: advice only (no risk questions, no automatic mammogram) — team decision 22 Oct 2569.
+  if (data.sex === 'female' && age >= 20) {
+    mergeItem(items, {
+      id: nextId(),
+      key: 'breast_awareness',
+      svCode: 'SV1',
       timeWindow: 'U0',
       intervalTh: '',
       intervalEn: '',

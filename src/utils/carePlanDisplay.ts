@@ -3,7 +3,6 @@
 // the hospital's own service list (Excel "ราคา KMCH") as the source of names,
 // places and prices. Never exposes scores, colours, levels or rule codes (D2).
 
-import { CARE_PACKAGES } from '../data/carePackages';
 import { getKmchService } from '../data/kmchServiceSheet';
 import {
   CARD_FIXED_TITLE,
@@ -26,6 +25,7 @@ import type {
 import { TIME_WINDOW_ORDER } from '../types/screening';
 import { computeBmi } from './calculations';
 import { isFluRiskGroup } from './eligibility';
+import { recommendPackages } from './packageRecommendation';
 
 export type CostKind = 'free' | 'free_program' | 'scheme' | 'price' | 'ask' | 'none';
 
@@ -67,6 +67,11 @@ export interface PackageDisplay {
   code: string;
   name: Bi;
   price: number | null;
+  /** Price is the workbook's draft (ราคาเสนอ), not yet a KMCH price. */
+  priceDraft: boolean;
+  frequency: Bi;
+  /** Why this package fits the person. */
+  reasons: Bi[];
   /** Programme items the plan already asks for. */
   overlaps: Bi[];
   /** Up to six extra items; `moreExtras` = there are more (ฯลฯ). */
@@ -88,7 +93,8 @@ export interface CarePlanDisplay {
   groups: DisplayGroup[];
   elder: ElderDisplay[];
   advice: Array<{ key: string; text: Bi }>;
-  package: PackageDisplay | null;
+  /** Optional packages, most relevant first (empty = none to offer). */
+  packages: PackageDisplay[];
   /** Cards due within 6 months / routine cards, for the headline. */
   soonCount: number;
   routineCount: number;
@@ -486,27 +492,28 @@ export function buildCarePlanDisplay(
   const planKeys = new Set(plan.items.map((i) => i.key));
   const soonCards = cards.filter((c) => c.window !== 'U0');
 
-  // S11: optional health-check programme
-  let pkg: PackageDisplay | null = null;
-  const age = data.ageYears ?? 0;
-  const showPackage =
-    options.showPackage !== false &&
-    !hasToday &&
-    (plan.c1Status === 'S0' || plan.c1Status === 'S1' || plan.c1Status === 'S2') &&
-    data.dmHtFollowup6m !== 'yes';
-  if (showPackage) {
-    const programme = CARE_PACKAGES.find((p) => age >= p.ageMin && (p.ageMax == null || age <= p.ageMax));
-    if (programme) {
-      const overlaps = programme.includes.filter((c) => c.covers && planKeys.has(c.covers));
-      const extras = programme.includes.filter((c) => !(c.covers && planKeys.has(c.covers)));
-      pkg = {
-        code: programme.serviceId,
-        name: { th: programme.nameTh, en: programme.nameEn },
-        price: getKmchService(programme.serviceId)?.price ?? null,
+  // S11: optional health-check packages (Service Packages Draft v0.2). Nothing is offered
+  // next to a same-day item; the check-up programmes also wait while a doctor follows the person.
+  const packages: PackageDisplay[] = [];
+  if (options.showPackage !== false && !hasToday) {
+    const checkupFits =
+      (plan.c1Status === 'S0' || plan.c1Status === 'S1' || plan.c1Status === 'S2') &&
+      data.dmHtFollowup6m !== 'yes';
+    for (const { pkg, reasons } of recommendPackages(plan, data, checkupFits)) {
+      const overlaps = pkg.includes.filter((c) => c.covers && planKeys.has(c.covers));
+      const extras = pkg.includes.filter((c) => !(c.covers && planKeys.has(c.covers)));
+      const sheetPrice = getKmchService(pkg.serviceId)?.price ?? null;
+      packages.push({
+        code: pkg.serviceId,
+        name: { th: pkg.nameTh, en: pkg.nameEn },
+        price: sheetPrice ?? pkg.draftPrice ?? null,
+        priceDraft: sheetPrice == null && pkg.draftPrice != null,
+        frequency: pkg.frequency,
+        reasons,
         overlaps: overlaps.map((c) => c.name),
         extras: extras.slice(0, 6).map((c) => c.name),
         moreExtras: extras.length > 6,
-      };
+      });
     }
   }
 
@@ -565,7 +572,7 @@ export function buildCarePlanDisplay(
     groups,
     elder,
     advice,
-    package: pkg,
+    packages,
     soonCount: soonCards.length,
     routineCount: cards.length - soonCards.length,
     soonestWindow: soonCards.length > 0 ? fastest(soonCards.map((c) => c.window)) : null,
