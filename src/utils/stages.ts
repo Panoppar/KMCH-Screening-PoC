@@ -1,0 +1,52 @@
+import type { StepId } from '../types/screening';
+
+/**
+ * UI grouping only: which steps are shown together as one "stage" on the mission
+ * map. Order and presence of steps still come from `requiredSteps` (engine).
+ * Groups are contiguous in CORE_STEPS so a stage is never split by another one.
+ * `consent` is collected on the start page and is not part of any stage.
+ */
+export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
+  { id: 1, steps: ['demographics'] },
+  { id: 2, steps: ['history', 'caregiver', 'elder-check', 'vaccines', 'anthro'] },
+  { id: 3, steps: ['lifestyle', 'triage-gates'] },
+];
+
+/** Follow-up ("deep dive") steps the engine may append after the core steps. */
+export const DEEP_STEPS: StepId[] = ['phq9', 'audit-full', 'barthel-adl', 'ad8-self', 'occ-risk'];
+
+export type StageStatus = 'done' | 'current' | 'upcoming';
+
+export interface StageInfo {
+  id: 1 | 2 | 3;
+  status: StageStatus;
+  /** Number of pages (steps) in this stage right now. */
+  pageCount: number;
+  /** Index into requiredSteps of the stage's first step (-1 when none are required). */
+  firstIndex: number;
+}
+
+export function computeStages(requiredSteps: StepId[], currentIndex: number): StageInfo[] {
+  return MAIN_STAGES.map(({ id, steps }) => {
+    const indices = steps.map((s) => requiredSteps.indexOf(s)).filter((i) => i >= 0);
+    const first = indices.length ? Math.min(...indices) : -1;
+    const last = indices.length ? Math.max(...indices) : -1;
+    let status: StageStatus = 'upcoming';
+    if (last >= 0 && last < currentIndex) status = 'done';
+    else if (first >= 0 && first <= currentIndex) status = 'current';
+    return { id, status, pageCount: indices.length, firstIndex: first };
+  });
+}
+
+export interface DeepDiveInfo {
+  /** True once every main stage is finished - until then nothing is revealed. */
+  revealed: boolean;
+  unlocked: StepId[];
+  notNeeded: StepId[];
+}
+
+export function computeDeepDives(requiredSteps: StepId[], stages: StageInfo[]): DeepDiveInfo {
+  const revealed = stages.every((s) => s.status === 'done');
+  const unlocked = DEEP_STEPS.filter((s) => requiredSteps.includes(s));
+  return { revealed, unlocked, notNeeded: DEEP_STEPS.filter((s) => !unlocked.includes(s)) };
+}

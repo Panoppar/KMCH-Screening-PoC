@@ -8,6 +8,7 @@ import { ScreeningPage } from './pages/ScreeningPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { StaffPage } from './pages/StaffPage';
 import { ModuleStartPage } from './pages/ModuleStartPage';
+import { MissionPage } from './pages/MissionPage';
 import { KqGalleryPage } from './pages/KqGalleryPage';
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
           <main className="main-content">
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/mission" element={<MissionPage />} />
               <Route path="/screening" element={<ScreeningPage />} />
               <Route path="/module/:moduleId" element={<ModuleStartPage />} />
               <Route path="/results" element={<ResultsPage />} />

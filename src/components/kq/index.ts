@@ -10,3 +10,4 @@ export { Mascot, MascotBubble } from './Mascot';
 export { HotlineCard } from './HotlineCard';
 export { StickyActionBar } from './StickyActionBar';
 export { FontScaleToggle } from './FontScaleToggle';
+export { ScreenShell } from './ScreenShell';

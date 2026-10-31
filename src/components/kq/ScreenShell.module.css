@@ -1,0 +1,27 @@
+.shell {
+  flex: 1;
+  width: 100%;
+  max-width: var(--kq-container);
+  margin: 0 auto;
+  padding: 16px var(--kq-gutter-mobile) 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--kq-bg);
+}
+
+@media (min-width: 640px) {
+  .shell {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    justify-content: center;
+    gap: 20px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+}

@@ -14,7 +14,7 @@ export function NavBar() {
         🏥 {t.appName}
       </Link>
       <div className="navbar-nav">
-        <Link to="/" className={`nav-item ${location.pathname === '/' ? 'active' : ''}`}>
+        <Link to="/" className={`nav-item nav-home ${location.pathname === '/' ? 'active' : ''}`}>
           {t.common.home}
         </Link>
         <Link
