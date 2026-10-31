@@ -13,3 +13,5 @@ export { FontScaleToggle } from './FontScaleToggle';
 export { ScreenShell } from './ScreenShell';
 export { DayScaleOption, DayScaleGroup } from './DayScale';
 export { StandardDrinkStrip, GlassCounter } from './Drinks';
+export { InfoTip, InfoRow } from './InfoTip';
+export { LevelScale, LevelLegend } from './LevelScale';

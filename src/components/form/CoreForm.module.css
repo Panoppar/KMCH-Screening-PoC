@@ -107,8 +107,8 @@
   .card > div {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    column-gap: 28px;
-    align-items: start;
+    column-gap: 14px;
+    align-items: stretch;
   }
 
   .card > div > :global(.section-heading),

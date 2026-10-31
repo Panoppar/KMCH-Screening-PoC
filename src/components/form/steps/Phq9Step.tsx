@@ -1,8 +1,20 @@
+import {
+  BatteryLow,
+  CalendarDays,
+  CloudRain,
+  Frown,
+  Hourglass,
+  LifeBuoy,
+  Moon,
+  Target,
+  ThumbsDown,
+  Utensils,
+} from 'lucide-react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { Alert } from '../../common/Alert';
-import { DayScaleGroup, DayScaleOption } from '../../kq';
+import { InfoTip, LevelLegend, LevelScale } from '../../kq';
 import type { StepPartProps } from '../../../utils/stepParts';
 
 const ITEMS_TH = [
@@ -28,18 +40,31 @@ const ITEMS_EN = [
   'Thoughts of self-harm, or that you would be better off dead',
 ];
 
-/** Answer wording is unchanged (0-3); `fill` only draws the 14-day strip (illustration, not a calculation). */
-const SCALE_TH = [
-  { label: 'ไม่มีเลย', fill: 0 },
-  { label: 'เป็นบางวัน', days: '1–7 วัน', fill: 4 },
-  { label: 'เป็นบ่อย', days: 'มากกว่า 7 วัน', fill: 10 },
-  { label: 'เป็นทุกวัน', fill: 14 },
+/** One picture per item (presentation only). */
+const ITEM_ICONS = [
+  <Frown size={20} key="0" />,
+  <CloudRain size={20} key="1" />,
+  <Moon size={20} key="2" />,
+  <BatteryLow size={20} key="3" />,
+  <Utensils size={20} key="4" />,
+  <ThumbsDown size={20} key="5" />,
+  <Target size={20} key="6" />,
+  <Hourglass size={20} key="7" />,
+  <LifeBuoy size={20} key="8" />,
 ];
-const SCALE_EN = [
-  { label: 'Not at all', fill: 0 },
-  { label: 'Some days', days: '1-7 days', fill: 4 },
-  { label: 'Often', days: 'More than 7 days', fill: 10 },
-  { label: 'Every day', fill: 14 },
+
+/** Answer values 0-3 and their meaning are unchanged; only the way they are shown differs. */
+const LEVELS_TH = [
+  { value: 0, label: 'ไม่มีเลย' },
+  { value: 1, label: 'บางวัน', note: '1–7 วัน' },
+  { value: 2, label: 'บ่อย', note: '>7 วัน' },
+  { value: 3, label: 'ทุกวัน' },
+];
+const LEVELS_EN = [
+  { value: 0, label: 'Not at all' },
+  { value: 1, label: 'Some days', note: '1-7 days' },
+  { value: 2, label: 'Often', note: '>7 days' },
+  { value: 3, label: 'Every day' },
 ];
 
 const PARTS = [
@@ -54,7 +79,7 @@ export function Phq9Step({ part = 0 }: StepPartProps) {
   const d = state.data;
   const isTh = language === 'th';
   const items = isTh ? ITEMS_TH : ITEMS_EN;
-  const scale = isTh ? SCALE_TH : SCALE_EN;
+  const levels = isTh ? LEVELS_TH : LEVELS_EN;
 
   function setItem(index: number, value: number) {
     const next = [...d.phq9];
@@ -64,27 +89,21 @@ export function Phq9Step({ part = 0 }: StepPartProps) {
 
   return (
     <div>
-      {part === 0 && (
-        <p className="text-muted">
-          {isTh
-            ? 'ใน 2 สัปดาห์ที่ผ่านมา รวมวันนี้ ท่านมีอาการเหล่านี้บ่อยแค่ไหน · ไม่มีถูกหรือผิด ตอบตามที่รู้สึกจริง'
-            : 'Over the last 2 weeks, how often have you been bothered by these? There are no right or wrong answers.'}
-        </p>
-      )}
+      <div className="stack">
+        <LevelLegend
+          title={isTh ? 'ใน 2 สัปดาห์ที่ผ่านมา' : 'In the last 2 weeks'}
+          icon={<CalendarDays size={20} />}
+          levels={levels}
+          tip={
+            <InfoTip label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+              {isTh ? 'ไม่มีถูกหรือผิด ตอบตามที่รู้สึกจริง' : 'There are no right or wrong answers. Answer how you really feel.'}
+            </InfoTip>
+          }
+        />
+      </div>
       {PARTS[part].map((i) => (
-        <FormField key={i} label={`${i + 1}. ${items[i]}`}>
-          <DayScaleGroup>
-            {scale.map((s, idx) => (
-              <DayScaleOption
-                key={idx}
-                label={s.label}
-                days={'days' in s ? s.days : undefined}
-                fill={s.fill}
-                selected={d.phq9[i] === idx}
-                onSelect={() => setItem(i, idx)}
-              />
-            ))}
-          </DayScaleGroup>
+        <FormField key={i} label={`${i + 1}. ${items[i]}`} icon={ITEM_ICONS[i]}>
+          <LevelScale levels={levels} value={d.phq9[i] < 0 ? null : d.phq9[i]} onChange={(v) => setItem(i, v)} />
         </FormField>
       ))}
       {part === 2 && d.phq9[8] >= 1 && (

@@ -1,0 +1,88 @@
+.row {
+  display: grid;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 52px;
+  border: 2px solid transparent;
+  border-radius: var(--kq-radius-md);
+  background: var(--ramp, var(--kq-blue-50));
+  font-family: var(--kq-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--kq-ink);
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    background 120ms ease-out;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.selected {
+  background: var(--kq-primary);
+  border-color: var(--kq-primary-text);
+  color: var(--kq-white);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--kq-radius-md);
+  background: var(--kq-surface);
+  border: 1.5px solid var(--kq-border);
+}
+
+.legendHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendIcon {
+  display: inline-flex;
+  color: var(--kq-primary-text);
+}
+
+.legendTitle {
+  flex: 1;
+  font-weight: 600;
+}
+
+.legendList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--kq-text-small);
+}
+
+.legendNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--ramp, var(--kq-blue-50));
+  font-family: var(--kq-font-display);
+  font-weight: 700;
+}
+
+.legendText small {
+  color: var(--kq-gray-700);
+}

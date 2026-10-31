@@ -17,7 +17,6 @@ export function Mood2QStep() {
     updateField('mood2Q', next);
   }
 
-  const answered = d.mood2Q.every((a) => a != null);
   const positive = d.mood2Q.some((a) => a === 'yes');
 
   return (
@@ -49,13 +48,6 @@ export function Mood2QStep() {
         <Alert variant="info">
           {isTh ? 'ขั้นต่อไปเป็นแบบประเมิน 9 คำถาม (9Q)' : 'Next comes the 9-question assessment (9Q).'}
         </Alert>
-      )}
-      {answered && (
-        <p className="text-muted">
-          {isTh
-            ? 'ถ้าตอนนี้รู้สึกไม่สบายใจ หรือต้องการคุยกับใคร โทรสายด่วนสุขภาพจิต 1323 ได้ตลอด 24 ชั่วโมง'
-            : 'If you feel distressed or want to talk to someone, call the mental health hotline 1323 (24 hours).'}
-        </p>
       )}
     </div>
   );

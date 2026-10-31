@@ -1,4 +1,5 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { InfoRow } from '../../kq';
 import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
@@ -54,11 +55,11 @@ export function AnthroStep({ part = 0 }: StepPartProps) {
         <>
           <div className="card" style={{ background: 'var(--kq-blue-50)' }}>
             <h2 className="section-heading">{isTh ? 'ค่าที่เคยตรวจ (ถ้าทราบ)' : 'Previous readings (if known)'}</h2>
-            <p className="text-muted">
+            <InfoRow title={isTh ? 'ไม่บังคับ' : 'Optional'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
               {isTh
-                ? 'ไม่บังคับ · ใช้เป็นข้อมูลประกอบให้เจ้าหน้าที่เท่านั้น ระบบจะแนะนำให้วัดความดันและตรวจน้ำตาลจริงที่จุดคัดกรอง'
-                : 'Optional · shown to staff as context only; the plan will still ask for a real BP and blood-sugar check'}
-            </p>
+                ? 'ใช้เป็นข้อมูลประกอบให้เจ้าหน้าที่เท่านั้น ระบบจะแนะนำให้วัดความดันและตรวจน้ำตาลจริงที่จุดคัดกรอง'
+                : 'Shown to staff as context only; the plan will still ask for a real BP and blood-sugar check'}
+            </InfoRow>
             <div className="reading-grid">
               <FormNumber
                 label={isTh ? 'น้ำตาลหลังอดอาหาร (FBS)' : 'Fasting blood sugar (FBS)'}

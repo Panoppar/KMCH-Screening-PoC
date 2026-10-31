@@ -3,6 +3,8 @@ import { AD8_INSTRUCTION, AD8_ITEMS, AD8_OPTIONS } from '../../../data/ad8Items'
 import type { Ad8Response } from '../../../types/screening';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
+import { InfoRow } from '../../kq';
+import { CircleHelp, Equal, TrendingDown } from 'lucide-react';
 
 export interface Ad8QuestionsProps {
   /** Unique radio-group prefix. */
@@ -35,14 +37,22 @@ export function Ad8Questions({ name, answers, onChange, about = 'self', range }:
 
   return (
     <div>
-      {(!range || range[0] === 0) && <p className="text-muted">{stem}</p>}
+      {(!range || range[0] === 0) && (
+        <InfoRow title={isTh ? 'วิธีตอบ' : 'How to answer'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+          {stem}
+        </InfoRow>
+      )}
       {AD8_ITEMS.map((item, i) => (!range || (i >= range[0] && i < range[1])) && (
         <FormField key={item.id} label={`${i + 1}. ${isTh ? item.text.th : item.text.en}`}>
           <RadioGroup
             name={`${name}-${i}`}
             value={answers[i]}
             onChange={(v) => setAnswer(i, v)}
-            options={AD8_OPTIONS.map((o) => ({ value: o.value, label: isTh ? o.label.th : o.label.en }))}
+            options={AD8_OPTIONS.map((o) => ({
+              value: o.value,
+              label: isTh ? o.label.th : o.label.en,
+              icon: o.value === 'yes_change' ? <TrendingDown size={18} /> : o.value === 'no_change' ? <Equal size={18} /> : <CircleHelp size={18} />,
+            }))}
           />
         </FormField>
       ))}

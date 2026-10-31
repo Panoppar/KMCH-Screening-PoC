@@ -268,3 +268,13 @@
     gap: 10px;
   }
 }
+
+.consentDetails summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--kq-tap-min);
+  font-size: var(--kq-text-small);
+  font-weight: 600;
+  color: var(--kq-blue-700);
+  cursor: pointer;
+}

@@ -71,7 +71,10 @@ export function StartScreen() {
           </ul>
 
           <div className={styles.consent}>
-            <p className={styles.consentText}>{s.consentText}</p>
+            <details className={styles.consentDetails}>
+              <summary>{s.consentMore}</summary>
+              <p className={styles.consentText}>{s.consentText}</p>
+            </details>
             <label className={clsx(styles.check, consented && styles.checked)}>
               <input
                 type="checkbox"

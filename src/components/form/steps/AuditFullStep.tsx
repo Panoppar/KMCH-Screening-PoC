@@ -1,7 +1,7 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
-import { RadioGroup } from '../../common/RadioGroup';
+import { LevelLegend, LevelScale } from '../../kq';
 import type { StepPartProps } from '../../../utils/stepParts';
 
 const SCALE5_TH = ['ไม่เคย', 'น้อยกว่าเดือนละครั้ง', 'เดือนละครั้ง', 'สัปดาห์ละครั้ง', 'ทุกวันหรือเกือบทุกวัน'];
@@ -48,19 +48,27 @@ export function AuditFullStep({ part = 0 }: StepPartProps) {
 
   return (
     <div>
+      <div className="stack">
+        <LevelLegend
+          levels={(AUDIT_PARTS[part][0] < 5 ? (isTh ? SCALE5_TH : SCALE5_EN) : isTh ? SCALE3_TH : SCALE3_EN).map(
+            (label, idx) => ({ value: AUDIT_PARTS[part][0] < 5 ? idx : idx * 2, label }),
+          )}
+        />
+      </div>
       {AUDIT_PARTS[part].map((itemIndex) => {
         const five = itemIndex < 5;
         const label = five ? (isTh ? ITEMS5_TH : ITEMS5_EN)[itemIndex] : (isTh ? ITEMS3_TH : ITEMS3_EN)[itemIndex - 5];
-        const scale = five ? (isTh ? SCALE5_TH : SCALE5_EN) : isTh ? SCALE3_TH : SCALE3_EN;
         // The 3-answer items score 0 / 2 / 4.
-        const scoreOf = (idx: number) => (five ? idx : idx * 2);
+        const levels = (five ? (isTh ? SCALE5_TH : SCALE5_EN) : isTh ? SCALE3_TH : SCALE3_EN).map((sLabel, idx) => ({
+          value: five ? idx : idx * 2,
+          label: sLabel,
+        }));
         return (
-          <FormField key={itemIndex} label={label} wide>
-            <RadioGroup
-              name={`auditfull-${itemIndex}`}
-              value={d.auditFull[itemIndex] < 0 ? null : String(d.auditFull[itemIndex])}
-              onChange={(v) => setItem(itemIndex, Number(v))}
-              options={scale.map((sLabel, idx) => ({ value: String(scoreOf(idx)), label: sLabel }))}
+          <FormField key={itemIndex} label={label}>
+            <LevelScale
+              levels={levels}
+              value={d.auditFull[itemIndex] < 0 ? null : d.auditFull[itemIndex]}
+              onChange={(v) => setItem(itemIndex, v)}
             />
           </FormField>
         );

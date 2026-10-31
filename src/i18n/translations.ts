@@ -48,6 +48,7 @@ export const translations = {
         language: 'ภาษา',
         consentText:
           'ข้าพเจ้าได้รับคำอธิบายว่าข้อมูลนี้ใช้เพื่อคัดกรองและวางแผนดูแลสุขภาพของข้าพเจ้า เข้าถึงได้เฉพาะบุคลากรทางการแพทย์ และรายงานภาพรวมจะไม่ระบุตัวบุคคล',
+        consentMore: 'ข้อมูลของคุณใช้อย่างไร',
         consentLabel: 'ฉันรับทราบและยินยอม',
         consentHint: 'ติ๊กยินยอมก่อนเริ่ม',
         decline: 'ไม่ยินยอม',
@@ -271,6 +272,7 @@ export const translations = {
         language: 'Language',
         consentText:
           'I have been informed this data is used to screen and plan my own health care, is accessible only to clinical staff, and aggregate reports will not identify me.',
+        consentMore: 'How your data is used',
         consentLabel: 'I understand and consent',
         consentHint: 'Tick consent to begin',
         decline: 'I do not consent',

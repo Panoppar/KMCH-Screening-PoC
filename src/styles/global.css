@@ -227,8 +227,42 @@ tr:hover td {
 }
 
 /* ---------- Forms ---------- */
+/* One question = one small card inside the page frame */
 .field-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--kq-radius-lg);
+  background: var(--kq-bg);
+}
+
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.field-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kq-radius-sm);
+  background: color-mix(in srgb, var(--kq-primary-text) 12%, white);
+  color: var(--kq-primary-text);
+}
+
+.opt-icon {
+  flex: none;
+  display: inline-flex;
+  color: var(--kq-gray-700);
+}
+
+.option-pill.selected .opt-icon {
+  color: var(--kq-primary-text);
 }
 
 /* In-step sub-heading: an h2 for document outline, styled small */
@@ -240,10 +274,11 @@ tr:hover td {
 }
 
 .field-label {
-  display: block;
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
   color: var(--kq-ink);
-  margin-bottom: 0.5rem;
+  line-height: 1.4;
 }
 
 .field-hint {

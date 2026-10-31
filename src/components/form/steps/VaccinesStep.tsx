@@ -1,4 +1,5 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { VACCINE_LABELS } from '../../../data/careRuleTables';
 import { RadioGroup } from '../../common/RadioGroup';
@@ -43,9 +44,9 @@ export function VaccinesStep() {
 
   return (
     <div>
-      <p className="text-muted">
-        {isTh ? 'ตอบตามที่ทราบ รายการนี้ปรับตามอายุและเพศของท่าน' : 'Answer as best you know - this list adapts to your age and sex'}
-      </p>
+      <InfoRow title={isTh ? 'ตอบตามที่ทราบ' : 'Answer as best you know'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+        {isTh ? 'รายการนี้ปรับตามอายุและเพศของท่าน' : 'This list adapts to your age and sex'}
+      </InfoRow>
       <div className="table-wrapper">
         <table>
           <thead>

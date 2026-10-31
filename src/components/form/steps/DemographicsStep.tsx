@@ -12,6 +12,7 @@ import { AreaFields } from '../shared/AreaFields';
 import { SCHEME_LABELS } from '../../../data/planItems';
 import type { CertPurpose, ChildInCare, CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
+import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
 
 const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
 
@@ -66,8 +67,8 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               value={d.sex}
               onChange={(v) => updateField('sex', v)}
               options={[
-                { value: 'male', label: t.fields.male },
-                { value: 'female', label: t.fields.female },
+                { value: 'male', label: t.fields.male, icon: <Mars size={18} /> },
+                { value: 'female', label: t.fields.female, icon: <Venus size={18} /> },
               ]}
             />
           </FormField>
@@ -118,9 +119,9 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               value={d.personType}
               onChange={(v) => updateField('personType', v)}
               options={[
-                { value: 'student', label: isTh ? 'นักศึกษา สจล.' : 'KMITL student' },
-                { value: 'staff', label: isTh ? 'บุคลากร สจล./รพ.' : 'KMITL/hospital staff' },
-                { value: 'general', label: isTh ? 'บุคคลทั่วไป' : 'General public' },
+                { value: 'student', label: isTh ? 'นักศึกษา สจล.' : 'KMITL student', icon: <GraduationCap size={18} /> },
+                { value: 'staff', label: isTh ? 'บุคลากร สจล./รพ.' : 'KMITL/hospital staff', icon: <Stethoscope size={18} /> },
+                { value: 'general', label: isTh ? 'บุคคลทั่วไป' : 'General public', icon: <Users size={18} /> },
               ]}
             />
           </FormField>

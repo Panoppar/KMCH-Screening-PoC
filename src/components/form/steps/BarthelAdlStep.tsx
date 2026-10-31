@@ -1,4 +1,5 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
@@ -148,7 +149,11 @@ export function BarthelAdlStep({ part = 0 }: StepPartProps) {
           />
         </FormField>
       ))}
-      {part === 2 && <p className="text-muted">{t.common.optional}: {isTh ? 'ค่านี้จะถูกยืนยันอีกครั้งที่สถานีเจ้าหน้าที่' : 'This will be reconfirmed at the staff station'}</p>}
+      {part === 2 && (
+        <InfoRow title={isTh ? 'ยืนยันอีกครั้งที่จุดเจ้าหน้าที่' : 'Reconfirmed at the staff station'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+          {t.common.optional}: {isTh ? 'ค่านี้จะถูกยืนยันอีกครั้งที่สถานีเจ้าหน้าที่' : 'This will be reconfirmed at the staff station'}
+        </InfoRow>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
-import { Alert } from '../../common/Alert';
+import { InfoRow } from '../../kq';
 import { Ad8Questions } from './Ad8Questions';
 import type { StepPartProps } from '../../../utils/stepParts';
 
@@ -23,11 +23,11 @@ export function Ad8SelfStep({ part = 0 }: StepPartProps) {
   return (
     <div>
       {part === 0 && (
-      <Alert variant="info">
-        {isTh
-          ? 'ตอบจากความรู้สึกของท่านเอง หากมีญาติหรือผู้ดูแลที่ใกล้ชิด ให้เขาช่วยตอบแทนได้ที่จุดคัดกรอง ผลนี้ใช้เพื่อนัดตรวจความจำกับเจ้าหน้าที่ ไม่ใช่การวินิจฉัย'
-          : 'Answer from your own experience. A close relative can also answer at the screening point. The result only helps schedule a memory check with staff; it is not a diagnosis.'}
-      </Alert>
+        <InfoRow title={isTh ? 'ตอบจากความรู้สึกของท่านเอง' : 'Answer for yourself'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+          {isTh
+            ? 'หากมีญาติหรือผู้ดูแลที่ใกล้ชิด ให้เขาช่วยตอบแทนได้ที่จุดคัดกรอง ผลนี้ใช้เพื่อนัดตรวจความจำกับเจ้าหน้าที่ ไม่ใช่การวินิจฉัย'
+            : 'A close relative can also answer at the screening point. The result only helps schedule a memory check with staff; it is not a diagnosis.'}
+        </InfoRow>
       )}
       <Ad8Questions
         name="ad8self"

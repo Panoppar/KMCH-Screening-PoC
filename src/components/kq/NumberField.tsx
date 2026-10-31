@@ -27,6 +27,8 @@ export interface NumberFieldProps {
   warning?: ReactNode;
   incrementLabel: string;
   decrementLabel: string;
+  /** Hide the visible label (a surrounding card already shows it); it is still read by screen readers. */
+  hideLabel?: boolean;
   className?: string;
 }
 
@@ -51,6 +53,7 @@ export function NumberField({
   warning,
   incrementLabel,
   decrementLabel,
+  hideLabel,
   className,
 }: NumberFieldProps) {
   const id = useId();
@@ -68,7 +71,7 @@ export function NumberField({
 
   return (
     <div className={clsx(styles.field, accent === 'blue' && styles.blue, className)}>
-      <label htmlFor={id} className={styles.label}>
+      <label htmlFor={id} className={hideLabel ? styles.srOnly : styles.label}>
         {label}
       </label>
       <div className={styles.row}>

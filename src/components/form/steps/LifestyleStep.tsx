@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import type { StepPartProps } from '../../../utils/stepParts';
-import { Beer, Martini, Wine } from 'lucide-react';
+import { Ban, Beer, Cigarette, CigaretteOff, Martini, Wine } from 'lucide-react';
 import { ChoiceGroup, GlassCounter, NumericChip, StandardDrinkStrip } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { SMOKING_LABELS } from '../../../data/formOptionLabels';
@@ -64,7 +64,11 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
               vertical
               value={d.smoking}
               onChange={(v) => updateField('smoking', v)}
-              options={SMOKING_KEYS.map((key) => ({ value: key, label: SMOKING_LABELS[key][language] }))}
+              options={SMOKING_KEYS.map((key) => ({
+                value: key,
+                label: SMOKING_LABELS[key][language],
+                icon: key === 'current' ? <Cigarette size={18} /> : key === 'former' ? <CigaretteOff size={18} /> : <Ban size={18} />,
+              }))}
             />
           </FormField>
 
