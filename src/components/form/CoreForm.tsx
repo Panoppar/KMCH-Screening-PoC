@@ -17,6 +17,7 @@ import {
   TopBar,
 } from '../kq';
 import { DynamicStepRenderer } from './DynamicStepRenderer';
+import { MedalScreen } from '../gamify/MedalScreen';
 import { partCount } from '../../utils/stepParts';
 import styles from './CoreForm.module.css';
 
@@ -68,6 +69,7 @@ export function CoreForm() {
   const parts = partCount(currentStepId);
   const part = partState.step === currentStepId ? Math.min(partState.part, parts - 1) : 0;
   const calm = isCalmPage(currentStepId, part);
+  const [medal, setMedal] = useState<1 | 2 | 3 | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -117,8 +119,16 @@ export function CoreForm() {
   }
 
   function next() {
-    if (part < parts - 1) setPartState({ step: currentStepId, part: part + 1 });
-    else goNext();
+    if (part < parts - 1) {
+      setPartState({ step: currentStepId, part: part + 1 });
+      return;
+    }
+    // Leaving the last step of a main stage earns its medal (whole-health pathway only).
+    if (whole && mainStage) {
+      const inStage = mainStage.steps.filter((s) => steps.includes(s));
+      if (currentStepId === inStage[inStage.length - 1]) setMedal(mainStage.id);
+    }
+    goNext();
   }
 
   function back() {
@@ -132,6 +142,18 @@ export function CoreForm() {
       setPartState({ step: prev, part: partCount(prev) - 1 });
       goPrev();
     }
+  }
+
+  if (medal) {
+    // Stage 3 contains the mood questions: celebrate quietly (no confetti, no bounce).
+    return (
+      <MedalScreen
+        stage={medal}
+        calm={medal === 3}
+        onContinue={() => setMedal(null)}
+        onRest={() => navigate('/mission')}
+      />
+    );
   }
 
   return (

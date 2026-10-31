@@ -6,8 +6,7 @@ import { useData } from '../../../hooks/useData';
 import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS } from '../../../data/formOptionLabels';
 import { SCHEME_LABELS } from '../../../data/planItems';
 import { CORE_STEPS } from '../../../types/screening';
-import { Button } from '../../common/Button';
-import { Alert } from '../../common/Alert';
+import { HotlineCard, PrimaryButton } from '../../kq';
 
 const CORE_STEP_SET = new Set<string>([...CORE_STEPS, 'review']);
 
@@ -29,7 +28,7 @@ export function ReviewStep() {
     });
     submitSuccess(plan);
     setSubmitting(false);
-    navigate('/results');
+    navigate('/done');
   }
 
   const extraSteps = state.requiredSteps.filter((s) => !CORE_STEP_SET.has(s));
@@ -79,16 +78,17 @@ export function ReviewStep() {
       </div>
 
       {d.phq9[8] >= 1 && (
-        <Alert variant="danger" title={isTh ? 'ต้องพบบุคลากรก่อนกลับ' : 'See staff before you leave'}>
-          {isTh
-            ? 'คำตอบของท่านบ่งชี้ว่าอาจมีความเสี่ยง ระบบจะแจ้งเจ้าหน้าที่ให้พบท่านก่อนกลับ'
-            : 'Your answers indicate possible risk. Staff will be alerted to see you before discharge.'}
-        </Alert>
+        <div className="stack">
+          <div className="alert alert-info" role="status">
+            <span className="alert-title">{t.onboarding.success.staffNote}</span>
+          </div>
+          <HotlineCard title={t.onboarding.question.hotline} hours={t.onboarding.question.hotlineHours} />
+        </div>
       )}
 
-      <Button block onClick={handleSubmit} disabled={submitting} className="mt-2">
+      <PrimaryButton block onClick={handleSubmit} disabled={submitting} className="mt-2">
         {submitting ? t.common.loading : t.common.submit}
-      </Button>
+      </PrimaryButton>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { ResultsPage } from './pages/ResultsPage';
 import { StaffPage } from './pages/StaffPage';
 import { ModuleStartPage } from './pages/ModuleStartPage';
 import { MissionPage } from './pages/MissionPage';
+import { DonePage, WaitingPage } from './pages/FinishPages';
 import { KqGalleryPage } from './pages/KqGalleryPage';
 
 export default function App() {
@@ -23,6 +24,8 @@ export default function App() {
               <Route path="/mission" element={<MissionPage />} />
               <Route path="/screening" element={<ScreeningPage />} />
               <Route path="/module/:moduleId" element={<ModuleStartPage />} />
+              <Route path="/done" element={<DonePage />} />
+              <Route path="/waiting" element={<WaitingPage />} />
               <Route path="/results" element={<ResultsPage />} />
               <Route path="/staff" element={<StaffPage />} />
               {import.meta.env.DEV && <Route path="/kq-gallery" element={<KqGalleryPage />} />}
