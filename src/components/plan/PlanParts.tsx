@@ -1,6 +1,18 @@
 import { useState, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ArrowUpRight, Check, ChevronRight, MapPin, Package } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarClock,
+  CalendarDays,
+  Check,
+  ChevronRight,
+  Hourglass,
+  MapPin,
+  Package,
+  RefreshCw,
+  Repeat,
+  Wallet,
+} from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { Availability } from '../../data/planItems';
 import type { CostKind, DisplayRow, PackageDisplay } from '../../utils/carePlanDisplay';
@@ -19,6 +31,25 @@ export function StatusBadge({ availability }: { availability: Availability }) {
       {availability === 'available' && <Check size={12} strokeWidth={3} aria-hidden="true" />}
       {availability === 'referral' && <ArrowUpRight size={12} strokeWidth={3} aria-hidden="true" />}
       {label}
+    </span>
+  );
+}
+
+const STATUS_ICON: Record<Availability, ReactNode> = {
+  available: <Check size={12} strokeWidth={3} aria-hidden="true" />,
+  station: <MapPin size={12} aria-hidden="true" />,
+  referral: <ArrowUpRight size={12} strokeWidth={3} aria-hidden="true" />,
+  unconfirmed: <Hourglass size={12} aria-hidden="true" />,
+  package_only: <Package size={12} aria-hidden="true" />,
+};
+
+/** Short form for plan cards: an icon and one or two words; the full wording is in the detail view. */
+export function StatusChip({ availability }: { availability: Availability }) {
+  const { t } = useLanguage();
+  return (
+    <span className={clsx(styles.badge, styles[`st_${availability}`])} title={t.results.plan.availability[availability]}>
+      {STATUS_ICON[availability]}
+      {t.results.plan.availabilityShort[availability]}
     </span>
   );
 }
@@ -43,10 +74,14 @@ export function CostBadge({ kind, text }: { kind: CostKind; text: string }) {
 export function SummaryTiles({ counts }: { counts: [number, number, number] }) {
   const { t } = useLanguage();
   const tones: Tone[] = ['soon', 'later', 'routine'];
+  const icons = [<CalendarClock size={22} key="s" />, <CalendarDays size={22} key="l" />, <RefreshCw size={22} key="r" />];
   return (
     <ul className={styles.tiles}>
       {tones.map((tone, i) => (
         <li key={tone} className={clsx(styles.tile, styles[`tone_${tone}`])}>
+          <span className={styles.tileIcon} aria-hidden="true">
+            {icons[i]}
+          </span>
           <span className={styles.tileNum}>{counts[i]}</span>
           <span className={styles.tileLabel}>{t.results.plan.tiles[i]}</span>
         </li>
@@ -69,13 +104,12 @@ export interface PlanCardProps {
   icon: ReactNode;
   tone: Tone;
   title: string;
-  where?: string;
   rows: DisplayRow[];
   onOpen: () => void;
 }
 
-/** Whole card is a real button: opens the detail view. */
-export function PlanCard({ icon, tone, title, where, rows, onOpen }: PlanCardProps) {
+/** Whole card is a real button: icon, title and two short chips. Place, cost wording and reasons are in the detail view. */
+export function PlanCard({ icon, tone, title, rows, onOpen }: PlanCardProps) {
   const { t } = useLanguage();
   const cost = useCardCost(rows);
   const primary = rows[0];
@@ -86,15 +120,14 @@ export function PlanCard({ icon, tone, title, where, rows, onOpen }: PlanCardPro
       </span>
       <span className={styles.cardBody}>
         <span className={styles.cardTitle}>{title}</span>
-        {where && (
-          <span className={styles.cardWhere}>
-            <MapPin size={13} aria-hidden="true" />
-            {where}
-          </span>
-        )}
         <span className={styles.badges}>
-          {primary && <StatusBadge availability={primary.availability} />}
-          {cost && <CostBadge kind={cost.kind} text={cost.text} />}
+          {primary && <StatusChip availability={primary.availability} />}
+          {cost && cost.kind !== 'none' && (
+            <span className={clsx(styles.badge, styles[COST_CLASS[cost.kind]])}>
+              <Wallet size={12} aria-hidden="true" />
+              {cost.text}
+            </span>
+          )}
           {rows.length > 1 && <span className={clsx(styles.badge, styles.count)}>{t.results.plan.itemCount(rows.length)}</span>}
         </span>
       </span>
@@ -105,21 +138,13 @@ export function PlanCard({ icon, tone, title, where, rows, onOpen }: PlanCardPro
 
 /* ---------- Services and options (right column on desktop) ---------- */
 
-export function ServiceRow({ icon, name, windowLabel, tone, cost }: { icon: ReactNode; name: string; windowLabel: string; tone: Tone; cost: { kind: CostKind; text: string } | null }) {
+export function ServiceRow({ icon, name, tone }: { icon: ReactNode; name: string; tone: Tone }) {
   return (
     <li className={styles.serviceRow}>
       <span className={clsx(styles.serviceIcon, styles[`tone_${tone}`])} aria-hidden="true">
         {icon}
       </span>
-      <span className={styles.serviceText}>
-        <span className={styles.serviceName}>{name}</span>
-        <span className={clsx(styles.serviceWhen, styles[`tone_${tone}`])}>{windowLabel}</span>
-        {cost && (
-          <span className={styles.serviceCost}>
-            <CostBadge kind={cost.kind} text={cost.text} />
-          </span>
-        )}
-      </span>
+      <span className={styles.serviceName}>{name}</span>
     </li>
   );
 }
@@ -147,7 +172,10 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
           </span>
         )}
       </div>
-      <p className={styles.pkgFreq}>{pick(pkg.frequency)}</p>
+      <p className={styles.pkgFreq}>
+        <Repeat size={14} aria-hidden="true" />
+        {pick(pkg.frequency)}
+      </p>
 
       <div className={styles.compare} role="img" aria-label={`${p.inPlan} ${overlap} · ${p.extra} ${extra}`}>
         <span className={styles.cmpOverlap} style={{ flexGrow: overlap }} />

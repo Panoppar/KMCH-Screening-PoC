@@ -659,3 +659,91 @@
   display: flex;
   margin-top: 2px;
 }
+
+/* ---- visual pass: icons instead of sentences ---- */
+.updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tileIcon {
+  display: inline-flex;
+  margin-bottom: 2px;
+}
+
+.notice {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.noticeIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--kq-blue-500);
+  color: var(--kq-white);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--kq-blue-700);
+}
+
+.tips {
+  list-style: none;
+  padding-left: 14px;
+}
+
+.tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tips li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--kq-orange-700);
+}
+
+.asideTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.asideTitle svg {
+  flex: none;
+  color: var(--kq-orange-700);
+}
+
+.asideHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.asideHead .asideTitle {
+  flex: 1;
+}
+
+.serviceName {
+  flex: 1;
+  min-width: 0;
+}
+
+.pkgFreq {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

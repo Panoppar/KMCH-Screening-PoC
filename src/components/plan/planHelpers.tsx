@@ -62,9 +62,11 @@ export function cardIcon(key: CardKey | undefined): ReactNode {
 export function useCardCost(rows: DisplayRow[]): { kind: CostKind; text: string } | null {
   const { language, t } = useLanguage();
   if (rows.length === 0) return null;
+  // A single priced row keeps its own short wording (e.g. the amount); anything longer is shortened here.
   if (rows.length === 1) {
     const r = rows[0];
-    return { kind: r.costKind, text: language === 'th' ? r.cost.th : r.cost.en };
+    const own = language === 'th' ? r.cost.th : r.cost.en;
+    if (r.costKind === 'price' && own.length <= 20) return { kind: r.costKind, text: own };
   }
   const c = t.results.plan.costAgg;
   const kinds = rows.map((r) => r.costKind);

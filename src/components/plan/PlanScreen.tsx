@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CalendarCheck, CircleCheck, FileText, Lightbulb, ListChecks, Package, UserRound } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { TIME_WINDOW_LABELS } from '../../data/serviceCatalog';
 import type { CarePlanDisplay, DisplayCard } from '../../utils/carePlanDisplay';
 import type { CarePlan } from '../../types/screening';
-import { HotlineCard } from '../kq';
+import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
 import { PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles, TimeGroupHeader } from './PlanParts';
-import { cardIcon, toneOf, usePick, useCardCost } from './planHelpers';
+import { cardIcon, toneOf, usePick } from './planHelpers';
 import styles from './Plan.module.css';
 
 function toModel(card: DisplayCard): DetailModel {
@@ -23,18 +24,8 @@ function toModel(card: DisplayCard): DetailModel {
 }
 
 function ServiceLine({ card }: { card: DisplayCard }) {
-  const { language } = useLanguage();
   const pick = usePick();
-  const cost = useCardCost(card.rows);
-  return (
-    <ServiceRow
-      icon={cardIcon(card.cardKey)}
-      name={pick(card.title)}
-      windowLabel={TIME_WINDOW_LABELS[card.window][language]}
-      tone={toneOf(card.window)}
-      cost={cost}
-    />
-  );
+  return <ServiceRow icon={cardIcon(card.cardKey)} name={pick(card.title)} tone={toneOf(card.window)} />;
 }
 
 export interface PlanScreenProps {
@@ -96,18 +87,28 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
     <PlanDetail model={open} onBack={() => setOpenId(null)} />
   ) : (
     <>
-      <p className={styles.updated}>{p.updated(date)}</p>
+      <p className={styles.updated} aria-label={p.updated(date)}>
+        <CalendarCheck size={16} aria-hidden="true" />
+        {date}
+      </p>
       <SummaryTiles counts={counts} />
 
       {plan.hasRedFlag && (
         <div className={styles.notice} role="status">
+          <span className={styles.noticeIcon} aria-hidden="true">
+            <UserRound size={22} />
+          </span>
           <strong>{p.staffNow}</strong>
-          <span>{p.staffNotified}</span>
         </div>
       )}
       {mentalFlag && <HotlineCard title={t.onboarding.question.hotline} hours={t.onboarding.question.hotlineHours} />}
 
-      {display.isEmpty && <p className={styles.empty}>{p.empty}</p>}
+      {display.isEmpty && (
+        <p className={styles.empty}>
+          <CircleCheck size={36} aria-hidden="true" />
+          {p.empty}
+        </p>
+      )}
 
       {display.groups.map((group) => (
         <section key={group.window} className={styles.group} aria-label={TIME_WINDOW_LABELS[group.window][language]}>
@@ -123,7 +124,6 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
                 icon={cardIcon(card.cardKey)}
                 tone={toneOf(card.window)}
                 title={pick(card.title)}
-                where={card.rows[0] ? pick(card.rows[0].where) : undefined}
                 rows={card.rows}
                 onOpen={() => setOpenId(card.id)}
               />
@@ -142,7 +142,6 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
                 icon={cardIcon('memory')}
                 tone="soon"
                 title={pick(e.title)}
-                where={e.rows[0] ? pick(e.rows[0].where) : undefined}
                 rows={e.rows}
                 onOpen={() => setOpenId(`elder-${e.id}`)}
               />
@@ -156,7 +155,10 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
           <h2 className={styles.plainHead}>{p.tips}</h2>
           <ul className={styles.tips}>
             {display.advice.map((a) => (
-              <li key={a.key}>{pick(a.text)}</li>
+              <li key={a.key}>
+                <Lightbulb size={18} aria-hidden="true" />
+                <span>{pick(a.text)}</span>
+              </li>
             ))}
           </ul>
         </section>
@@ -175,6 +177,7 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
           {allCards.length > 0 && (
             <section className={styles.asideBlock} aria-labelledby="plan-services">
               <h2 id="plan-services" className={styles.asideTitle}>
+                <ListChecks size={20} aria-hidden="true" />
                 {p.services}
               </h2>
               <ul className={styles.serviceList}>
@@ -188,6 +191,7 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
           {certCard && (
             <section className={styles.asideBlock} aria-labelledby="plan-purpose">
               <h2 id="plan-purpose" className={styles.asideTitle}>
+                <FileText size={20} aria-hidden="true" />
                 {p.purpose}
               </h2>
               <button type="button" className={styles.purpose} onClick={() => setOpenId(certCard.id)}>
@@ -206,10 +210,13 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
 
           {display.packages.length > 0 && (
             <section className={styles.asideBlock} aria-labelledby="plan-options">
-              <h2 id="plan-options" className={styles.asideTitle}>
-                {p.options}
-              </h2>
-              <p className={styles.optionsHint}>{p.optionsHint}</p>
+              <div className={styles.asideHead}>
+                <h2 id="plan-options" className={styles.asideTitle}>
+                  <Package size={20} aria-hidden="true" />
+                  {p.options}
+                </h2>
+                <InfoTip label={language === 'th' ? 'ข้อมูลเพิ่มเติม' : 'More information'}>{p.optionsHint}</InfoTip>
+              </div>
               <div className={styles.pkgList}>
                 {display.packages.map((pkg) => (
                   <PackageOverlapCard key={pkg.code} pkg={pkg} />
