@@ -1,0 +1,33 @@
+.wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.mascot {
+  flex: none;
+}
+
+.bubble {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--kq-surface);
+  box-shadow: var(--kq-shadow-card);
+}
+
+.question {
+  margin: 0;
+  font-family: var(--kq-font-display);
+  font-size: var(--kq-text-question);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--kq-ink);
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-700);
+}

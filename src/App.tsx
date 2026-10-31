@@ -8,6 +8,7 @@ import { ScreeningPage } from './pages/ScreeningPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { StaffPage } from './pages/StaffPage';
 import { ModuleStartPage } from './pages/ModuleStartPage';
+import { KqGalleryPage } from './pages/KqGalleryPage';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
               <Route path="/module/:moduleId" element={<ModuleStartPage />} />
               <Route path="/results" element={<ResultsPage />} />
               <Route path="/staff" element={<StaffPage />} />
+              {import.meta.env.DEV && <Route path="/kq-gallery" element={<KqGalleryPage />} />}
             </Routes>
           </main>
           <Footer />

@@ -1,15 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
-
 :root {
-  /* KMCH / KMITL brand colors - see Design.html */
-  --primary-orange: #f05a28;
-  --primary-orange-hover: #d94a1c;
-  --secondary-blue: #003366;
+  /* Legacy aliases -> design tokens in tokens.css (UX/UI handoff v1.0) */
+  --primary-orange: var(--kq-orange-600);
+  --primary-orange-hover: var(--kq-orange-700);
+  --secondary-blue: var(--kq-blue-700);
   --accent-light-blue: #e6f0fa;
 
-  --text-dark: #333333;
-  --text-muted: #666666;
-  --bg-light: #f8f9fa;
+  --text-dark: var(--kq-ink);
+  --text-muted: var(--kq-gray-500);
+  --bg-light: var(--kq-gray-50);
   --white: #ffffff;
   --border-color: #e2e8f0;
 
@@ -40,7 +38,7 @@ body {
 }
 
 body {
-  font-family: 'Kanit', sans-serif;
+  font-family: var(--kq-font-body);
   color: var(--text-dark);
   background-color: var(--bg-light);
   line-height: 1.6;
@@ -66,9 +64,14 @@ p {
 }
 
 button {
-  font-family: 'Kanit', sans-serif;
+  font-family: var(--kq-font-body);
 }
 
 a {
   color: var(--secondary-blue);
+}
+
+:focus-visible {
+  outline: 3px solid var(--kq-focus);
+  outline-offset: 2px;
 }

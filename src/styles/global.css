@@ -71,7 +71,7 @@
   padding: 0.6rem 1.5rem;
   border-radius: var(--radius-md);
   border: none;
-  font-family: 'Kanit', sans-serif;
+  font-family: var(--kq-font-body);
   font-weight: 500;
   font-size: 1rem;
   cursor: pointer;
@@ -246,7 +246,7 @@ textarea {
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-family: 'Kanit', sans-serif;
+  font-family: var(--kq-font-body);
   font-size: 1rem;
   background: var(--white);
   color: var(--text-dark);
@@ -430,7 +430,7 @@ textarea:focus {
   border: none;
   padding: 0.75rem 1rem;
   cursor: pointer;
-  font-family: 'Kanit', sans-serif;
+  font-family: var(--kq-font-body);
   font-size: 1rem;
   color: var(--text-muted);
   border-bottom: 3px solid transparent;

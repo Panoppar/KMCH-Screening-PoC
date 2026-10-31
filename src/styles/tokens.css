@@ -1,0 +1,116 @@
+:root {
+  /* Orange — primary */
+  --kq-orange-50: #fff8f3;
+  --kq-orange-100: #fff1e8;
+  --kq-orange-200: #ffe2cf;
+  --kq-orange-300: #ffd3b5;
+  --kq-orange-400: #ffb38a;
+  --kq-orange-500: #f26b1d; /* brand fill, never as text on white */
+  --kq-orange-600: #e8590c; /* primary button bg */
+  --kq-orange-700: #c2410c; /* orange text */
+  --kq-orange-800: #b9450a; /* 3D button base */
+
+  /* Blue — secondary / info / calm */
+  --kq-blue-50: #e8f5fd;
+  --kq-blue-100: #bfe3f8;
+  --kq-blue-200: #9cc9e6;
+  --kq-blue-500: #3ba7e8;
+  --kq-blue-700: #0b6ba8; /* blue text, calm primary button */
+  --kq-calm-bg: #f2f7fb;
+  --kq-calm-line: #dce7ef;
+
+  /* Neutrals */
+  --kq-white: #ffffff;
+  --kq-gray-50: #f5f6f8; /* app background */
+  --kq-gray-100: #f1f2f4;
+  --kq-gray-200: #e4e7eb;
+  --kq-gray-300: #d1d5db;
+  --kq-gray-400: #9ca3af; /* icons only */
+  --kq-gray-500: #6b7280; /* secondary text */
+  --kq-gray-600: #4b5563;
+  --kq-gray-700: #374151;
+  --kq-ink: #1f2937; /* primary text */
+
+  /* Semantic aliases */
+  --kq-bg: var(--kq-gray-50);
+  --kq-surface: var(--kq-white);
+  --kq-text: var(--kq-ink);
+  --kq-text-muted: var(--kq-gray-500);
+  --kq-primary: var(--kq-orange-600);
+  --kq-primary-text: var(--kq-orange-700);
+  --kq-selected-bg: var(--kq-orange-100);
+  --kq-selected-border: var(--kq-orange-500);
+  --kq-border: var(--kq-gray-200);
+  --kq-focus: var(--kq-blue-100);
+
+  /* Typography */
+  --kq-font-display: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --kq-font-body: 'IBM Plex Sans Thai', 'Prompt', system-ui, sans-serif;
+  --kq-text-display: 2.125rem; /* 34 */
+  --kq-text-h1: 1.75rem; /* 28 */
+  --kq-text-h2: 1.5rem; /* 24 */
+  --kq-text-question: 1.25rem; /* 20 */
+  --kq-text-title: 1rem; /* 16 */
+  --kq-text-body: 0.9375rem; /* 15 */
+  --kq-text-small: 0.8125rem; /* 13 */
+  --kq-text-micro: 0.75rem; /* 12 — minimum */
+
+  /* Radius */
+  --kq-radius-xs: 8px;
+  --kq-radius-sm: 12px;
+  --kq-radius-md: 14px;
+  --kq-radius-lg: 18px;
+  --kq-radius-xl: 24px;
+  --kq-radius-pill: 999px;
+
+  /* Shadow */
+  --kq-shadow-card: 0 2px 8px rgba(31, 41, 55, 0.06);
+  --kq-shadow-raised: 0 8px 24px rgba(31, 41, 55, 0.1);
+  --kq-shadow-sticky: 0 -4px 16px rgba(31, 41, 55, 0.08);
+  --kq-shadow-btn: 0 5px 0 var(--kq-orange-800);
+  --kq-shadow-btn-active: 0 2px 0 var(--kq-orange-800);
+  --kq-ring-current: 0 0 0 6px var(--kq-orange-200);
+
+  /* SegmentProgress states */
+  --kq-seg-done: var(--kq-orange-500);
+  --kq-seg-current: var(--kq-orange-400);
+  --kq-seg-todo: var(--kq-gray-200);
+
+  /* Layout */
+  --kq-gutter-mobile: 20px;
+  --kq-container: 1240px;
+  --kq-form-max: 560px;
+  --kq-tap-min: 44px;
+}
+
+/* Font-size preference (ก ก ก) */
+html[data-font-scale='lg'] {
+  font-size: 115%;
+}
+html[data-font-scale='xl'] {
+  font-size: 130%;
+}
+
+/* Calm mode: wrap sensitive screens in <div data-mode="calm"> */
+[data-mode='calm'] {
+  --kq-bg: var(--kq-calm-bg);
+  --kq-primary: var(--kq-blue-700);
+  --kq-primary-text: var(--kq-blue-700);
+  --kq-selected-bg: var(--kq-white);
+  --kq-selected-border: var(--kq-blue-500);
+  --kq-border: var(--kq-calm-line);
+  --kq-shadow-btn: none;
+  --kq-shadow-btn-active: none;
+  --kq-seg-done: var(--kq-blue-500);
+  --kq-seg-current: var(--kq-blue-200);
+  --kq-seg-todo: var(--kq-calm-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

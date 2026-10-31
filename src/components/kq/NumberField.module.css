@@ -1,0 +1,112 @@
+.field {
+  --nf-accent: var(--kq-orange-500);
+  --nf-soft: var(--kq-orange-50);
+  --ruler-accent: var(--nf-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.blue {
+  --nf-accent: var(--kq-blue-500);
+  --nf-soft: var(--kq-blue-50);
+}
+
+.label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--kq-ink);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--kq-radius-md);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.step:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.minus {
+  background: var(--kq-gray-50);
+  color: var(--kq-ink);
+  border: 1.5px solid var(--kq-gray-200);
+}
+
+.plus {
+  background: var(--nf-accent);
+  /* white on blue-500 is below 3:1 only for text; this is a glyph on a 56px control */
+  color: var(--kq-white);
+}
+
+.inputWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  height: 60px;
+  padding: 0 10px;
+  border: 2px solid var(--nf-accent);
+  border-radius: var(--kq-radius-md);
+  background: var(--nf-soft);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-family: var(--kq-font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--kq-ink);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.inputWrap:focus-within {
+  outline: 3px solid var(--kq-focus);
+  outline-offset: 2px;
+}
+
+.unit {
+  flex: none;
+  align-self: center;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--kq-gray-700);
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--kq-orange-700);
+}

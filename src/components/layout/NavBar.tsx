@@ -1,9 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LanguageToggle } from '../common/LanguageToggle';
+import { FontScaleToggle } from '../kq/FontScaleToggle';
 
 export function NavBar() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isTh = language === 'th';
   const location = useLocation();
 
   return (
@@ -21,6 +23,10 @@ export function NavBar() {
         >
           {t.common.staffConsole}
         </Link>
+        <FontScaleToggle
+          label={isTh ? 'ขนาดตัวอักษร' : 'Text size'}
+          levelLabels={isTh ? ['ปกติ 100%', 'ใหญ่ 115%', 'ใหญ่มาก 130%'] : ['Normal 100%', 'Large 115%', 'Largest 130%']}
+        />
         <LanguageToggle />
       </div>
     </nav>

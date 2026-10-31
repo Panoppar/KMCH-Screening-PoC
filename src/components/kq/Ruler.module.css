@@ -1,0 +1,51 @@
+.ruler {
+  position: relative;
+  height: 56px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--kq-radius-sm);
+  background: var(--kq-gray-50);
+}
+
+.pointer {
+  position: absolute;
+  top: 0;
+  bottom: 14px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ruler-accent, var(--kq-orange-500));
+  z-index: 1;
+}
+
+.tick {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.minor,
+.major {
+  display: block;
+  width: 1.5px;
+  background: var(--kq-gray-300);
+}
+.minor {
+  height: 10px;
+}
+.major {
+  height: 20px;
+  background: var(--kq-gray-400);
+}
+
+.label {
+  margin-top: 2px;
+  font-family: var(--kq-font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--kq-gray-700);
+}

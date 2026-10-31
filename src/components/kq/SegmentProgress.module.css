@@ -1,0 +1,34 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.seg {
+  height: 8px;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-seg-todo);
+  transition: background 400ms ease-out;
+}
+
+.done {
+  background: var(--kq-seg-done);
+}
+
+.now {
+  background: var(--kq-seg-current);
+}
+
+.count {
+  flex: none;
+  font-family: var(--kq-font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--kq-gray-700);
+}

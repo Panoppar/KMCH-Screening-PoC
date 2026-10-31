@@ -1,0 +1,26 @@
+.group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-surface);
+  border: 1.5px solid var(--kq-border);
+}
+
+.btn {
+  min-width: var(--kq-tap-min);
+  height: var(--kq-tap-min);
+  border: 0;
+  border-radius: var(--kq-radius-pill);
+  background: transparent;
+  color: var(--kq-gray-700);
+  font-family: var(--kq-font-display);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease-out;
+}
+
+.active {
+  background: var(--kq-orange-100);
+  color: var(--kq-orange-700);
+}
