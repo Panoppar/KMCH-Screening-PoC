@@ -24,7 +24,7 @@ export function CheckboxGroup<T extends string>({ options, value, onChange, vert
       {options.map((opt) => {
         const selected = value.includes(opt.value);
         return (
-          <label key={opt.value} className={`option-pill ${selected ? 'selected' : ''}`}>
+          <label key={opt.value} className={`option-pill ${selected ? 'selected' : ''} ${opt.value === 'none' ? 'option-none' : ''}`}>
             <input type="checkbox" checked={selected} onChange={() => toggle(opt.value)} />
             {opt.label}
           </label>

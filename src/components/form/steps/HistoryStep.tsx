@@ -6,6 +6,8 @@ import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../../../types/screening';
+import { Counter } from '../../kq/Counter';
+import { BedDouble, Pill, Siren } from 'lucide-react';
 
 const CHRONIC_KEYS: ChronicGroup[] = [
   'none',
@@ -149,35 +151,34 @@ export function HistoryStep() {
         />
       </FormField>
 
-      <FormField label={isTh ? 'ยาที่ใช้ประจำ (จำนวนรายการ นับรวมสมุนไพร/อาหารเสริมที่กินทุกวัน)' : 'Regular medications (count, incl. daily herbs/supplements)'}>
-        <input
-          type="number"
-          className="number-input"
-          min={0}
-          value={d.medCount ?? ''}
-          onChange={(e) => updateField('medCount', e.target.value === '' ? null : Number(e.target.value))}
+      <div className="field-group stack">
+        <Counter
+          icon={<Pill size={20} />}
+          label={isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications'}
+          description={isTh ? 'จำนวนรายการ รวมสมุนไพร/อาหารเสริมที่กินทุกวัน' : 'Count, incl. daily herbs/supplements'}
+          value={d.medCount ?? 0}
+          onChange={(v) => updateField('medCount', v)}
+          incrementLabel={isTh ? 'เพิ่มจำนวนยา' : 'More medications'}
+          decrementLabel={isTh ? 'ลดจำนวนยา' : 'Fewer medications'}
         />
-      </FormField>
-
-      <div className="flex-row">
-        <FormField label={isTh ? 'นอนโรงพยาบาลใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'Hospital admissions in last 12 months'}>
-          <input
-            type="number"
-            className="number-input"
-            min={0}
-            value={d.admit12m ?? 0}
-            onChange={(e) => updateField('admit12m', Number(e.target.value))}
-          />
-        </FormField>
-        <FormField label={isTh ? 'ไปห้องฉุกเฉินใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'ER visits in last 12 months'}>
-          <input
-            type="number"
-            className="number-input"
-            min={0}
-            value={d.er12m ?? 0}
-            onChange={(e) => updateField('er12m', Number(e.target.value))}
-          />
-        </FormField>
+        <Counter
+          icon={<BedDouble size={20} />}
+          label={isTh ? 'นอนโรงพยาบาล' : 'Hospital stays'}
+          description={isTh ? 'ใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'In the last 12 months'}
+          value={d.admit12m ?? 0}
+          onChange={(v) => updateField('admit12m', v)}
+          incrementLabel={isTh ? 'เพิ่มจำนวนครั้งที่นอน รพ.' : 'More hospital stays'}
+          decrementLabel={isTh ? 'ลดจำนวนครั้งที่นอน รพ.' : 'Fewer hospital stays'}
+        />
+        <Counter
+          icon={<Siren size={20} />}
+          label={isTh ? 'ไปห้องฉุกเฉิน' : 'ER visits'}
+          description={isTh ? 'ใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'In the last 12 months'}
+          value={d.er12m ?? 0}
+          onChange={(v) => updateField('er12m', v)}
+          incrementLabel={isTh ? 'เพิ่มจำนวนครั้งที่ไปห้องฉุกเฉิน' : 'More ER visits'}
+          decrementLabel={isTh ? 'ลดจำนวนครั้งที่ไปห้องฉุกเฉิน' : 'Fewer ER visits'}
+        />
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import { Button } from '../../common/Button';
 import { AreaFields } from '../shared/AreaFields';
 import { SCHEME_LABELS } from '../../../data/planItems';
 import type { CertPurpose, ChildInCare, CoverageScheme } from '../../../types/screening';
+import { FormNumber } from '../../common/FormNumber';
 
 const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
 
@@ -46,16 +47,15 @@ export function DemographicsStep() {
 
   return (
     <div>
-      <FormField label={t.fields.age} required>
-        <input
-          type="number"
-          className="number-input"
-          min={15}
-          max={120}
-          value={d.ageYears ?? ''}
-          onChange={(e) => updateField('ageYears', e.target.value === '' ? null : Number(e.target.value))}
-        />
-      </FormField>
+      <FormNumber
+        label={t.fields.age}
+        required
+        value={d.ageYears}
+        onChange={(v) => updateField('ageYears', v)}
+        min={15}
+        max={120}
+        startAt={30}
+      />
 
       <FormField label={t.fields.sex} required>
         <RadioGroup
@@ -84,18 +84,14 @@ export function DemographicsStep() {
       )}
 
       {d.sex === 'female' && d.pregnant === 'yes' && (
-        <FormField label={t.fields.gestationalWeeks}>
-          <input
-            type="number"
-            className="number-input"
-            min={1}
-            max={45}
-            value={d.gestationalWeeks ?? ''}
-            onChange={(e) =>
-              updateField('gestationalWeeks', e.target.value === '' ? null : Number(e.target.value))
-            }
-          />
-        </FormField>
+        <FormNumber
+          label={t.fields.gestationalWeeks}
+          value={d.gestationalWeeks}
+          onChange={(v) => updateField('gestationalWeeks', v)}
+          min={1}
+          max={45}
+          startAt={20}
+        />
       )}
 
       <FormField label={t.fields.educationLevel}>
@@ -205,17 +201,15 @@ export function DemographicsStep() {
             { value: 'yes', label: isTh ? 'มี' : 'Yes' },
           ]}
         />
-        {hasChildren === 'yes' && d.childrenInCare.map((child) => (
+        {hasChildren === 'yes' && d.childrenInCare.map((child, index) => (
           <div key={child.id} className="flex-row mt-1">
-            <input
-              type="number"
-              className="number-input"
-              placeholder={isTh ? 'อายุ (ปี)' : 'Age (years)'}
+            <FormNumber
+              label={isTh ? `อายุเด็กคนที่ ${index + 1} (ปี)` : `Child ${index + 1} age (years)`}
+              value={child.ageYears}
+              onChange={(v) => updateChildAge(child.id, v)}
               min={0}
               max={14}
-              value={child.ageYears ?? ''}
-              onChange={(e) => updateChildAge(child.id, e.target.value === '' ? null : Number(e.target.value))}
-              style={{ maxWidth: 140 }}
+              startAt={5}
             />
             <Button variant="ghost" size="sm" onClick={() => removeChild(child.id)}>
               {t.common.remove}

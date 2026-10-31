@@ -1,0 +1,223 @@
+.layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.head {
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  padding: 16px;
+  border-radius: var(--kq-radius-xl);
+  background: var(--kq-surface);
+  box-shadow: var(--kq-shadow-card);
+  animation: pageIn 220ms ease-out;
+}
+
+/* Calm mode: fade only, no sliding */
+.calmIn {
+  animation: fadeIn 200ms ease-out;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.card :global(.field-group:last-child) {
+  margin-bottom: 0;
+}
+
+/* Phone: action bar sticks to the bottom edge */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(var(--kq-gutter-mobile) * -1);
+  padding: 12px var(--kq-gutter-mobile) calc(16px + env(safe-area-inset-bottom));
+  background: var(--kq-white);
+  box-shadow: var(--kq-shadow-sticky);
+}
+
+.actions > :last-child {
+  flex: 1;
+}
+
+.aside {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .actions {
+    margin: 0 -24px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    gap: 24px;
+  }
+
+  .withAside {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  /* Title and progress share one row to save height */
+  .head {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .card {
+    padding: 20px 24px;
+  }
+
+  /* Landscape: fields flow into two columns so the page stays short */
+  .card > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  .card > div > :global(h4),
+  .card > div > :global(.alert),
+  .card > div > :global(.card),
+  .card > div > :global(.stack),
+  .card > div > :global(p),
+  .card > div > :global(.table-wrapper),
+  .card > div > :global(.field-group.wide) {
+    grid-column: 1 / -1;
+  }
+
+  .card :global(.field-group) {
+    margin-bottom: 1rem;
+  }
+
+  .actions {
+    position: static;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .actions > :last-child {
+    flex: 0 0 240px;
+  }
+
+  .aside {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border-radius: var(--kq-radius-xl);
+    background: var(--kq-surface);
+    box-shadow: var(--kq-shadow-card);
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.asideTitle {
+  margin: 0;
+  font-family: var(--kq-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.stageList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stageRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--kq-radius-sm);
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-700);
+}
+
+.stageDot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--kq-gray-200);
+  font-family: var(--kq-font-display);
+  font-weight: 700;
+  color: var(--kq-gray-700);
+}
+
+.stageName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.stageState {
+  flex: none;
+  font-size: var(--kq-text-micro);
+}
+
+.current {
+  background: var(--kq-orange-100);
+  color: var(--kq-ink);
+}
+
+.current .stageDot {
+  background: var(--kq-orange-600);
+  color: var(--kq-white);
+}
+
+.done .stageDot {
+  background: var(--kq-blue-700);
+  color: var(--kq-white);
+}
+
+.pageOf {
+  margin: 0;
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-700);
+}

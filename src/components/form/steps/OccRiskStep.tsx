@@ -11,6 +11,7 @@ import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
+import { FormNumber } from '../../common/FormNumber';
 import type {
   OccChemical,
   OccHazardCategory,
@@ -110,15 +111,13 @@ export function OccRiskStep() {
         </>
       )}
 
-      <FormField label={isTh ? 'ทำงานนี้มาแล้ว (ปี)' : 'Years in this role'}>
-        <input
-          type="number"
-          className="number-input"
-          min={0}
-          value={d.occYears ?? ''}
-          onChange={(e) => updateField('occYears', e.target.value === '' ? null : Number(e.target.value))}
-        />
-      </FormField>
+      <FormNumber
+        label={isTh ? 'ทำงานนี้มาแล้ว (ปี)' : 'Years in this role'}
+        value={d.occYears}
+        onChange={(v) => updateField('occYears', v)}
+        min={0}
+        startAt={5}
+      />
 
       <FormField label={isTh ? 'ในงานปัจจุบัน ท่านสัมผัสสิ่งต่อไปนี้เป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly encounter any of these at work? (select all)'}>
         <CheckboxGroup

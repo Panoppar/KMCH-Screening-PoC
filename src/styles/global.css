@@ -229,14 +229,14 @@ tr:hover td {
 
 .field-label {
   display: block;
-  font-weight: 500;
-  color: var(--secondary-blue);
+  font-weight: 600;
+  color: var(--kq-ink);
   margin-bottom: 0.5rem;
 }
 
 .field-hint {
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  font-size: 0.8125rem;
+  color: var(--kq-gray-700);
   margin-top: 0.25rem;
 }
 
@@ -245,9 +245,10 @@ tr:hover td {
 .select-input,
 textarea {
   width: 100%;
+  min-height: 48px;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border: 2px solid var(--kq-border);
+  border-radius: var(--kq-radius-md);
   font-family: var(--kq-font-body);
   font-size: 1rem;
   background: var(--white);
@@ -258,47 +259,113 @@ textarea {
 .number-input:focus,
 .select-input:focus,
 textarea:focus {
-  outline: none;
-  border-color: var(--primary-orange);
-  box-shadow: 0 0 0 3px rgba(240, 90, 40, 0.15);
+  outline: 3px solid var(--kq-focus);
+  outline-offset: 2px;
+  border-color: var(--kq-selected-border);
 }
 
+/* Choice groups: equal-width tiles that wrap, native inputs kept (hidden) for keyboard + screen readers */
 .option-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
 }
 
 .option-group.vertical {
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .option-pill {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 1rem;
+  position: relative;
+  border: 2px solid var(--kq-border);
+  border-radius: var(--kq-radius-md);
+  padding: 0.5rem 2.25rem 0.5rem 0.9rem;
+  min-height: 46px;
   cursor: pointer;
-  background: var(--white);
-  transition: all 0.15s;
+  background: var(--kq-surface);
+  transition:
+    transform 120ms ease-out,
+    border-color 120ms ease-out,
+    background 120ms ease-out;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.option-pill:active {
+  transform: scale(0.98);
 }
 
 .option-pill:hover {
-  border-color: var(--primary-orange);
+  border-color: var(--kq-orange-300);
 }
 
 .option-pill.selected {
-  border-color: var(--primary-orange);
-  background: #fff1ec;
-  color: var(--secondary-blue);
-  font-weight: 500;
+  border-color: var(--kq-selected-border);
+  background: var(--kq-selected-bg);
+  color: var(--kq-ink);
+  font-weight: 600;
+}
+
+/* "None of these" answers use the blue tone */
+.option-pill.option-none.selected {
+  border-color: var(--kq-blue-500);
+  background: var(--kq-blue-50);
 }
 
 .option-pill input {
-  accent-color: var(--primary-orange);
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.option-pill:focus-within {
+  outline: 3px solid var(--kq-focus);
+  outline-offset: 2px;
+}
+
+/* Check badge for the selected option */
+.option-pill.selected::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background-color: var(--kq-selected-border);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+  background-size: 70%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.option-pill.option-none.selected::after {
+  background-color: var(--kq-blue-500);
+}
+
+/* Nav-bar language toggle reuses the pills: keep them compact, no check badge */
+.navbar .option-group {
+  display: flex;
+  gap: 0.4rem;
+}
+.navbar .option-pill {
+  min-height: 0;
+  padding: 0.35rem 0.9rem;
+}
+.navbar .option-pill.selected::after {
+  display: none;
+}
+
+.reading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  column-gap: 1.5rem;
 }
 
 .matrix-table {

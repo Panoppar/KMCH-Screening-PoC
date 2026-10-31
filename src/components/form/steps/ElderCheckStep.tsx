@@ -13,6 +13,7 @@ import { Card } from '../../common/Card';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { Ad8Questions } from './Ad8Questions';
+import { FormNumber } from '../../common/FormNumber';
 
 function newSession(): ElderSession {
   return {
@@ -101,16 +102,14 @@ export function ElderCheckStep() {
                     {t.common.remove}
                   </Button>
                 </div>
-                <FormField label={isTh ? 'ผู้สูงอายุอายุเท่าไร (ปี)' : 'How old is the older person? (years)'}>
-                  <input
-                    type="number"
-                    className="number-input"
-                    min={0}
-                    max={110}
-                    value={session.ageYears ?? ''}
-                    onChange={(e) => patch(session.id, { ageYears: e.target.value === '' ? null : Number(e.target.value) })}
-                  />
-                </FormField>
+                <FormNumber
+                  label={isTh ? 'ผู้สูงอายุอายุเท่าไร (ปี)' : 'How old is the older person? (years)'}
+                  value={session.ageYears}
+                  onChange={(v) => patch(session.id, { ageYears: v })}
+                  min={0}
+                  max={110}
+                  startAt={70}
+                />
                 <FormField label={isTh ? 'ท่านเป็นอะไรกับผู้สูงอายุ' : 'Your relationship to them'}>
                   <RadioGroup name={`rel-${session.id}`} value={session.relation} onChange={(v) => patch(session.id, { relation: v })} options={relationOptions} />
                 </FormField>

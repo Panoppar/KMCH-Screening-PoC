@@ -83,6 +83,13 @@ export const translations = {
         continue: 'ทำต่อ',
         review: 'ตรวจทานและส่ง',
       },
+      question: {
+        skip: 'ไม่ทราบ / ข้าม',
+        pageOf: (n: number, total: number) => `หน้า ${n}/${total}`,
+        progressLabel: 'ความคืบหน้า',
+        hotline: 'สายด่วนสุขภาพจิต',
+        hotlineHours: '24 ชม.',
+      },
       coreGatewayNote:
         'หมายเหตุ: แบบเฉพาะเรื่องให้คำแนะนำเฉพาะเรื่องนั้น ถ้าต้องการแผนดูแลสุขภาพครบทุกด้าน ทำต่อแบบองค์รวมได้โดยไม่ต้องกรอกซ้ำ',
     },
@@ -227,6 +234,13 @@ export const translations = {
         begin: 'Start stage 1',
         continue: 'Continue',
         review: 'Review & submit',
+      },
+      question: {
+        skip: 'Not sure / Skip',
+        pageOf: (n: number, total: number) => `Page ${n}/${total}`,
+        progressLabel: 'Progress',
+        hotline: 'Mental health hotline',
+        hotlineHours: '24 hrs',
       },
       coreGatewayNote:
         'Note: a single-topic check only gives advice on that topic. Continue to the whole-health screening any time without re-typing your answers.',

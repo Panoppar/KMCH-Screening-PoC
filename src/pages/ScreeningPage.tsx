@@ -1,7 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useScreening } from '../context/ScreeningContext';
 import { CoreForm } from '../components/form/CoreForm';
-import { PageContainer } from '../components/layout/PageContainer';
 
 export function ScreeningPage() {
   const { state } = useScreening();
@@ -11,8 +10,6 @@ export function ScreeningPage() {
   }
 
   return (
-    <PageContainer>
-      <CoreForm />
-    </PageContainer>
+    <CoreForm />
   );
 }

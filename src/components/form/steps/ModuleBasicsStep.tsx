@@ -5,6 +5,7 @@ import { RadioGroup } from '../../common/RadioGroup';
 import { SCHEME_LABELS } from '../../../data/planItems';
 import type { CoverageScheme } from '../../../types/screening';
 import { AreaFields } from '../shared/AreaFields';
+import { FormNumber } from '../../common/FormNumber';
 
 const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
 
@@ -25,16 +26,15 @@ export function ModuleBasicsStep() {
 
   return (
     <div>
-      <FormField label={t.fields.age} required>
-        <input
-          type="number"
-          className="number-input"
-          min={15}
-          max={120}
-          value={d.ageYears ?? ''}
-          onChange={(e) => updateField('ageYears', e.target.value === '' ? null : Number(e.target.value))}
-        />
-      </FormField>
+      <FormNumber
+        label={t.fields.age}
+        required
+        value={d.ageYears}
+        onChange={(v) => updateField('ageYears', v)}
+        min={15}
+        max={120}
+        startAt={30}
+      />
 
       <FormField label={t.fields.sex} required>
         <RadioGroup
@@ -62,16 +62,14 @@ export function ModuleBasicsStep() {
         </FormField>
       )}
       {asksPregnancy && d.sex === 'female' && d.pregnant === 'yes' && (
-        <FormField label={t.fields.gestationalWeeks}>
-          <input
-            type="number"
-            className="number-input"
-            min={1}
-            max={45}
-            value={d.gestationalWeeks ?? ''}
-            onChange={(e) => updateField('gestationalWeeks', e.target.value === '' ? null : Number(e.target.value))}
-          />
-        </FormField>
+        <FormNumber
+          label={t.fields.gestationalWeeks}
+          value={d.gestationalWeeks}
+          onChange={(v) => updateField('gestationalWeeks', v)}
+          min={1}
+          max={45}
+          startAt={20}
+        />
       )}
 
       {module === 'memory' && (
