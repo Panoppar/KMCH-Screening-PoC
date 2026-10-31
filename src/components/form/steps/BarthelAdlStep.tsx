@@ -2,6 +2,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
+import type { StepPartProps } from '../../../utils/stepParts';
 
 interface BarthelOption {
   score: number;
@@ -107,7 +108,9 @@ const BARTHEL_ITEMS: BarthelItemDef[] = [
   },
 ];
 
-export function BarthelAdlStep() {
+const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+
+export function BarthelAdlStep({ part = 0 }: StepPartProps) {
   const { language, t } = useLanguage();
   const { state, updateField } = useScreening();
   const d = state.data;
@@ -121,6 +124,7 @@ export function BarthelAdlStep() {
 
   return (
     <div>
+      {part === 0 && (
       <FormField label={isTh ? 'ผู้ตอบ' : 'Respondent'}>
         <RadioGroup
           name="barthelRespondent"
@@ -132,8 +136,9 @@ export function BarthelAdlStep() {
           ]}
         />
       </FormField>
+      )}
 
-      {BARTHEL_ITEMS.map((item, i) => (
+      {BARTHEL_ITEMS.map((item, i) => BARTHEL_PARTS[part].includes(i) && (
         <FormField key={i} label={isTh ? item.th : item.en}>
           <RadioGroup
             name={`barthel-${i}`}
@@ -143,7 +148,7 @@ export function BarthelAdlStep() {
           />
         </FormField>
       ))}
-      <p className="text-muted">{t.common.optional}: {isTh ? 'ค่านี้จะถูกยืนยันอีกครั้งที่สถานีเจ้าหน้าที่' : 'This will be reconfirmed at the staff station'}</p>
+      {part === 2 && <p className="text-muted">{t.common.optional}: {isTh ? 'ค่านี้จะถูกยืนยันอีกครั้งที่สถานีเจ้าหน้าที่' : 'This will be reconfirmed at the staff station'}</p>}
     </div>
   );
 }

@@ -11,6 +11,11 @@ export const STEP_PARTS: Partial<Record<StepId, number>> = {
   anthro: 2,
   lifestyle: 2,
   'triage-gates': 2,
+  phq9: 3,
+  'audit-full': 3,
+  'barthel-adl': 3,
+  'ad8-self': 3,
+  'occ-risk': 3,
 };
 
 export interface StepPartProps {

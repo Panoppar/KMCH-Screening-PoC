@@ -44,15 +44,15 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
     case 'triage-gates':
       return <TriageGatesStep part={part} />;
     case 'phq9':
-      return <Phq9Step />;
+      return <Phq9Step part={part} />;
     case 'audit-full':
-      return <AuditFullStep />;
+      return <AuditFullStep part={part} />;
     case 'barthel-adl':
-      return <BarthelAdlStep />;
+      return <BarthelAdlStep part={part} />;
     case 'ad8-self':
-      return <Ad8SelfStep />;
+      return <Ad8SelfStep part={part} />;
     case 'occ-risk':
-      return <OccRiskStep />;
+      return <OccRiskStep part={part} />;
     case 'module-basics':
       return <ModuleBasicsStep />;
     case 'mood-2q':

@@ -2,6 +2,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
+import type { StepPartProps } from '../../../utils/stepParts';
 
 const SCALE5_TH = ['ไม่เคย', 'น้อยกว่าเดือนละครั้ง', 'เดือนละครั้ง', 'สัปดาห์ละครั้ง', 'ทุกวันหรือเกือบทุกวัน'];
 const SCALE5_EN = ['Never', 'Less than monthly', 'Monthly', 'Weekly', 'Daily or almost daily'];
@@ -31,7 +32,9 @@ const ITEMS3_EN = [
   "10. Has a relative, friend, doctor, or health worker been concerned about your drinking or suggested you cut down",
 ];
 
-export function AuditFullStep() {
+const AUDIT_PARTS = [[0, 1, 2], [3, 4], [5, 6]];
+
+export function AuditFullStep({ part = 0 }: StepPartProps) {
   const { language } = useLanguage();
   const { state, updateField } = useScreening();
   const d = state.data;
@@ -45,25 +48,19 @@ export function AuditFullStep() {
 
   return (
     <div>
-      {(isTh ? ITEMS5_TH : ITEMS5_EN).map((label, i) => (
-        <FormField key={i} label={label}>
-          <RadioGroup
-            name={`auditfull-${i}`}
-            value={d.auditFull[i] < 0 ? null : String(d.auditFull[i])}
-            onChange={(v) => setItem(i, Number(v))}
-            options={(isTh ? SCALE5_TH : SCALE5_EN).map((s, idx) => ({ value: String(idx), label: s }))}
-          />
-        </FormField>
-      ))}
-      {(isTh ? ITEMS3_TH : ITEMS3_EN).map((label, i) => {
-        const itemIndex = 5 + i;
+      {AUDIT_PARTS[part].map((itemIndex) => {
+        const five = itemIndex < 5;
+        const label = five ? (isTh ? ITEMS5_TH : ITEMS5_EN)[itemIndex] : (isTh ? ITEMS3_TH : ITEMS3_EN)[itemIndex - 5];
+        const scale = five ? (isTh ? SCALE5_TH : SCALE5_EN) : isTh ? SCALE3_TH : SCALE3_EN;
+        // The 3-answer items score 0 / 2 / 4.
+        const scoreOf = (idx: number) => (five ? idx : idx * 2);
         return (
-          <FormField key={itemIndex} label={label}>
+          <FormField key={itemIndex} label={label} wide>
             <RadioGroup
               name={`auditfull-${itemIndex}`}
               value={d.auditFull[itemIndex] < 0 ? null : String(d.auditFull[itemIndex])}
               onChange={(v) => setItem(itemIndex, Number(v))}
-              options={(isTh ? SCALE3_TH : SCALE3_EN).map((s, idx) => ({ value: String(idx * 2), label: s }))}
+              options={scale.map((sLabel, idx) => ({ value: String(scoreOf(idx)), label: sLabel }))}
             />
           </FormField>
         );

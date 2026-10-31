@@ -11,10 +11,12 @@ export interface Ad8QuestionsProps {
   onChange: (answers: Array<Ad8Response | null>) => void;
   /** Reword the stem for a carer answering about someone else. */
   about?: 'self' | 'other';
+  /** Show only items [from, to) - used to split the list over pages. */
+  range?: [number, number];
 }
 
 /** The 8 AD8 items. Wording is a placeholder until the official AD8-Thai text is licensed (data/ad8Items.ts). */
-export function Ad8Questions({ name, answers, onChange, about = 'self' }: Ad8QuestionsProps) {
+export function Ad8Questions({ name, answers, onChange, about = 'self', range }: Ad8QuestionsProps) {
   const { language } = useLanguage();
   const isTh = language === 'th';
 
@@ -33,8 +35,8 @@ export function Ad8Questions({ name, answers, onChange, about = 'self' }: Ad8Que
 
   return (
     <div>
-      <p className="text-muted">{stem}</p>
-      {AD8_ITEMS.map((item, i) => (
+      {(!range || range[0] === 0) && <p className="text-muted">{stem}</p>}
+      {AD8_ITEMS.map((item, i) => (!range || (i >= range[0] && i < range[1])) && (
         <FormField key={item.id} label={`${i + 1}. ${isTh ? item.text.th : item.text.en}`}>
           <RadioGroup
             name={`${name}-${i}`}

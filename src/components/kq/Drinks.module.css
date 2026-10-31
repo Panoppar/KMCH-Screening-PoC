@@ -1,0 +1,94 @@
+.strip {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--kq-radius-lg);
+  background: var(--kq-blue-50);
+}
+
+.stripTitle {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--kq-ink);
+}
+
+.stripList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: var(--kq-radius-sm);
+  background: var(--kq-white);
+  text-align: center;
+}
+
+.stripIcon {
+  display: inline-flex;
+  color: var(--kq-blue-700);
+}
+
+.stripName {
+  font-size: var(--kq-text-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stripVolume {
+  font-family: var(--kq-font-display);
+  font-size: var(--kq-text-small);
+  color: var(--kq-blue-700);
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: var(--kq-radius-lg);
+  background: var(--kq-gray-50);
+}
+
+.glasses {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.glass {
+  color: var(--kq-gray-300);
+}
+
+.glassFull {
+  color: var(--kq-blue-500);
+  fill: var(--kq-blue-100);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: auto;
+  min-width: 4.5rem;
+}
+
+.figureNum {
+  font-family: var(--kq-font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kq-ink);
+}
+
+.figureUnit {
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-700);
+}
