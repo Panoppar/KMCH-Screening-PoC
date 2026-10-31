@@ -1321,3 +1321,23 @@ details[open] > summary .db-chev { transform: rotate(90deg); }
   .db-tasks { grid-template-columns: 1fr; }
   .db-step { padding-left: 2.3rem; }
 }
+
+/* Vaccine / check cards */
+.collect-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.collect-head > :first-child {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.collect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 10px;
+}

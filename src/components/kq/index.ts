@@ -15,3 +15,6 @@ export { DayScaleOption, DayScaleGroup } from './DayScale';
 export { StandardDrinkStrip, GlassCounter } from './Drinks';
 export { InfoTip, InfoRow } from './InfoTip';
 export { LevelScale, LevelLegend } from './LevelScale';
+export { BodyMap } from './BodyMap';
+export type { BodyPart } from './BodyMap';
+export { CollectibleCard, CollectionMeter } from './CollectibleCard';

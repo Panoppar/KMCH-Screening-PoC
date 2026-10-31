@@ -8,7 +8,8 @@ import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../../../types/screening';
 import { Counter } from '../../kq/Counter';
-import { BedDouble, Pill, Siren } from 'lucide-react';
+import { BedDouble, Bean, Brain, Eye, Footprints, Heart, Pill, Siren } from 'lucide-react';
+import { BodyMap } from '../../kq';
 
 const CHRONIC_KEYS: ChronicGroup[] = [
   'none',
@@ -114,17 +115,28 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
                 />
               </FormField>
               <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
+                <BodyMap
+                  selected={d.complications}
+                  onToggle={(id) => {
+                    const c = id as Complication;
+                    const next = d.complications.includes(c)
+                      ? d.complications.filter((x) => x !== c)
+                      : [...d.complications, c];
+                    updateField('complications', withExclusiveNone<Complication>(d.complications, next, 'none'));
+                  }}
+                  parts={[
+                    { id: 'brain', label: isTh ? 'หลอดเลือดสมอง' : 'Cerebrovascular', icon: <Brain size={18} />, x: 180, y: 32, side: 'left' },
+                    { id: 'heart', label: isTh ? 'หัวใจ' : 'Heart', icon: <Heart size={18} />, x: 192, y: 132, side: 'left' },
+                    { id: 'eye', label: isTh ? 'ตา' : 'Eye', icon: <Eye size={18} />, x: 188, y: 54, side: 'right' },
+                    { id: 'kidney', label: isTh ? 'ไต' : 'Kidney', icon: <Bean size={18} />, x: 200, y: 188, side: 'right' },
+                    { id: 'foot', label: isTh ? 'เท้า/แผล' : 'Foot/wound', icon: <Footprints size={18} />, x: 198, y: 362, side: 'right' },
+                  ]}
+                />
                 <CheckboxGroup
-                  vertical
                   value={d.complications}
                   onChange={(v) => updateField('complications', withExclusiveNone<Complication>(d.complications, v, 'none'))}
                   options={[
                     { value: 'none', label: isTh ? 'ไม่มีโรคแทรกซ้อน' : 'No complications' },
-                    { value: 'eye', label: isTh ? 'ตา' : 'Eye' },
-                    { value: 'kidney', label: isTh ? 'ไต' : 'Kidney' },
-                    { value: 'foot', label: isTh ? 'เท้า/แผล' : 'Foot/wound' },
-                    { value: 'heart', label: isTh ? 'หัวใจ' : 'Heart' },
-                    { value: 'brain', label: isTh ? 'หลอดเลือดสมอง' : 'Cerebrovascular' },
                     { value: 'unknown', label: t.common.unknown },
                   ]}
                 />

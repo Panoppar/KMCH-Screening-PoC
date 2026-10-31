@@ -1,8 +1,20 @@
+import {
+  FlaskConical,
+  HeartPulse,
+  Microscope,
+  ShieldPlus,
+  Smile,
+  Syringe,
+  Thermometer,
+  Wind,
+  Zap,
+  Droplets,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { InfoRow } from '../../kq';
+import { CollectibleCard, CollectionMeter, InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { VACCINE_LABELS } from '../../../data/careRuleTables';
-import { RadioGroup } from '../../common/RadioGroup';
 import type { VaccineScreeningKey } from '../../../types/screening';
 
 /** Feature 3: age/sex-specific rows (e.g. cervical screening) only render
@@ -19,6 +31,20 @@ function applicableKeys(ageYears: number | null, sex: string | null): VaccineScr
 }
 
 const VACCINE_KEYS: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'pneumococcal', 'shingles', 'hpv', 'hepb'];
+
+/** Picture per item (presentation only). */
+const ICONS: Record<string, ReactNode> = {
+  influenza: <Thermometer size={22} />,
+  td_tdap: <Syringe size={22} />,
+  pneumococcal: <Wind size={22} />,
+  shingles: <Zap size={22} />,
+  hpv: <ShieldPlus size={22} />,
+  hepb: <Droplets size={22} />,
+  cervical_cancer: <Microscope size={22} />,
+  fit_colon: <FlaskConical size={22} />,
+  oral_screening: <Smile size={22} />,
+  annual_dm_ht: <HeartPulse size={22} />,
+};
 
 /** "Had it" reads differently for a vaccine than for a test. */
 function doneLabel(key: VaccineScreeningKey, isTh: boolean): string {
@@ -42,39 +68,29 @@ export function VaccinesStep() {
     updateField('vaccineHistory', [...existing, { key, status }]);
   }
 
+  const done = keys.filter((k) => getStatus(k) === 'done').length;
+
   return (
     <div>
-      <InfoRow title={isTh ? 'ตอบตามที่ทราบ' : 'Answer as best you know'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
-        {isTh ? 'รายการนี้ปรับตามอายุและเพศของท่าน' : 'This list adapts to your age and sex'}
-      </InfoRow>
-      <div className="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>{isTh ? 'รายการ' : 'Item'}</th>
-              <th>{isTh ? 'เคยทำตามช่วงเวลาที่แนะนำหรือไม่' : 'Done within the recommended time?'}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {keys.map((key) => (
-              <tr key={key}>
-                <td>{VACCINE_LABELS[key][language]}</td>
-                <td>
-                  <RadioGroup
-                    name={`vax-${key}`}
-                    value={getStatus(key)}
-                    onChange={(v) => setStatus(key, v)}
-                    options={[
-                      { value: 'done', label: doneLabel(key, isTh) },
-                      { value: 'never', label: isTh ? 'ไม่เคย' : 'Never' },
-                      { value: 'unknown', label: t.common.unknown },
-                    ]}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="stack">
+        <div className="collect-head">
+          <InfoRow title={isTh ? 'ตอบตามที่ทราบ' : 'Answer as best you know'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+            {isTh ? 'รายการนี้ปรับตามอายุและเพศของท่าน' : 'This list adapts to your age and sex'}
+          </InfoRow>
+          <CollectionMeter done={done} total={keys.length} label={isTh ? 'ทำแล้ว' : 'Done'} />
+        </div>
+      </div>
+      <div className="collect-grid stack">
+        {keys.map((key) => (
+          <CollectibleCard
+            key={key}
+            icon={ICONS[key]}
+            name={VACCINE_LABELS[key][language]}
+            status={getStatus(key)}
+            onChange={(s) => setStatus(key, s)}
+            labels={{ done: doneLabel(key, isTh), never: isTh ? 'ไม่เคย' : 'Never', unknown: t.common.unknown }}
+          />
+        ))}
       </div>
     </div>
   );
