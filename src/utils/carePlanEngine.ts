@@ -43,6 +43,7 @@ import {
 } from './calculations';
 import { assessCognition, elderOutcome } from './cognitive';
 import { isFluRiskGroup } from './eligibility';
+import { wfhZone } from '../data/weightForHeightTh2564';
 
 type PingpongColor =
   | 'white' | 'light_green' | 'dark_green' | 'yellow' | 'orange' | 'red' | 'black' | 'not_assessed';
@@ -236,11 +237,12 @@ function classifyObesity(data: ScreeningFormData, bmi: number | null, whtr: numb
   if (data.ageYears == null) return { flagged: false, basis: [] as string[] };
 
   if (data.ageYears >= 15 && data.ageYears <= 19) {
-    // MOCK/TODO: real rule uses the Dept. of Health weight-for-height-for-age
-    // z-score tables (ref/weight_for_height_th2564.csv). Approximated here
-    // with the adult BMI>=25 heuristic so the PoC still produces a flag.
-    const flagged = bmi != null && bmi >= 25;
-    return { flagged, basis: flagged ? ['bmi_approx_adolescent'] : [] };
+    // Dept. of Health 2564 weight-for-height (Table 8): above +2 SD (starting obese / obese) = flag.
+    // Plump (+1.5 to +2 SD) is recorded but not counted. Height outside 90-185 (male) / 90-175 (female)
+    // or missing sex/weight/height -> not assessed (no flag).
+    const zone = wfhZone(data.sex as 'male' | 'female' | null, data.heightCm, data.weightKg);
+    const flagged = zone === 'overweight' || zone === 'obese';
+    return { flagged, basis: flagged ? [`wfh_${zone}`] : [] };
   }
 
   const basis: string[] = [];

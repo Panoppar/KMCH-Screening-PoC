@@ -53,8 +53,16 @@ function cert(key: string, th: string, en: string, extra: Partial<PlanItemDef> =
 }
 
 export const CERT_ITEMS: PlanItemDef[] = [
-  cert('cert_driver', 'ตรวจสุขภาพและขอใบรับรองแพทย์เพื่อทำใบขับขี่ (ตรวจร่างกาย วัดสายตา)', 'Health check and medical certificate for a driving licence (exam, eyesight)'),
-  cert('cert_study', 'ใบรับรองแพทย์เพื่อสมัครเรียนต่อหรือฝึกงาน (ตรวจร่างกายและใบรับรอง 5 โรค)', 'Medical certificate for study or an internship (exam and 5-disease certificate)'),
+  // Medical Council forms: general 4/2561, driving licence 2/2564 (both valid 1 month from the exam).
+  cert('cert_driver', 'ตรวจร่างกายและขอใบรับรองแพทย์สำหรับใบขับขี่', 'Physical exam and medical certificate for a driving licence', {
+    tip: {
+      th: 'ใบรับรองใช้ได้ 1 เดือน ควรตรวจก่อนไปขนส่งไม่นาน · ถ้าเคยเป็นโรคลมชัก นำประวัติการรักษาที่แสดงว่าไม่ชักมาเกิน 1 ปีมาด้วย',
+      en: 'Valid for 1 month, so get it shortly before your licence visit · if you have had epilepsy, bring records showing no seizures for over a year',
+    },
+  }),
+  cert('cert_study', 'ใบรับรองแพทย์เพื่อสมัครเรียนต่อหรือฝึกงาน (ตรวจร่างกายและใบรับรอง 5 โรค)', 'Medical certificate for study or an internship (exam and 5-disease certificate)', {
+    tip: { th: 'ใบรับรองใช้ได้ 1 เดือนนับแต่วันตรวจ', en: 'The certificate is valid for 1 month from the exam' },
+  }),
   cert('cert_job', 'ตรวจสุขภาพก่อนเข้าทำงานและใบรับรองแพทย์', 'Pre-employment health check and medical certificate'),
   cert('cert_cxr', 'เอกซเรย์ทรวงอก (ถ้าสถานที่รับเอกสารกำหนด)', 'Chest X-ray (if the receiving organisation requires it)', {
     availability: 'available',

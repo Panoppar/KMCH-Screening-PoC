@@ -31,7 +31,7 @@ export function ResultsPage() {
 
   return (
     <PageContainer>
-      <div className="form-container">
+      <div className="results-wide">
         <FilteredRecommendations
           plan={state.carePlan}
           data={state.data}

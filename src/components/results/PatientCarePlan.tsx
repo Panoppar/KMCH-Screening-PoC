@@ -90,80 +90,110 @@ const COST_CLASS: Record<CostKind, string> = {
   none: 'cost-ask',
 };
 
-/* ---------- Dashboard shell ---------- */
+/* ---------- Small building blocks ---------- */
 
-function DashCard({
-  color,
+type Bi = { th: string; en: string };
+const pick = (isTh: boolean, b: Bi) => (isTh ? b.th : b.en);
+
+function Panel({
   icon,
   title,
+  color,
   aside,
   children,
+  className = '',
 }: {
-  color: string;
   icon: string;
   title: string;
+  color: 'teal' | 'orange' | 'purple' | 'blue';
   aside?: ReactNode;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className={`dash-card dash-${color}`}>
-      <header className="dash-head">
-        <span className="dash-head-icon" aria-hidden="true">{icon}</span>
+    <section className={`db-panel db-${color} ${className}`}>
+      <header className="db-panel-head">
+        <span className="db-panel-icon" aria-hidden="true">{icon}</span>
         <h2>{title}</h2>
-        {aside && <div className="dash-head-aside">{aside}</div>}
+        {aside}
       </header>
-      <div className="dash-body">{children}</div>
+      {children}
     </section>
   );
 }
 
-function SubPanel({ icon, title, children }: { icon: string; title: string; children: ReactNode }) {
-  return (
-    <div className="dash-sub">
-      <h3 className="dash-sub-title">
-        <span aria-hidden="true">{icon}</span> {title}
-      </h3>
-      {children}
-    </div>
-  );
+/** Overall cost signal of a card, as one short chip. */
+function costChip(rows: DisplayRow[]): { icon: string; th: string; en: string; cls: string } | null {
+  if (rows.length === 0) return null;
+  const kinds = rows.map((r) => r.costKind);
+  if (kinds.every((k) => k === 'free' || k === 'free_program'))
+    return { icon: '🆓', th: 'ฟรี', en: 'Free', cls: 'chip-green' };
+  if (kinds.every((k) => k === 'free' || k === 'free_program' || k === 'scheme'))
+    return { icon: '🪪', th: 'ใช้สิทธิได้', en: 'Covered', cls: 'chip-green' };
+  if (kinds.some((k) => k === 'price')) return { icon: '💰', th: 'มีค่าใช้จ่าย', en: 'Has cost', cls: 'chip-orange' };
+  return { icon: '❔', th: 'สอบถามค่าใช้จ่าย', en: 'Ask cost', cls: 'chip-gray' };
 }
 
-/* ---------- Top status strip ---------- */
+/* ---------- Top: status + KPI tiles ---------- */
 
-function Hero({ plan, display }: { plan: CarePlan; display: CarePlanDisplay }) {
+function StatusBar({ plan, display, summary }: { plan: CarePlan; display: CarePlanDisplay; summary: SummaryRow[] }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
 
-  const tone: { cls: string; icon: string; title: { th: string; en: string } } = plan.hasRedFlag || display.hasToday
-    ? { cls: 'win-red', icon: '🚨', title: { th: 'มีเรื่องที่ต้องทำวันนี้', en: 'Something needs doing today' } }
+  const tone = plan.hasRedFlag || display.hasToday
+    ? { cls: 'win-red', icon: '🚨', title: b('มีเรื่องที่ต้องทำวันนี้', 'Something needs doing today') }
     : display.soonCount > 0
-      ? { cls: 'win-orange', icon: '⏰', title: { th: 'มีเรื่องที่ควรทำเร็วๆ นี้', en: 'A few things to do soon' } }
+      ? { cls: 'win-orange', icon: '⏰', title: b('มีเรื่องที่ควรทำเร็วๆ นี้', 'A few things to do soon') }
       : display.routineCount > 0
-        ? { cls: 'win-blue', icon: '🗓️', title: { th: 'มีรายการตรวจตามรอบ', en: 'Routine checks coming up' } }
-        : { cls: 'win-green', icon: '✅', title: { th: 'สุขภาพดี ไม่มีเรื่องเร่งด่วน', en: 'All good — nothing urgent' } };
+        ? { cls: 'win-blue', icon: '🗓️', title: b('ตรวจตามรอบได้เลย', 'Routine checks coming up') }
+        : { cls: 'win-green', icon: '✅', title: b('สุขภาพดี ไม่มีเรื่องเร่งด่วน', 'All good — nothing urgent') };
+
+  const actN = summary.filter((r) => r.tone === 'act').length;
+  const okN = summary.filter((r) => r.tone === 'good').length;
+  const todo = display.groups.reduce((n, g) => n + g.cards.length, 0);
+  const first = display.groups[0]?.window;
 
   return (
-    <div className={`hero ${tone.cls}`}>
-      <div className="hero-icon" aria-hidden="true">{tone.icon}</div>
-      <div className="hero-body">
-        <h2 className="hero-title">{isTh ? tone.title.th : tone.title.en}</h2>
-        {display.groups.length > 0 && (
-          <div className="hero-chips">
-            {display.groups.map((g) => (
-              <a key={g.window} href={`#win-${g.window}`} className={`hero-chip ${WINDOW_STYLE[g.window].cls}`}>
-                <span aria-hidden="true">{WINDOW_STYLE[g.window].icon}</span>
-                {TIME_WINDOW_LABELS[g.window][language]}
-                <strong>{g.cards.length}</strong>
-              </a>
-            ))}
-          </div>
+    <div className={`db-status ${tone.cls}`}>
+      <div className="db-status-main">
+        <span className="db-status-icon" aria-hidden="true">{tone.icon}</span>
+        <div>
+          <small>{isTh ? 'ผลโดยรวม' : 'Overall'}</small>
+          <strong>{pick(isTh, tone.title)}</strong>
+        </div>
+      </div>
+      <div className="db-kpis">
+        <Kpi icon="✅" value={`${okN}/${summary.length}`} label={isTh ? 'ด้านที่ปกติ' : 'Areas OK'} cls="k-green" />
+        <Kpi icon="❗" value={String(actN)} label={isTh ? 'ด้านที่ควรดูแล' : 'Need care'} cls={actN ? 'k-orange' : 'k-gray'} />
+        <Kpi icon="📋" value={String(todo)} label={isTh ? 'สิ่งที่ต้องทำ' : 'To do'} cls="k-blue" />
+        {first && (
+          <Kpi
+            icon={WINDOW_STYLE[first].icon}
+            value={TIME_WINDOW_LABELS[first][language]}
+            label={isTh ? 'เริ่มเรื่องแรก' : 'First step'}
+            cls="k-text"
+          />
         )}
       </div>
     </div>
   );
 }
 
-/* ---------- Section 1: health overview ---------- */
+function b(th: string, en: string): Bi {
+  return { th, en };
+}
+
+function Kpi({ icon, value, label, cls }: { icon: string; value: string; label: string; cls: string }) {
+  return (
+    <div className={`db-kpi ${cls}`}>
+      <span className="db-kpi-icon" aria-hidden="true">{icon}</span>
+      <b>{value}</b>
+      <small>{label}</small>
+    </div>
+  );
+}
+
+/* ---------- Left: health ---------- */
 
 /** Donut of how many areas are OK / watch / act. */
 function Donut({ rows }: { rows: SummaryRow[] }) {
@@ -175,10 +205,9 @@ function Donut({ rows }: { rows: SummaryRow[] }) {
   const R = 42;
   const C = 2 * Math.PI * R;
   let offset = 0;
-  const okCount = counts[0].n;
   return (
-    <div className="donut-wrap">
-      <svg viewBox="0 0 100 100" className="donut" role="img" aria-label={`${okCount}/${rows.length}`}>
+    <div className="db-donut">
+      <svg viewBox="0 0 100 100" role="img" aria-label={`${counts[0].n}/${rows.length}`}>
         <circle cx="50" cy="50" r={R} fill="none" stroke="#edf1f5" strokeWidth="13" />
         {counts
           .filter((c) => c.n > 0)
@@ -201,16 +230,16 @@ function Donut({ rows }: { rows: SummaryRow[] }) {
             offset += len;
             return el;
           })}
-        <text x="50" y="49" textAnchor="middle" className="donut-num">{okCount}/{rows.length}</text>
-        <text x="50" y="63" textAnchor="middle" className="donut-cap">{isTh ? 'ปกติ' : 'OK'}</text>
+        <text x="50" y="50" textAnchor="middle" className="donut-num">{rows.length}</text>
+        <text x="50" y="64" textAnchor="middle" className="donut-cap">{isTh ? 'ด้าน' : 'areas'}</text>
       </svg>
-      <ul className="donut-legend">
+      <ul>
         {counts
           .filter((c) => c.n > 0)
           .map((c) => (
             <li key={c.tone}>
               <span className="dot" style={{ background: TONE_COLOR[c.tone] }} />
-              {isTh ? TONE_LABEL[c.tone].th : TONE_LABEL[c.tone].en}
+              {pick(isTh, TONE_LABEL[c.tone])}
               <strong>{c.n}</strong>
             </li>
           ))}
@@ -222,453 +251,326 @@ function Donut({ rows }: { rows: SummaryRow[] }) {
 interface Zone {
   to: number;
   color: string;
-  label: { th: string; en: string };
-}
-
-/** Horizontal range bar with coloured zones and a marker at the person's value. */
-function Gauge({
-  icon,
-  title,
-  valueText,
-  value,
-  min,
-  max,
-  zones,
-  tone,
-  text,
-}: {
-  icon: string;
-  title: string;
-  valueText: string;
-  value: number;
-  min: number;
-  max: number;
-  zones: Zone[];
-  tone: Tone;
-  text: string;
-}) {
-  const { language } = useLanguage();
-  const isTh = language === 'th';
-  const span = max - min;
-  const pct = Math.min(100, Math.max(0, ((value - min) / span) * 100));
-  let from = min;
-  return (
-    <div className={`gauge tone-bg-${tone}`}>
-      <div className="gauge-head">
-        <span className="gauge-icon" aria-hidden="true">{icon}</span>
-        <span className="gauge-title">{title}</span>
-        <span className="gauge-status">{TONE_ICON[tone]} {isTh ? TONE_LABEL[tone].th : TONE_LABEL[tone].en}</span>
-      </div>
-      <div className="gauge-value">{valueText}</div>
-      <div className="gauge-track">
-        {zones.map((z) => {
-          const w = ((Math.min(z.to, max) - from) / span) * 100;
-          from = Math.min(z.to, max);
-          return <span key={z.to} className="gauge-zone" style={{ width: `${w}%`, background: z.color }} />;
-        })}
-        <span className="gauge-marker" style={{ left: `${pct}%` }} />
-      </div>
-      <div className="gauge-scale">
-        {zones.map((z) => (
-          <span key={z.to} style={{ color: z.color }}>{isTh ? z.label.th : z.label.en}</span>
-        ))}
-      </div>
-      <p className="gauge-text">{text}</p>
-    </div>
-  );
+  label: Bi;
 }
 
 const G = 'var(--success)';
 const Y = '#e0a100';
 const R = 'var(--primary-orange)';
 const GLUCOSE_ZONES: Zone[] = [
-  { to: 100, color: G, label: { th: 'ปกติ', en: 'Normal' } },
-  { to: 126, color: Y, label: { th: 'เสี่ยง', en: 'Raised' } },
-  { to: 200, color: R, label: { th: 'สูง', en: 'High' } },
+  { to: 100, color: G, label: b('ปกติ', 'Normal') },
+  { to: 126, color: Y, label: b('เสี่ยง', 'Raised') },
+  { to: 200, color: R, label: b('สูง', 'High') },
 ];
 const BP_ZONES: Zone[] = [
-  { to: 120, color: G, label: { th: 'ปกติ', en: 'Normal' } },
-  { to: 140, color: Y, label: { th: 'สูงเล็กน้อย', en: 'Raised' } },
-  { to: 200, color: R, label: { th: 'สูง', en: 'High' } },
+  { to: 120, color: G, label: b('ปกติ', 'Normal') },
+  { to: 140, color: Y, label: b('ค่อนข้างสูง', 'Raised') },
+  { to: 200, color: R, label: b('สูง', 'High') },
 ];
 const BMI_ZONES: Zone[] = [
-  { to: 18.5, color: Y, label: { th: 'ผอม', en: 'Low' } },
-  { to: 23, color: G, label: { th: 'สมส่วน', en: 'Healthy' } },
-  { to: 25, color: Y, label: { th: 'เกิน', en: 'Over' } },
-  { to: 35, color: R, label: { th: 'อ้วน', en: 'Obese' } },
+  { to: 18.5, color: Y, label: b('ผอม', 'Low') },
+  { to: 23, color: G, label: b('สมส่วน', 'Healthy') },
+  { to: 25, color: Y, label: b('เกิน', 'Over') },
+  { to: 35, color: R, label: b('อ้วน', 'Obese') },
 ];
 
-function HealthOverview({ rows, signals }: { rows: SummaryRow[]; signals: PlanSignals }) {
+/** Compact reading tile: icon, number, status and a coloured range bar. */
+function Meter({ row, value, min, max, zones }: { row: SummaryRow; value: number; min: number; max: number; zones: Zone[] }) {
+  const { language } = useLanguage();
+  const isTh = language === 'th';
+  const span = max - min;
+  const pct = Math.min(100, Math.max(0, ((value - min) / span) * 100));
+  let from = min;
+  return (
+    <div className={`db-meter t-${row.tone}`} title={pick(isTh, row.text)}>
+      <div className="db-meter-top">
+        <span className="db-meter-icon" aria-hidden="true">{SUMMARY_ICON[row.key]}</span>
+        <span className="db-meter-name">{pick(isTh, row.title)}</span>
+      </div>
+      <div className="db-meter-value">{row.reading ?? value}</div>
+      <div className="db-bar">
+        {zones.map((z) => {
+          const w = ((Math.min(z.to, max) - from) / span) * 100;
+          from = Math.min(z.to, max);
+          return <span key={z.to} style={{ width: `${w}%`, background: z.color }} />;
+        })}
+        <i style={{ left: `${pct}%` }} />
+      </div>
+      <span className="db-pill" style={{ background: TONE_COLOR[row.tone] }}>
+        {TONE_ICON[row.tone]} {pick(isTh, TONE_LABEL[row.tone])}
+      </span>
+    </div>
+  );
+}
+
+function HealthPanel({ rows, signals }: { rows: SummaryRow[]; signals: PlanSignals }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
   if (rows.length === 0) return null;
 
   const byKey = (k: string) => rows.find((r) => r.key === k);
-  const gaugeSpecs: Array<{ key: string; ok: boolean; min: number; max: number; value: number; zones: Zone[] }> = [
-    { key: 'glucose', ok: signals.fbs != null, min: 60, max: 200, value: signals.fbs ?? 0, zones: GLUCOSE_ZONES },
-    { key: 'bp', ok: signals.sbp != null, min: 90, max: 200, value: signals.sbp ?? 0, zones: BP_ZONES },
-    { key: 'weight', ok: signals.bmi != null, min: 15, max: 35, value: signals.bmi ?? 0, zones: BMI_ZONES },
-  ];
-  const gauges = gaugeSpecs.filter((g) => g.ok && byKey(g.key));
-  const gaugeKeys = new Set(gauges.map((g) => g.key));
-  const overall = byKey('overall');
+  const meters = [
+    { key: 'glucose', v: signals.fbs, min: 60, max: 200, zones: GLUCOSE_ZONES },
+    { key: 'bp', v: signals.sbp, min: 90, max: 200, zones: BP_ZONES },
+    { key: 'weight', v: signals.bmi, min: 15, max: 35, zones: BMI_ZONES },
+  ].filter((m) => m.v != null && byKey(m.key));
+  const meterKeys = new Set(meters.map((m) => m.key));
   const others = rows
-    .filter((r) => !gaugeKeys.has(r.key) && r.key !== 'overall')
-    .sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
+    .filter((r) => !meterKeys.has(r.key) && r.key !== 'overall')
+    .sort((a, c) => TONE_ORDER[a.tone] - TONE_ORDER[c.tone]);
 
   return (
-    <DashCard color="teal" icon="🩺" title={isTh ? 'ภาพรวมสุขภาพ' : 'Health overview'}>
-      <div className="overview-top">
-        <Donut rows={rows} />
-        {overall && (
-          <div className={`overall-box tone-bg-${overall.tone}`}>
-            <span className="overall-icon" aria-hidden="true">{SUMMARY_ICON.overall}</span>
-            <div>
-              <strong>{isTh ? overall.title.th : overall.title.en}</strong>
-              <p>{isTh ? overall.text.th : overall.text.en}</p>
-            </div>
-          </div>
-        )}
-      </div>
+    <Panel icon="🩺" title={isTh ? 'สุขภาพของคุณ' : 'Your health'} color="teal">
+      <Donut rows={rows} />
 
-      {gauges.length > 0 && (
-        <SubPanel icon="📊" title={isTh ? 'ค่าที่วัดได้' : 'Your readings'}>
-          <div className="gauge-grid">
-            {gauges.map((g) => {
-              const row = byKey(g.key)!;
-              return (
-                <Gauge
-                  key={g.key}
-                  icon={SUMMARY_ICON[g.key]}
-                  title={isTh ? row.title.th : row.title.en}
-                  valueText={row.reading ?? String(g.value)}
-                  value={g.value}
-                  min={g.min}
-                  max={g.max}
-                  zones={g.zones}
-                  tone={row.tone}
-                  text={isTh ? row.text.th : row.text.en}
-                />
-              );
-            })}
-          </div>
-        </SubPanel>
+      {meters.length > 0 && (
+        <div className="db-meters">
+          {meters.map((m) => (
+            <Meter key={m.key} row={byKey(m.key)!} value={m.v!} min={m.min} max={m.max} zones={m.zones} />
+          ))}
+        </div>
       )}
 
       {others.length > 0 && (
-        <SubPanel icon="🧩" title={isTh ? 'ด้านอื่นๆ' : 'Other areas'}>
-          <div className="summary-grid">
-            {others.map((row) => (
-              <div className={`summary-tile tone-bg-${row.tone}`} key={row.key}>
-                <div className="summary-tile-head">
-                  <span className="summary-icon" aria-hidden="true">{SUMMARY_ICON[row.key] ?? '📌'}</span>
-                  <span className="summary-title">{isTh ? row.title.th : row.title.en}</span>
-                  <span className="tone-chip" style={{ background: TONE_COLOR[row.tone] }}>
-                    {isTh ? TONE_LABEL[row.tone].th : TONE_LABEL[row.tone].en}
-                  </span>
-                </div>
-                {row.reading && <div className="summary-reading-big">{row.reading}</div>}
-                <p className="summary-text">{isTh ? row.text.th : row.text.en}</p>
-              </div>
-            ))}
-          </div>
-        </SubPanel>
+        <div className="db-areas">
+          {others.map((row) => (
+            <details className={`db-area t-${row.tone}`} key={row.key}>
+              <summary>
+                <span className="db-area-icon" aria-hidden="true">{SUMMARY_ICON[row.key] ?? '📌'}</span>
+                <span className="db-area-name">{pick(isTh, row.title)}</span>
+                <span className="db-dot" style={{ background: TONE_COLOR[row.tone] }} title={pick(isTh, TONE_LABEL[row.tone])} />
+              </summary>
+              <p>{pick(isTh, row.text)}</p>
+            </details>
+          ))}
+        </div>
       )}
-
-      <p className="plan-note mb-0">
-        {isTh
-          ? 'สรุปจากคำตอบและค่าที่คุณให้ไว้ เป็นการคัดกรองเบื้องต้น ไม่ใช่การวินิจฉัยโรค'
-          : 'Based on the answers and readings you gave. This is an initial screening, not a diagnosis.'}
-      </p>
-    </DashCard>
+      <p className="db-foot">ℹ️ {isTh ? 'แตะที่แต่ละด้านเพื่อดูคำอธิบาย · เป็นการคัดกรอง ไม่ใช่การวินิจฉัย' : 'Tap an area for details · screening, not a diagnosis'}</p>
+    </Panel>
   );
 }
 
-/* ---------- Section 2: what to do ---------- */
+/* ---------- Right: what to do ---------- */
 
-function InfoCell({ icon, label, children, cls = '' }: { icon: string; label: string; children: ReactNode; cls?: string }) {
-  return (
-    <div className={`info-cell ${cls}`}>
-      <span className="info-ico" aria-hidden="true">{icon}</span>
-      <div>
-        <small>{label}</small>
-        <b>{children}</b>
-      </div>
-    </div>
-  );
-}
-
-function RowView({ row }: { row: DisplayRow }) {
+function RowDetail({ row }: { row: DisplayRow }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
   const cost = isTh ? row.cost.th : row.cost.en;
   return (
-    <div className="plan-row">
-      <div className="plan-row-name">
-        <span>{isTh ? row.name.th : row.name.en}</span>
-        <span className={`badge ${AVAILABILITY_CLASS[row.availability]}`}>
-          {isTh ? AVAILABILITY_LABEL[row.availability].th : AVAILABILITY_LABEL[row.availability].en}
-        </span>
+    <div className="db-row">
+      <div className="db-row-name">
+        <b>{pick(isTh, row.name)}</b>
+        <span className={`badge ${AVAILABILITY_CLASS[row.availability]}`}>{pick(isTh, AVAILABILITY_LABEL[row.availability])}</span>
       </div>
-      <div className="info-grid">
-        <InfoCell icon="📍" label={isTh ? 'ที่ไหน' : 'Where'}>
-          {isTh ? row.where.th : row.where.en}
-        </InfoCell>
-        {cost && (
-          <InfoCell icon="💰" label={isTh ? 'ค่าใช้จ่าย' : 'Cost'} cls={COST_CLASS[row.costKind]}>
-            {cost}
-          </InfoCell>
-        )}
-        {row.secondTier && (
-          <InfoCell icon="➡️" label={isTh ? 'ถ้าผลผิดปกติ' : 'If abnormal'}>
-            {isTh ? row.secondTier.th : row.secondTier.en}
-          </InfoCell>
-        )}
-      </div>
-      {row.tip && <p className="plan-tip">💡 {isTh ? row.tip.th : row.tip.en}</p>}
+      <ul className="db-facts">
+        <li><span aria-hidden="true">📍</span>{pick(isTh, row.where)}</li>
+        {cost && <li className={COST_CLASS[row.costKind]}><span aria-hidden="true">💰</span>{cost}</li>}
+        {row.secondTier && <li><span aria-hidden="true">➡️</span>{pick(isTh, row.secondTier)}</li>}
+        {row.tip && <li><span aria-hidden="true">💡</span>{pick(isTh, row.tip)}</li>}
+      </ul>
     </div>
   );
 }
 
-function CardView({ card }: { card: DisplayCard }) {
+function TaskItem({ card, open }: { card: DisplayCard; open: boolean }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
+  const chip = costChip(card.rows);
   return (
-    <div className="plan-card">
-      <div className="plan-card-head">
-        <span className="plan-card-icon" aria-hidden="true">{CARD_ICON[card.cardKey] ?? '📋'}</span>
-        <div>
-          <h4 className="plan-card-title">{isTh ? card.title.th : card.title.en}</h4>
-          {card.reasons.length > 0 && (
-            <div className="why-chips">
-              {card.reasons.map((r, i) => (
-                <span className="why-chip" key={i}>{isTh ? r.th : r.en}</span>
-              ))}
-            </div>
-          )}
-        </div>
+    <details className="db-task" open={open}>
+      <summary>
+        <span className="db-task-icon" aria-hidden="true">{CARD_ICON[card.cardKey] ?? '📋'}</span>
+        <span className="db-task-body">
+          <span className="db-task-title">{pick(isTh, card.title)}</span>
+          <span className="db-task-chips">
+            <span className="chip chip-blue">🧾 {card.rows.length} {isTh ? 'รายการ' : card.rows.length === 1 ? 'item' : 'items'}</span>
+            {chip && <span className={`chip ${chip.cls}`}>{chip.icon} {isTh ? chip.th : chip.en}</span>}
+          </span>
+        </span>
+        <span className="db-chev" aria-hidden="true">›</span>
+      </summary>
+      <div className="db-task-detail">
+        {card.reasons.length > 0 && (
+          <p className="db-why">💡 {card.reasons.map((r) => pick(isTh, r)).join(' · ')}</p>
+        )}
+        {card.rows.map((row) => (
+          <RowDetail key={row.key} row={row} />
+        ))}
       </div>
-      {card.rows.map((row) => (
-        <RowView key={row.key} row={row} />
-      ))}
-    </div>
+    </details>
   );
 }
 
-/** Horizontal "when" timeline: one step per window with the number of things to do. */
-function Timeline({ display }: { display: CarePlanDisplay }) {
-  const { language } = useLanguage();
-  if (display.groups.length < 2) return null;
-  return (
-    <ol className="timeline">
-      {display.groups.map((g) => (
-        <li key={g.window} className={`timeline-step ${WINDOW_STYLE[g.window].cls}`}>
-          <a href={`#win-${g.window}`}>
-            <span className="timeline-dot" aria-hidden="true">{WINDOW_STYLE[g.window].icon}</span>
-            <span className="timeline-label">{TIME_WINDOW_LABELS[g.window][language]}</span>
-            <span className="timeline-count">{g.cards.length}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function ActionPlan({ display, plan }: { display: CarePlanDisplay; plan: CarePlan }) {
+function TodoPanel({ display, plan }: { display: CarePlanDisplay; plan: CarePlan }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
   const mentalFlag = plan.redFlags.some((f) => f.code === 'self_harm_ideation');
   const total = display.groups.reduce((n, g) => n + g.cards.length, 0);
 
   return (
-    <DashCard
-      color="orange"
+    <Panel
       icon="📌"
-      title={isTh ? 'แนวทางปฏิบัติ' : 'What to do'}
-      aside={total > 0 && <span className="dash-count">{total} {isTh ? 'เรื่อง' : total === 1 ? 'item' : 'items'}</span>}
+      title={isTh ? 'แนวทางปฏิบัติและการตรวจสุขภาพที่แนะนำ' : 'Recommended Health Checkups and Guidelines'}
+      color="orange"
+      aside={total > 0 && <span className="db-count">{total}</span>}
     >
       {plan.hasRedFlag && (
-        <Alert variant="danger" title={isTh ? 'เจ้าหน้าที่จะพบคุณก่อนกลับวันนี้' : 'Staff will see you before you leave today'}>
-          {isTh
-            ? 'จากคำตอบของคุณ มีเรื่องที่ควรให้เจ้าหน้าที่ดูแลในวันนี้ เจ้าหน้าที่ได้รับแจ้งแล้ว กรุณารอที่จุดคัดกรองก่อนกลับ'
-            : 'Your answers show something staff should look after today. They have been notified – please wait at the screening point before you leave.'}
+        <Alert variant="danger" title={isTh ? 'กรุณารอพบเจ้าหน้าที่ก่อนกลับ' : 'Please see staff before you leave'}>
+          {isTh ? 'เจ้าหน้าที่ได้รับแจ้งแล้ว' : 'Staff have been notified.'}
           {mentalFlag && (
             <>
               <br />
-              {isTh
-                ? '📞 หากรู้สึกไม่สบายใจมากเมื่อไร โทรสายด่วนสุขภาพจิต 1323 ได้ตลอด 24 ชั่วโมง'
-                : '📞 If you ever feel very distressed, call the Mental Health Hotline 1323 at any time.'}
+              📞 {isTh ? 'สายด่วนสุขภาพจิต 1323 (24 ชม.)' : 'Mental Health Hotline 1323 (24 h)'}
             </>
           )}
         </Alert>
       )}
 
       {display.isEmpty && (
-        <p className="empty-note">
-          ✅{' '}
-          {isTh
-            ? 'ตอนนี้ยังไม่มีรายการที่ต้องทำ ขอให้ดูแลสุขภาพต่อไป และตรวจสุขภาพครั้งต่อไปภายใน 1 ปี'
-            : 'Nothing needs doing right now. Keep looking after your health and have your next check-up within a year.'}
-        </p>
-      )}
-
-      <Timeline display={display} />
-
-      {display.groups.map((group) => (
-        <div key={group.window} id={`win-${group.window}`} className={`plan-group ${WINDOW_STYLE[group.window].cls}`}>
-          <div className="plan-group-title">
-            <span className="plan-group-icon" aria-hidden="true">{WINDOW_STYLE[group.window].icon}</span>
-            <h3>{TIME_WINDOW_LABELS[group.window][language]}</h3>
-            <span className="plan-group-count">
-              {group.cards.length} {isTh ? 'เรื่อง' : group.cards.length === 1 ? 'item' : 'items'}
-            </span>
-          </div>
-          {group.window === 'U4' && (
-            <p className="plan-note">
-              {isTh ? 'เจ้าหน้าที่ได้รับแจ้งและส่งต่อให้แล้ว' : 'Staff have been told and have arranged this for you.'}
-            </p>
-          )}
-          <div className="plan-cards">
-            {group.cards.map((card) => (
-              <CardView key={card.id} card={card} />
-            ))}
-          </div>
+        <div className="db-empty">
+          <span aria-hidden="true">🎉</span>
+          <p>{isTh ? 'ยังไม่มีเรื่องที่ต้องทำ ตรวจสุขภาพครั้งต่อไปภายใน 1 ปี' : 'Nothing to do now. Next check-up within a year.'}</p>
         </div>
-      ))}
-
-      {display.elder.map((e) => (
-        <SubPanel key={e.id} icon="👵" title={isTh ? 'สำหรับผู้สูงอายุที่คุณดูแล' : 'For the older person you care for'}>
-          <div className="plan-card">
-            <h4 className="plan-card-title">{isTh ? e.title.th : e.title.en}</h4>
-            {e.reasons.length > 0 && (
-              <div className="why-chips">
-                {e.reasons.map((r, i) => (
-                  <span className="why-chip" key={i}>{isTh ? r.th : r.en}</span>
-                ))}
-              </div>
-            )}
-            {e.kind === 'memory_check' && (
-              <p className="plan-note">
-                {isTh
-                  ? `${TIME_WINDOW_LABELS.U2.th} — เรื่องนี้ไม่เปลี่ยนช่วงเวลาของแผนสุขภาพของคุณเอง`
-                  : `${TIME_WINDOW_LABELS.U2.en} – this does not change the timing of your own plan`}
-              </p>
-            )}
-            {e.rows.map((row) => (
-              <RowView key={row.key} row={row} />
-            ))}
-            {e.notes.map((n, i) => (
-              <p className="plan-note mb-0" key={i}>
-                {isTh ? n.th : n.en}
-              </p>
-            ))}
-          </div>
-        </SubPanel>
-      ))}
-
-      {display.advice.length > 0 && (
-        <SubPanel icon="💬" title={isTh ? 'คำแนะนำสุขภาพ' : 'Health tips'}>
-          <ul className="tip-list">
-            {display.advice.map((a) => (
-              <li key={a.key}>
-                <span aria-hidden="true">💡</span>
-                {isTh ? a.text.th : a.text.en}
-              </li>
-            ))}
-          </ul>
-        </SubPanel>
       )}
 
-      <p className="plan-note mb-0">
-        🔔{' '}
-        {isTh
-          ? 'ระบบจะแจ้งเตือนเมื่อใกล้ถึงกำหนดแต่ละรายการ ราคาและตารางเวลาอาจเปลี่ยนแปลง กรุณายืนยันกับโรงพยาบาลก่อนมา'
-          : 'You will be reminded as each item comes due. Prices and schedules may change – please confirm with the hospital before you come.'}
-      </p>
-    </DashCard>
+      <div className="db-timeline">
+        {display.groups.map((group, gi) => (
+          <div key={group.window} id={`win-${group.window}`} className={`db-step ${WINDOW_STYLE[group.window].cls}`}>
+            <div className="db-step-head">
+              <span className="db-step-dot" aria-hidden="true">{WINDOW_STYLE[group.window].icon}</span>
+              <h3>{TIME_WINDOW_LABELS[group.window][language]}</h3>
+              <span className="db-step-count">{group.cards.length}</span>
+            </div>
+            <div className="db-tasks">
+              {group.cards.map((card) => (
+                <TaskItem key={card.id} card={card} open={gi === 0 && group.window === 'U4'} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {total > 0 && (
+        <p className="db-foot">👆 {isTh ? 'แตะแต่ละเรื่องเพื่อดูสถานที่และค่าใช้จ่าย · ระบบจะเตือนเมื่อใกล้ถึงกำหนด' : 'Tap an item for place and cost · you will get reminders'}</p>
+      )}
+    </Panel>
   );
 }
 
-/* ---------- Section 3: package options ---------- */
+/* ---------- Bottom row ---------- */
+
+function ElderPanel({ display }: { display: CarePlanDisplay }) {
+  const { language } = useLanguage();
+  const isTh = language === 'th';
+  if (display.elder.length === 0) return null;
+  return (
+    <Panel icon="👵" title={isTh ? 'ผู้สูงอายุที่คุณดูแล' : 'Older person you care for'} color="blue">
+      {display.elder.map((e) => (
+        <details className="db-task" key={e.id} open>
+          <summary>
+            <span className="db-task-icon" aria-hidden="true">🧠</span>
+            <span className="db-task-body">
+              <span className="db-task-title">{pick(isTh, e.title)}</span>
+              {e.kind === 'memory_check' && (
+                <span className="db-task-chips"><span className="chip chip-orange">📅 {TIME_WINDOW_LABELS.U2[language]}</span></span>
+              )}
+            </span>
+            <span className="db-chev" aria-hidden="true">›</span>
+          </summary>
+          <div className="db-task-detail">
+            {e.reasons.length > 0 && <p className="db-why">💡 {e.reasons.map((r) => pick(isTh, r)).join(' · ')}</p>}
+            {e.rows.map((row) => (
+              <RowDetail key={row.key} row={row} />
+            ))}
+            {e.notes.map((n, i) => (
+              <p className="db-foot" key={i}>{pick(isTh, n)}</p>
+            ))}
+          </div>
+        </details>
+      ))}
+    </Panel>
+  );
+}
+
+function TipsPanel({ display }: { display: CarePlanDisplay }) {
+  const { language } = useLanguage();
+  const isTh = language === 'th';
+  if (display.advice.length === 0) return null;
+  return (
+    <Panel icon="💬" title={isTh ? 'คำแนะนำ' : 'Tips'} color="teal">
+      <ul className="db-tips">
+        {display.advice.map((a) => (
+          <li key={a.key}><span aria-hidden="true">💡</span>{pick(isTh, a.text)}</li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
 
 function PackageCard({ pkg }: { pkg: PackageDisplay }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
   return (
-    <div className="pkg">
-      <div className="pkg-top">
-        <h3 className="pkg-name">{isTh ? pkg.name.th : pkg.name.en}</h3>
+    <details className="db-pkg">
+      <summary>
+        <span className="db-pkg-icon" aria-hidden="true">📦</span>
+        <span className="db-pkg-body">
+          <b>{pick(isTh, pkg.name)}</b>
+          <span className="db-task-chips">
+            <span className="chip chip-blue">🗓️ {pick(isTh, pkg.frequency)}</span>
+            {pkg.overlaps.length > 0 && (
+              <span className="chip chip-green">✔️ {isTh ? `ตรงกับแผน ${pkg.overlaps.length} รายการ` : `${pkg.overlaps.length} in your plan`}</span>
+            )}
+          </span>
+        </span>
         {pkg.price != null && (
-          <div className="pkg-price">
+          <span className="db-pkg-price">
             <b>{pkg.price.toLocaleString(isTh ? 'th-TH' : 'en-US')}</b>
-            <span>{isTh ? 'บาท' : 'baht'}</span>
-            {pkg.priceDraft && <em>{isTh ? 'ราคาร่าง รอยืนยัน' : 'draft price'}</em>}
-          </div>
+            <small>{isTh ? 'บาท' : 'THB'}{pkg.priceDraft ? (isTh ? ' · ราคาร่าง' : ' · draft') : ''}</small>
+          </span>
         )}
-      </div>
-
-      <div className="pkg-freq">🗓️ {isTh ? 'ความถี่: ' : 'How often: '}{isTh ? pkg.frequency.th : pkg.frequency.en}</div>
-
-      {pkg.reasons.length > 0 && (
-        <div className="pkg-block">
-          <small>💡 {isTh ? 'เหมาะกับคุณเพราะ' : 'Why it fits you'}</small>
-          <div className="why-chips">
-            {pkg.reasons.map((r, i) => (
-              <span className="why-chip" key={i}>{isTh ? r.th : r.en}</span>
-            ))}
-          </div>
+      </summary>
+      <div className="db-pkg-detail">
+        {pkg.reasons.length > 0 && <p className="db-why">💡 {pkg.reasons.map((r) => pick(isTh, r)).join(' · ')}</p>}
+        <div className="db-pkg-cols">
+          {pkg.overlaps.length > 0 && (
+            <div>
+              <small>✔️ {isTh ? 'มีในแผนแล้ว' : 'Already in plan'}</small>
+              <ul>{pkg.overlaps.map((o, i) => <li key={i}>{pick(isTh, o)}</li>)}</ul>
+            </div>
+          )}
+          {pkg.extras.length > 0 && (
+            <div>
+              <small>➕ {isTh ? 'ได้เพิ่ม' : 'Extra'}</small>
+              <ul>
+                {pkg.extras.map((o, i) => <li key={i}>{pick(isTh, o)}</li>)}
+                {pkg.moreExtras && <li>{isTh ? 'และอื่นๆ' : '…and more'}</li>}
+              </ul>
+            </div>
+          )}
         </div>
-      )}
-
-      <div className="pkg-compare">
-        {pkg.overlaps.length > 0 && (
-          <div className="pkg-col pkg-have">
-            <small>✔️ {isTh ? 'มีในแผนของคุณแล้ว' : 'Already in your plan'} ({pkg.overlaps.length})</small>
-            <ul>
-              {pkg.overlaps.map((o, i) => (
-                <li key={i}>{isTh ? o.th : o.en}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {pkg.extras.length > 0 && (
-          <div className="pkg-col pkg-extra">
-            <small>➕ {isTh ? 'ได้เพิ่ม' : 'Extra'}</small>
-            <ul>
-              {pkg.extras.map((o, i) => (
-                <li key={i}>{isTh ? o.th : o.en}</li>
-              ))}
-              {pkg.moreExtras && <li className="more">{isTh ? 'และอื่นๆ' : '…and more'}</li>}
-            </ul>
-          </div>
-        )}
       </div>
-    </div>
+    </details>
   );
 }
 
-function PackageOptions({ packages }: { packages: PackageDisplay[] }) {
+function PackagePanel({ packages }: { packages: PackageDisplay[] }) {
   const { language } = useLanguage();
   const isTh = language === 'th';
   if (packages.length === 0) return null;
   return (
-    <DashCard
+    <Panel
+      icon="🎁"
+      title={isTh ? 'แพ็กเกจที่เหมาะกับคุณ' : 'Packages for you'}
       color="purple"
-      icon="📦"
-      title={isTh ? 'ทางเลือกแพ็กเกจ' : 'Package options'}
-      aside={<span className="dash-count">{packages.length} {isTh ? 'แพ็กเกจ' : packages.length === 1 ? 'package' : 'packages'}</span>}
+      aside={<span className="db-tag">{isTh ? 'ทางเลือกเสริม' : 'Optional'}</span>}
     >
-      <div className="pkg-grid">
+      <div className="db-pkgs">
         {packages.map((pkg) => (
           <PackageCard key={pkg.code} pkg={pkg} />
         ))}
       </div>
-      <p className="plan-note mb-0">
-        {isTh
-          ? 'เป็นทางเลือกเสริม ไม่ได้มาแทนรายการที่แนะนำข้างต้น · แพ็กเกจที่เป็นราคาร่างยังรอโรงพยาบาลยืนยัน'
-          : 'These are optional extras and do not replace the items recommended above. Draft prices still need hospital confirmation.'}
-      </p>
-    </DashCard>
+    </Panel>
   );
 }
 
@@ -681,12 +583,21 @@ export interface PatientCarePlanProps {
 }
 
 export function PatientCarePlan({ plan, display, summary }: PatientCarePlanProps) {
+  const hasBottom = display.elder.length > 0 || display.advice.length > 0 || display.packages.length > 0;
   return (
-    <div className="dashboard">
-      <Hero plan={plan} display={display} />
-      <HealthOverview rows={summary} signals={plan.signals} />
-      <ActionPlan display={display} plan={plan} />
-      <PackageOptions packages={display.packages} />
+    <div className="db">
+      <StatusBar plan={plan} display={display} summary={summary} />
+      <div className="db-main">
+        <HealthPanel rows={summary} signals={plan.signals} />
+        <TodoPanel display={display} plan={plan} />
+      </div>
+      {hasBottom && (
+        <div className="db-bottom">
+          <PackagePanel packages={display.packages} />
+          <ElderPanel display={display} />
+          <TipsPanel display={display} />
+        </div>
+      )}
     </div>
   );
 }

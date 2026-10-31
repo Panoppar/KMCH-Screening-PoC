@@ -458,8 +458,9 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
     card: 'screening',
     kind: 'advice',
     name: {
-      th: 'ตรวจเต้านมด้วยตนเองทุกเดือน · อายุ 40 ปีขึ้นไปให้แพทย์หรือพยาบาลตรวจเต้านมปีละครั้ง · ถ้าคลำพบก้อนหรือมีสิ่งผิดปกติ ให้มาพบแพทย์',
-      en: 'Check your breasts every month · from 40, have a doctor or nurse examine them once a year · see a doctor if you feel a lump or notice a change',
+      // DMS guideline 2565: clinical breast exam 30-39 every 3 years, 40-60 yearly, 60+ by risk.
+      th: 'ตรวจเต้านมด้วยตนเองทุกเดือน · ให้แพทย์หรือพยาบาลตรวจเต้านม อายุ 30–39 ปีทุก 3 ปี อายุ 40–60 ปีปีละครั้ง · ถ้าคลำพบก้อนหรือมีสิ่งผิดปกติ ให้มาพบแพทย์',
+      en: 'Check your breasts every month · have a doctor or nurse examine them every 3 years at 30–39 and yearly at 40–60 · see a doctor if you feel a lump or notice a change',
     },
     availability: 'station',
     where: { th: 'ส่งทาง LINE เป็นระยะ', en: 'Sent by LINE from time to time' },

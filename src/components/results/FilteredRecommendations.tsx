@@ -82,8 +82,11 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
 
   return (
     <div>
-      <div className="flex-between">
+      <div className="results-head">
         <h1>{t.results.title}</h1>
+        <span className="badge badge-blue">
+          {pathway === 'whole' ? t.results.wholeSubtitle : t.results.targetedSubtitle}
+        </span>
         <div className="view-switch" role="tablist">
           <button
             type="button"
@@ -101,10 +104,6 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
           </button>
         </div>
       </div>
-      <span className="badge badge-blue">
-        {pathway === 'whole' ? t.results.wholeSubtitle : t.results.targetedSubtitle}
-      </span>
-
       {view === 'patient' ? (
         <PatientCarePlan plan={filtered} display={display} summary={summary} />
       ) : (

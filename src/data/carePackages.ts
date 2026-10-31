@@ -1,5 +1,5 @@
 // Display Spec v0.2 §3.3 `package_contents.csv`, extended with the draft
-// packages of KMCH_Service_Packages_Draft_v0.2_20261025.xlsx ("สรุปแพ็กเกจ").
+// packages of KMCH_Service_Packages_Draft_v0.3_20261030.xlsx ("สรุปแพ็กเกจ").
 // Only the three existing age programmes (PKG-2039 / PKG-4049 / PKG-50UP) have
 // a real KMCH price (service sheet). Every other package uses the workbook's
 // ราคาเสนอ (draft, 20% bundle discount) and is shown as a draft price.
@@ -154,7 +154,7 @@ export const CARE_PACKAGES: CarePackage[] = [
     nameTh: 'คัดกรองมะเร็งสตรี (เสริมจากโปรแกรมตามวัย)',
     nameEn: "Women's cancer screening (add-on to an age programme)",
     draftPrice: 480,
-    frequency: { th: 'ปากมดลูกทุก 3–5 ปี · เต้านมตามแพทย์', en: 'Cervix every 3–5 years · breast as advised by a doctor' },
+    frequency: { th: 'ปากมดลูกทุก 5 ปี · ตรวจเต้านมโดยบุคลากร 30–39 ปีทุก 3 ปี, 40–60 ปีทุกปี', en: 'Cervix every 5 years · clinical breast exam every 3 years at 30–39, yearly at 40–60' },
     includes: [c('thinprep', 'ตรวจคัดกรองมะเร็งปากมดลูก (ThinPrep)', 'Cervical cancer screening (ThinPrep)', 'cervical_screen')],
   },
   {
@@ -171,9 +171,10 @@ export const CARE_PACKAGES: CarePackage[] = [
     group: 'cert',
     nameTh: 'ใบรับรองแพทย์สำหรับใบอนุญาตขับรถ (ขอใหม่/ต่ออายุ)',
     nameEn: 'Medical certificate for a driving licence (new / renewal)',
-    draftPrice: 250,
-    frequency: { th: 'เมื่อขอ/ต่ออายุ', en: 'When applying / renewing' },
-    includes: [PE, VS, VA, { ...CERT, covers: 'cert_driver' }],
+    // Medical Council form 2/2564 has no eyesight test: VA moved out (Y->N), draft 250 -> 200 (workbook v0.3).
+    draftPrice: 200,
+    frequency: { th: 'เมื่อขอ/ต่ออายุ (ใบรับรองใช้ได้ 1 เดือน)', en: 'When applying / renewing (certificate valid 1 month)' },
+    includes: [PE, VS, { ...CERT, covers: 'cert_driver' }],
   },
   {
     serviceId: 'CERT-5',
@@ -181,7 +182,7 @@ export const CARE_PACKAGES: CarePackage[] = [
     nameTh: 'ใบรับรองแพทย์ 5 โรค (สมัครงาน / สมัครเรียน)',
     nameEn: '5-disease medical certificate (job / study application)',
     draftPrice: 200,
-    frequency: { th: 'เมื่อใช้เอกสาร', en: 'When you need the document' },
+    frequency: { th: 'เมื่อใช้เอกสาร (ใบรับรองใช้ได้ 1 เดือน)', en: 'When you need the document (certificate valid 1 month)' },
     includes: [PE, VS, { ...CERT, covers: 'cert_study' }],
   },
   {

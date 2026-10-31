@@ -83,7 +83,7 @@ export const VACCINE_LABELS: Record<string, { th: string; en: string }> = {
   hpv: { th: 'วัคซีน HPV (ป้องกันมะเร็งปากมดลูก)', en: 'HPV vaccine (cervical cancer prevention)' },
   hepb: { th: 'วัคซีนตับอักเสบบี', en: 'Hepatitis B vaccine' },
   cervical_cancer: { th: 'ตรวจมะเร็งปากมดลูก (ภายใน 5 ปี)', en: 'Cervical cancer test (within 5 years)' },
-  fit_colon: { th: 'ตรวจหาเลือดแฝงในอุจจาระ (ภายใน 2 ปี)', en: 'Hidden blood in stool test (within 2 years)' },
+  fit_colon: { th: 'ตรวจหาเลือดแฝงในอุจจาระ (ภายใน 1 ปี)', en: 'Hidden blood in stool test (within 1 year)' },
   oral_screening: { th: 'ตรวจสุขภาพช่องปากกับทันตแพทย์ (ภายใน 1 ปี)', en: 'Dental check-up (within 1 year)' },
   annual_dm_ht: { th: 'ตรวจน้ำตาล/ความดันประจำปี', en: 'Yearly blood sugar / blood pressure check' },
 };

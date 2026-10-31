@@ -88,11 +88,11 @@ export function recommendPackages(
       add(getCarePackage('PKG-60UP'), reasons);
     }
 
-    // PKG-WOMEN: cervix 30-60 not screened recently; breast 40+ as advised by a doctor.
+    // PKG-WOMEN: cervix 30-59 (NHSO: 30+ within the 25-59 group, every 5 years) not screened recently; breast 40+ as advised by a doctor.
     if (data.sex === 'female' && data.pregnant !== 'yes') {
       const reasons: Bi[] = [];
-      if (age >= 30 && age <= 60 && historyStatus(data, 'cervical_cancer') !== 'done') {
-        reasons.push(b('ผู้หญิงอายุ 30–60 ปีที่ยังไม่ได้ตรวจมะเร็งปากมดลูกใน 5 ปี', 'Woman aged 30–60 without a cervical screen in the last 5 years'));
+      if (age >= 30 && age <= 59 && historyStatus(data, 'cervical_cancer') !== 'done') {
+        reasons.push(b('ผู้หญิงอายุ 30–59 ปีที่ยังไม่ได้ตรวจมะเร็งปากมดลูกใน 5 ปี', 'Woman aged 30–59 without a cervical screen in the last 5 years'));
       }
       if (reasons.length > 0 && factory && (industries.includes('textile_leather') || industries.includes('electronics'))) {
         reasons.push(b('ทำงานโรงงานกลุ่มที่มีพนักงานหญิงมาก (ตัดเย็บ/อิเล็กทรอนิกส์)', 'Works in a factory group with many women (garments / electronics)'));
