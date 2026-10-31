@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { HeartPulse } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LanguageToggle } from '../common/LanguageToggle';
 import { FontScaleToggle } from '../kq/FontScaleToggle';
@@ -11,7 +12,7 @@ export function NavBar() {
   return (
     <nav className="navbar">
       <Link to="/" className="navbar-brand">
-        🏥 {t.appName}
+        <HeartPulse size={22} aria-hidden="true" /> {t.appName}
       </Link>
       <div className="navbar-nav">
         <Link to="/" className={`nav-item nav-home ${location.pathname === '/' ? 'active' : ''}`}>

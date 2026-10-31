@@ -1,18 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  Accessibility,
-  Brain,
-  Cigarette,
-  Droplet,
-  Factory,
   Lock,
-  Puzzle,
   Route,
   ShieldCheck,
   SkipForward,
-  Syringe,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
@@ -20,17 +13,8 @@ import { MODULES } from '../../data/modules';
 import { PATIENT_PRESETS } from '../../data/mockPatients';
 import type { Pathway, ScreeningFormData, TargetedModule } from '../../types/screening';
 import { ChoiceGroup, MascotBubble, OptionChip, PrimaryButton, ScreenShell, TextLink } from '../kq';
+import { ModuleIcon } from './ModuleIcon';
 import styles from './StartScreen.module.css';
-
-const MODULE_ICONS: Record<TargetedModule, ReactNode> = {
-  metabolic: <Droplet size={22} />,
-  mental: <Brain size={22} />,
-  memory: <Puzzle size={22} />,
-  lifestyle: <Cigarette size={22} />,
-  adl: <Accessibility size={22} />,
-  vaccines: <Syringe size={22} />,
-  occupational: <Factory size={22} />,
-};
 
 const TILE_ICONS = [<Route size={20} key="r" />, <SkipForward size={20} key="s" />, <ShieldCheck size={20} key="c" />];
 
@@ -125,7 +109,7 @@ export function StartScreen() {
                 onClick={() => begin('targeted', m.id)}
               >
                 <span className={styles.moduleIcon} aria-hidden="true">
-                  {consented ? MODULE_ICONS[m.id] : <Lock size={20} />}
+                  {consented ? <ModuleIcon id={m.id} /> : <Lock size={20} />}
                 </span>
                 <span className={styles.moduleBody}>
                   <span className={styles.moduleTitle}>{m.title[language]}</span>

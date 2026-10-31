@@ -24,14 +24,3 @@
   background: var(--kq-orange-100);
   color: var(--kq-orange-700);
 }
-
-@media (max-width: 640px) {
-  .group {
-    gap: 2px;
-    padding: 2px;
-  }
-  .btn {
-    min-width: 36px;
-    height: 36px;
-  }
-}

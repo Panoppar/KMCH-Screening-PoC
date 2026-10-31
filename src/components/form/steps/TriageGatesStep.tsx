@@ -29,7 +29,7 @@ export function TriageGatesStep({ part = 0 }: StepPartProps) {
     <div>
       {part === 0 && (
         <>
-          <h4>{isTh ? 'อารมณ์ (ใน 2 สัปดาห์ที่ผ่านมา)' : 'Mood (in the last 2 weeks)'}</h4>
+          <h2 className="section-heading">{isTh ? 'อารมณ์ (ใน 2 สัปดาห์ที่ผ่านมา)' : 'Mood (in the last 2 weeks)'}</h2>
           <FormField label={isTh ? '8.1 ท่านรู้สึกหดหู่ เศร้า หรือท้อแท้สิ้นหวัง หรือไม่' : '8.1 Have you felt down, depressed, or hopeless?'}>
             <RadioGroup
               name="mood2Q0"
@@ -64,7 +64,7 @@ export function TriageGatesStep({ part = 0 }: StepPartProps) {
 
       {part === 1 && (
         <>
-          <h4 className="mt-3">{isTh ? 'คำถามเพื่อดูว่าต้องทำแบบสอบถามเพิ่มหรือไม่' : 'A few questions to see if extra assessments apply'}</h4>
+          <h2 className="section-heading mt-3">{isTh ? 'คำถามเพื่อดูว่าต้องทำแบบสอบถามเพิ่มหรือไม่' : 'A few questions to see if extra assessments apply'}</h2>
           <FormField label={isTh ? '9.1 ท่านต้องมีคนช่วยในการกิน อาบน้ำ เข้าห้องน้ำ หรือเดินในบ้าน หรือไม่' : '9.1 Do you need help eating, bathing, toileting, or walking at home?'}>
             <RadioGroup
               name="adlGateAnswer"

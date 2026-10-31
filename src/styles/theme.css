@@ -72,6 +72,6 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--kq-focus);
+  outline: 3px solid var(--kq-focus-ring);
   outline-offset: 2px;
 }

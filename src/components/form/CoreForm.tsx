@@ -167,7 +167,7 @@ export function CoreForm() {
       <div className={clsx(styles.layout, whole && styles.withAside)}>
         <div className={styles.main}>
           <div className={styles.head}>
-            <MascotBubble as="h2" size={48}>
+            <MascotBubble as="h1" size={48}>
               {pageTitle}
             </MascotBubble>
             <SegmentProgress total={total} current={pos} label={q.progressLabel} />

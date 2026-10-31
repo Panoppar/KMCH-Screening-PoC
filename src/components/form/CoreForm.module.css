@@ -1,5 +1,6 @@
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -110,7 +111,7 @@
     align-items: start;
   }
 
-  .card > div > :global(h4),
+  .card > div > :global(.section-heading),
   .card > div > :global(.alert),
   .card > div > :global(.card),
   .card > div > :global(.stack),

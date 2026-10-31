@@ -42,6 +42,8 @@
   --kq-selected-border: var(--kq-orange-500);
   --kq-border: var(--kq-gray-200);
   --kq-focus: var(--kq-blue-100);
+  /* Keyboard focus outline: blue-700 keeps >= 3:1 against white and grey backgrounds (blue-100 does not) */
+  --kq-focus-ring: var(--kq-blue-700);
 
   /* Typography */
   --kq-font-display: 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;

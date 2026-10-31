@@ -58,7 +58,7 @@ export function SummaryTiles({ counts }: { counts: [number, number, number] }) {
 export function TimeGroupHeader({ window, label, count }: { window: TimeWindowCode; label: string; count: number }) {
   return (
     <div className={clsx(styles.groupHead, styles[`tone_${toneOf(window)}`])}>
-      <h3 className={styles.groupTitle}>{label}</h3>
+      <h2 className={styles.groupTitle}>{label}</h2>
       <span className={styles.groupCount}>{count}</span>
       <span className={styles.groupLine} aria-hidden="true" />
     </div>
@@ -139,7 +139,7 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
         <span className={styles.pkgIcon} aria-hidden="true">
           <Package size={20} />
         </span>
-        <h4 className={styles.pkgName}>{pick(pkg.name)}</h4>
+        <h3 className={styles.pkgName}>{pick(pkg.name)}</h3>
         {pkg.price != null && (
           <span className={styles.pkgPrice}>
             <strong>{pkg.price.toLocaleString(language === 'th' ? 'th-TH' : 'en-US')}</strong> {p.baht}
@@ -175,7 +175,7 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
         <div className={styles.pkgCols}>
           {overlap > 0 && (
             <div>
-              <h5>{p.inPlan}</h5>
+              <h4>{p.inPlan}</h4>
               <ul>
                 {pkg.overlaps.map((o, i) => (
                   <li key={i}>{pick(o)}</li>
@@ -185,7 +185,7 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
           )}
           {pkg.extras.length > 0 && (
             <div>
-              <h5>{p.extra}</h5>
+              <h4>{p.extra}</h4>
               <ul>
                 {pkg.extras.map((o, i) => (
                   <li key={i}>{pick(o)}</li>

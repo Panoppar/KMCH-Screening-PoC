@@ -53,7 +53,7 @@ export function AnthroStep({ part = 0 }: StepPartProps) {
       {part === 1 && (
         <>
           <div className="card" style={{ background: 'var(--kq-blue-50)' }}>
-            <h4>{isTh ? 'ค่าที่เคยตรวจ (ถ้าทราบ)' : 'Previous readings (if known)'}</h4>
+            <h2 className="section-heading">{isTh ? 'ค่าที่เคยตรวจ (ถ้าทราบ)' : 'Previous readings (if known)'}</h2>
             <p className="text-muted">
               {isTh
                 ? 'ไม่บังคับ · ใช้เป็นข้อมูลประกอบให้เจ้าหน้าที่เท่านั้น ระบบจะแนะนำให้วัดความดันและตรวจน้ำตาลจริงที่จุดคัดกรอง'

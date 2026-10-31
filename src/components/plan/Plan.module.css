@@ -17,6 +17,7 @@
 
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -484,7 +485,7 @@
   font-size: var(--kq-text-small);
 }
 
-.pkgCols h5 {
+.pkgCols h4 {
   margin: 0 0 4px;
   font-size: var(--kq-text-small);
 }

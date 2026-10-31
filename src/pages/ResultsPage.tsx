@@ -5,6 +5,7 @@ import { Button } from '../components/common/Button';
 import { PageContainer } from '../components/layout/PageContainer';
 import { FilteredRecommendations } from '../components/results/FilteredRecommendations';
 import { MODULES } from '../data/modules';
+import { ModuleIcon } from '../components/onboarding/ModuleIcon';
 
 export function ResultsPage() {
   const { t, language } = useLanguage();
@@ -45,11 +46,11 @@ export function ResultsPage() {
               {t.results.continueWhole}
             </Button>
             <p className="text-muted text-center mb-0">{t.results.continueWholeHint}</p>
-            <h4 className="mt-2">{t.results.otherModules}</h4>
+            <h2 className="section-heading mt-2">{t.results.otherModules}</h2>
             <div className="stack">
               {otherModules.map((m) => (
                 <Link key={m.id} to={`/module/${m.id}`} className="btn btn-ghost btn-sm">
-                  {m.icon} {m.title[language]}
+                  <ModuleIcon id={m.id} size={18} /> {m.title[language]}
                 </Link>
               ))}
             </div>

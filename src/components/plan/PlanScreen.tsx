@@ -134,7 +134,7 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
 
       {display.elder.length > 0 && (
         <section className={styles.group} aria-label={p.elder}>
-          <h3 className={styles.plainHead}>{p.elder}</h3>
+          <h2 className={styles.plainHead}>{p.elder}</h2>
           <div className={styles.cards}>
             {display.elder.map((e) => (
               <PlanCard
@@ -153,7 +153,7 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
 
       {display.advice.length > 0 && (
         <section className={styles.group} aria-label={p.tips}>
-          <h3 className={styles.plainHead}>{p.tips}</h3>
+          <h2 className={styles.plainHead}>{p.tips}</h2>
           <ul className={styles.tips}>
             {display.advice.map((a) => (
               <li key={a.key}>{pick(a.text)}</li>

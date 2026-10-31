@@ -68,10 +68,11 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
         <span className="badge badge-blue">
           {pathway === 'whole' ? t.results.wholeSubtitle : t.results.targetedSubtitle}
         </span>
-        <div className="view-switch" role="tablist">
+        <div className="view-switch" role="group" aria-label={isTh ? 'มุมมอง' : 'View'}>
           <button
             type="button"
             className={view === 'patient' ? 'active' : ''}
+            aria-pressed={view === 'patient'}
             onClick={() => setView('patient')}
           >
             {isTh ? 'สำหรับผู้รับบริการ' : 'For you'}
@@ -79,6 +80,7 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
           <button
             type="button"
             className={view === 'staff' ? 'active' : ''}
+            aria-pressed={view === 'staff'}
             onClick={() => setView('staff')}
           >
             {isTh ? 'สำหรับเจ้าหน้าที่' : 'For staff'}

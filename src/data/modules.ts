@@ -6,7 +6,6 @@ import type { TargetedModule } from '../types/screening';
  */
 export interface ModuleInfo {
   id: TargetedModule;
-  icon: string;
   title: { th: string; en: string };
   desc: { th: string; en: string };
   minutes: number;
@@ -17,7 +16,6 @@ export interface ModuleInfo {
 export const MODULES: ModuleInfo[] = [
   {
     id: 'metabolic',
-    icon: '🩸',
     title: { th: 'เบาหวาน ความดัน และน้ำหนัก', en: 'Diabetes, blood pressure & weight' },
     desc: { th: 'ประวัติโรค น้ำหนัก ส่วนสูง — บอกว่าควรตรวจอะไรต่อ', en: 'History, weight and height - which checks you need next' },
     minutes: 3,
@@ -25,7 +23,6 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'mental',
-    icon: '🧠',
     title: { th: 'อารมณ์และความเครียด', en: 'Mood & stress' },
     desc: { th: '2 คำถาม (2Q) และ 9 คำถามถ้าจำเป็น (9Q)', en: '2 questions (2Q), then 9 more if needed (9Q)' },
     minutes: 3,
@@ -33,7 +30,6 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'memory',
-    icon: '🧩',
     title: { th: 'ความจำ', en: 'Memory' },
     desc: {
       th: 'สำหรับผู้ดูแลผู้สูงอายุ (ตอบแทนผู้สูงอายุ) หรือผู้ที่อายุ 60 ปีขึ้นไป (AD8)',
@@ -44,7 +40,6 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'lifestyle',
-    icon: '🚭',
     title: { th: 'บุหรี่และเครื่องดื่มแอลกอฮอล์', en: 'Smoking & alcohol' },
     desc: { th: 'การสูบบุหรี่ และการดื่ม (AUDIT)', en: 'Smoking, and drinking (AUDIT)' },
     minutes: 2,
@@ -52,7 +47,6 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'adl',
-    icon: '🦽',
     title: { th: 'กิจวัตรประจำวันและการดูแลตนเอง', en: 'Daily living & self-care' },
     desc: { th: 'ความสามารถในการทำกิจวัตรประจำวัน (Barthel ADL) และคนช่วยดูแล', en: 'Daily activities (Barthel ADL) and support' },
     minutes: 4,
@@ -60,7 +54,6 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'vaccines',
-    icon: '💉',
     title: { th: 'วัคซีนและการตรวจคัดกรองตามวัย', en: 'Vaccines & age-based checks' },
     desc: { th: 'วัคซีนและการตรวจที่ถึงกำหนดตามอายุและโรค', en: 'Vaccines and checks due for your age and conditions' },
     minutes: 3,
@@ -68,7 +61,6 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'occupational',
-    icon: '🏭',
     title: { th: 'ความเสี่ยงจากงาน', en: 'Work-related risks' },
     desc: { th: 'สารเคมี เสียง ฝุ่น และปัจจัยเสี่ยงอื่นจากงาน', en: 'Chemicals, noise, dust and other work hazards' },
     minutes: 4,

@@ -22,7 +22,7 @@ export function Mood2QStep() {
 
   return (
     <div>
-      <h4>{isTh ? 'ใน 2 สัปดาห์ที่ผ่านมา รวมวันนี้' : 'In the last 2 weeks, including today'}</h4>
+      <h2 className="section-heading">{isTh ? 'ใน 2 สัปดาห์ที่ผ่านมา รวมวันนี้' : 'In the last 2 weeks, including today'}</h2>
       <FormField label={isTh ? 'ท่านรู้สึกหดหู่ เศร้า หรือท้อแท้สิ้นหวัง หรือไม่' : 'Have you felt down, depressed, or hopeless?'}>
         <RadioGroup
           name="mood2Q0"

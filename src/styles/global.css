@@ -41,6 +41,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: var(--kq-tap-min);
 }
 
 .navbar-nav {
@@ -56,16 +57,19 @@
   font-weight: 500;
   transition: color 0.2s;
   padding: 0.4rem 0.6rem;
+  min-height: var(--kq-tap-min);
+  display: inline-flex;
+  align-items: center;
   border-radius: var(--radius-md);
 }
 
 .nav-item:hover {
-  color: var(--primary-orange);
+  color: var(--kq-orange-700);
 }
 
 .nav-item.active {
-  color: var(--primary-orange);
-  background: var(--accent-light-blue);
+  color: var(--kq-orange-700);
+  background: var(--kq-orange-100);
 }
 
 /* ---------- Buttons ---------- */
@@ -227,6 +231,14 @@ tr:hover td {
   margin-bottom: 1.5rem;
 }
 
+/* In-step sub-heading: an h2 for document outline, styled small */
+.section-heading {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--kq-ink);
+  margin: 0 0 0.75rem 0;
+}
+
 .field-label {
   display: block;
   font-weight: 600;
@@ -259,7 +271,7 @@ textarea {
 .number-input:focus,
 .select-input:focus,
 textarea:focus {
-  outline: 3px solid var(--kq-focus);
+  outline: 3px solid var(--kq-focus-ring);
   outline-offset: 2px;
   border-color: var(--kq-selected-border);
 }
@@ -324,7 +336,7 @@ textarea:focus {
 }
 
 .option-pill:focus-within {
-  outline: 3px solid var(--kq-focus);
+  outline: 3px solid var(--kq-focus-ring);
   outline-offset: 2px;
 }
 
@@ -355,7 +367,7 @@ textarea:focus {
   gap: 0.4rem;
 }
 .navbar .option-pill {
-  min-height: 0;
+  min-height: var(--kq-tap-min);
   padding: 0.35rem 0.9rem;
 }
 .navbar .option-pill.selected::after {
@@ -549,7 +561,7 @@ textarea:focus {
 .footer {
   text-align: center;
   padding: 0.75rem 1.5rem;
-  color: var(--text-muted);
+  color: var(--kq-gray-700);
   font-size: 0.85rem;
 }
 
@@ -733,12 +745,13 @@ textarea:focus {
 .view-switch button {
   border: none;
   background: transparent;
-  padding: 0.35rem 0.9rem;
+  padding: 0.6rem 1rem;
+  min-height: var(--kq-tap-min);
   border-radius: 999px;
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
-  color: var(--text-muted);
+  color: var(--kq-gray-700);
 }
 
 .view-switch button.active {

@@ -86,7 +86,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
 
       {part === 1 && (
         <>
-          <h4 className="mt-3">{isTh ? 'เครื่องดื่มแอลกอฮอล์ (ใน 12 เดือนที่ผ่านมา)' : 'Alcohol use (last 12 months)'}</h4>
+          <h2 className="section-heading mt-3">{isTh ? 'เครื่องดื่มแอลกอฮอล์ (ใน 12 เดือนที่ผ่านมา)' : 'Alcohol use (last 12 months)'}</h2>
           <div className="stack">
             <StandardDrinkStrip
               title={isTh ? '1 ดื่มมาตรฐาน คือเท่าไหร่' : 'What counts as 1 standard drink?'}

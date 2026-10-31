@@ -81,7 +81,7 @@ export function SuccessScreen() {
             {s.qrTitle}
           </h2>
           <div className={styles.qrBox}>
-            <QRCodeSVG value={formNo} size={176} level="M" bgColor="transparent" fgColor="currentColor" />
+            <QRCodeSVG value={formNo} title={s.qrTitle} size={176} level="M" bgColor="transparent" fgColor="currentColor" />
           </div>
           <p className={styles.qrNo}>
             {s.formNo} <strong>{formNo}</strong>
