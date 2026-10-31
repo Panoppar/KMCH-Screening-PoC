@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Check, ClipboardList, Footprints, HeartPulse, Sparkles, User } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
 import { computeStages, DEEP_STEPS, MAIN_STAGES } from '../../utils/stages';
+import type { StepId } from '../../types/screening';
 import {
   HotlineCard,
   MascotBubble,
@@ -16,6 +17,7 @@ import {
   TopBar,
 } from '../kq';
 import { DynamicStepRenderer } from './DynamicStepRenderer';
+import { partCount } from '../../utils/stepParts';
 import styles from './CoreForm.module.css';
 
 const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {
@@ -26,6 +28,12 @@ const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {
 
 /** Steps that deal with feelings: calm tokens, hotline always visible, no bounce. */
 const CALM_STEPS = ['mood-2q', 'phq9'];
+
+/** Parts (sub-pages) of a step that deal with feelings. */
+function isCalmPage(stepId: string | undefined, part: number): boolean {
+  if (!stepId) return false;
+  return CALM_STEPS.includes(stepId) || (stepId === 'triage-gates' && part === 0);
+}
 
 /**
  * Shell for the whole multi-step flow: mandatory Core Module steps plus
@@ -49,26 +57,42 @@ export function CoreForm() {
   const idx = state.currentStepIndex;
   const isConsent = currentStepId === 'consent';
   const isReview = currentStepId === 'review';
-  const calm = currentStepId != null && CALM_STEPS.includes(currentStepId);
   const whole = state.pathway === 'whole';
+
+  // Long steps are split into short pages. Part state belongs to one step: arriving at a
+  // different step starts at its first page (or its last, when coming back to it).
+  const [partState, setPartState] = useState<{ step: string | undefined; part: number }>({
+    step: currentStepId,
+    part: 0,
+  });
+  const parts = partCount(currentStepId);
+  const part = partState.step === currentStepId ? Math.min(partState.part, parts - 1) : 0;
+  const calm = isCalmPage(currentStepId, part);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [currentStepId, part]);
 
   const stages = computeStages(steps, idx);
   const mainStage = MAIN_STAGES.find((s) => currentStepId != null && s.steps.includes(currentStepId));
   const isDeep = currentStepId != null && DEEP_STEPS.includes(currentStepId);
 
   // Progress: within the stage for main steps, otherwise across all steps after consent.
+  const pagesOf = (list: string[]) => list.reduce((n, s) => n + partCount(s as StepId), 0);
   let pos: number;
   let total: number;
   if (mainStage) {
     const inStage = mainStage.steps.filter((s) => steps.includes(s));
-    total = inStage.length;
-    pos = inStage.indexOf(currentStepId!) + 1;
+    total = pagesOf(inStage);
+    pos = pagesOf(inStage.slice(0, inStage.indexOf(currentStepId!))) + part + 1;
   } else {
-    total = Math.max(steps.length - 1, 1);
-    pos = Math.max(idx, 1);
+    const afterConsent = steps.slice(1);
+    total = Math.max(pagesOf(afterConsent), 1);
+    pos = pagesOf(steps.slice(1, idx)) + part + 1;
   }
 
   const stepTitle = currentStepId ? (t.steps[currentStepId]?.title ?? '') : '';
+  const pageTitle = (currentStepId && q.partTitles[currentStepId]?.[part]) || stepTitle;
 
   let chip: ReactNode;
   if (mainStage) {
@@ -92,10 +116,22 @@ export function CoreForm() {
     return true;
   }
 
+  function next() {
+    if (part < parts - 1) setPartState({ step: currentStepId, part: part + 1 });
+    else goNext();
+  }
+
   function back() {
-    // Consent is collected on the start page, so the first question goes back to the map / start.
-    if (idx <= 1) navigate(whole ? '/mission' : '/');
-    else goPrev();
+    if (part > 0) {
+      setPartState({ step: currentStepId, part: part - 1 });
+    } else if (idx <= 1) {
+      // Consent is collected on the start page, so the first question goes back to the map / start.
+      navigate(whole ? '/mission' : '/');
+    } else {
+      const prev = steps[idx - 1];
+      setPartState({ step: prev, part: partCount(prev) - 1 });
+      goPrev();
+    }
   }
 
   return (
@@ -110,21 +146,21 @@ export function CoreForm() {
         <div className={styles.main}>
           <div className={styles.head}>
             <MascotBubble as="h2" size={48}>
-              {stepTitle}
+              {pageTitle}
             </MascotBubble>
             <SegmentProgress total={total} current={pos} label={q.progressLabel} />
           </div>
 
-          <div key={currentStepId} className={clsx(styles.card, calm && styles.calmIn)}>
-            {currentStepId && <DynamicStepRenderer stepId={currentStepId} />}
+          <div key={`${currentStepId}-${part}`} className={clsx(styles.card, calm && styles.calmIn)}>
+            {currentStepId && <DynamicStepRenderer stepId={currentStepId} part={part} />}
           </div>
 
           {calm && <HotlineCard title={q.hotline} hours={q.hotlineHours} />}
 
           {!isReview && (
             <div className={styles.actions}>
-              {!isConsent && <SecondaryButton onClick={goNext}>{q.skip}</SecondaryButton>}
-              <PrimaryButton onClick={goNext} disabled={!canAdvance()}>
+              {!isConsent && <SecondaryButton onClick={next}>{q.skip}</SecondaryButton>}
+              <PrimaryButton onClick={next} disabled={!canAdvance()}>
                 {t.common.next}
               </PrimaryButton>
             </div>

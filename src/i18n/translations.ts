@@ -86,6 +86,13 @@ export const translations = {
       question: {
         skip: 'ไม่ทราบ / ข้าม',
         pageOf: (n: number, total: number) => `หน้า ${n}/${total}`,
+        partTitles: {
+          demographics: ['เกี่ยวกับคุณ', 'สิทธิการรักษาและที่อยู่', 'สิ่งที่ต้องใช้และครอบครัว'],
+          history: ['โรคประจำตัว', 'โรคที่ต้องติดตามและภูมิคุ้มกัน', 'ครอบครัวและการใช้บริการ'],
+          anthro: ['น้ำหนัก ส่วนสูง', 'ค่าที่เคยตรวจ'],
+          lifestyle: ['บุหรี่', 'เครื่องดื่มแอลกอฮอล์'],
+          'triage-gates': ['อารมณ์', 'คำถามคัดแยกเพิ่มเติม'],
+        } as Record<string, string[]>,
         progressLabel: 'ความคืบหน้า',
         hotline: 'สายด่วนสุขภาพจิต',
         hotlineHours: '24 ชม.',
@@ -238,6 +245,13 @@ export const translations = {
       question: {
         skip: 'Not sure / Skip',
         pageOf: (n: number, total: number) => `Page ${n}/${total}`,
+        partTitles: {
+          demographics: ['About you', 'Coverage and address', 'What you need and family'],
+          history: ['Chronic conditions', 'Follow-up conditions and immunity', 'Family and care use'],
+          anthro: ['Weight and height', 'Previous readings'],
+          lifestyle: ['Smoking', 'Alcohol'],
+          'triage-gates': ['Mood', 'Extra screening questions'],
+        } as Record<string, string[]>,
         progressLabel: 'Progress',
         hotline: 'Mental health hotline',
         hotlineHours: '24 hrs',

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { SMOKING_LABELS } from '../../../data/formOptionLabels';
 import { FormField } from '../../common/FormField';
@@ -20,7 +21,7 @@ function scaleOptions(labels: string[]) {
   return labels.map((label, i) => ({ value: String(i), label }));
 }
 
-export function LifestyleStep() {
+export function LifestyleStep({ part = 0 }: StepPartProps) {
   const { language } = useLanguage();
   const { state, updateField } = useScreening();
   const d = state.data;
@@ -42,63 +43,71 @@ export function LifestyleStep() {
 
   return (
     <div>
-      <FormField label={isTh ? 'บุหรี่ (รวมบุหรี่ไฟฟ้า/ยาเส้น)' : 'Smoking (incl. e-cigarettes/hand-rolled)'}>
-        <RadioGroup
-          name="smoking"
-          vertical
-          value={d.smoking}
-          onChange={(v) => updateField('smoking', v)}
-          options={SMOKING_KEYS.map((key) => ({ value: key, label: SMOKING_LABELS[key][language] }))}
-        />
-      </FormField>
+      {part === 0 && (
+        <>
+          <FormField label={isTh ? 'บุหรี่ (รวมบุหรี่ไฟฟ้า/ยาเส้น)' : 'Smoking (incl. e-cigarettes/hand-rolled)'}>
+            <RadioGroup
+              name="smoking"
+              vertical
+              value={d.smoking}
+              onChange={(v) => updateField('smoking', v)}
+              options={SMOKING_KEYS.map((key) => ({ value: key, label: SMOKING_LABELS[key][language] }))}
+            />
+          </FormField>
 
-      {d.smoking === 'current' && (
-        <FormField label={isTh ? 'ท่านอยากเลิกหรือไม่' : 'Would you like to quit?'}>
-          <RadioGroup
-            name="quitReady"
-            value={d.quitReady}
-            onChange={(v) => updateField('quitReady', v)}
-            options={[
-              { value: 'yes', label: isTh ? 'อยากเลิก และอยากได้คำแนะนำ' : 'Yes, and I want advice' },
-              { value: 'no', label: isTh ? 'ยังไม่พร้อม' : 'Not ready yet' },
-            ]}
-          />
-        </FormField>
+          {d.smoking === 'current' && (
+            <FormField label={isTh ? 'ท่านอยากเลิกหรือไม่' : 'Would you like to quit?'}>
+              <RadioGroup
+                name="quitReady"
+                value={d.quitReady}
+                onChange={(v) => updateField('quitReady', v)}
+                options={[
+                  { value: 'yes', label: isTh ? 'อยากเลิก และอยากได้คำแนะนำ' : 'Yes, and I want advice' },
+                  { value: 'no', label: isTh ? 'ยังไม่พร้อม' : 'Not ready yet' },
+                ]}
+              />
+            </FormField>
+          )}
+        </>
       )}
 
-      <h4 className="mt-3">{isTh ? 'เครื่องดื่มแอลกอฮอล์ (ใน 12 เดือนที่ผ่านมา)' : 'Alcohol use (last 12 months)'}</h4>
-      <Alert variant="info" title={isTh ? '1 ดื่มมาตรฐาน คือเท่าไหร่' : 'What counts as 1 standard drink?'}>
-        {isTh
-          ? 'เบียร์ 1 กระป๋องเล็ก (330 มล., ดีกรีประมาณ 5%) หรือ ไวน์ 1 แก้ว (100 มล., ดีกรีประมาณ 12%) หรือ สุรา/วิสกี้ 1 เป๊ก (30 มล., ดีกรีประมาณ 40%) ใช้ค่านี้ประมาณคำตอบของท่านในแบบประเมินด้านล่าง'
-          : 'One can of beer (330 ml, ~5% ABV), or one glass of wine (100 ml, ~12% ABV), or one shot of spirits/whisky (30 ml, ~40% ABV). Use this as a reference when answering the questions below.'}
-      </Alert>
-      <FormField label={isTh ? '1. ดื่มบ่อยแค่ไหน' : '1. How often do you drink?'}>
-        <RadioGroup
-          name="auditC0"
-          value={d.auditC[0] == null ? null : String(d.auditC[0])}
-          onChange={(v) => setAuditC(0, Number(v))}
-          options={scaleOptions(isTh ? FREQ_OPTIONS_TH : FREQ_OPTIONS_EN)}
-        />
-      </FormField>
-
-      {d.auditC[0] !== 0 && (
+      {part === 1 && (
         <>
-          <FormField label={isTh ? '2. วันที่ดื่ม ปกติดื่มกี่ดื่มมาตรฐาน' : '2. On a typical drinking day, how many drinks?'}>
+          <h4 className="mt-3">{isTh ? 'เครื่องดื่มแอลกอฮอล์ (ใน 12 เดือนที่ผ่านมา)' : 'Alcohol use (last 12 months)'}</h4>
+          <Alert variant="info" title={isTh ? '1 ดื่มมาตรฐาน คือเท่าไหร่' : 'What counts as 1 standard drink?'}>
+            {isTh
+              ? 'เบียร์ 1 กระป๋องเล็ก (330 มล., ดีกรีประมาณ 5%) หรือ ไวน์ 1 แก้ว (100 มล., ดีกรีประมาณ 12%) หรือ สุรา/วิสกี้ 1 เป๊ก (30 มล., ดีกรีประมาณ 40%) ใช้ค่านี้ประมาณคำตอบของท่านในแบบประเมินด้านล่าง'
+              : 'One can of beer (330 ml, ~5% ABV), or one glass of wine (100 ml, ~12% ABV), or one shot of spirits/whisky (30 ml, ~40% ABV). Use this as a reference when answering the questions below.'}
+          </Alert>
+          <FormField label={isTh ? '1. ดื่มบ่อยแค่ไหน' : '1. How often do you drink?'}>
             <RadioGroup
-              name="auditC1"
-              value={d.auditC[1] == null ? null : String(d.auditC[1])}
-              onChange={(v) => setAuditC(1, Number(v))}
-              options={scaleOptions(isTh ? QTY_OPTIONS_TH : QTY_OPTIONS_EN)}
+              name="auditC0"
+              value={d.auditC[0] == null ? null : String(d.auditC[0])}
+              onChange={(v) => setAuditC(0, Number(v))}
+              options={scaleOptions(isTh ? FREQ_OPTIONS_TH : FREQ_OPTIONS_EN)}
             />
           </FormField>
-          <FormField label={isTh ? '3. ดื่มตั้งแต่ 6 ดื่มขึ้นไปในครั้งเดียว บ่อยแค่ไหน' : '3. How often 6+ drinks on one occasion?'}>
-            <RadioGroup
-              name="auditC2"
-              value={d.auditC[2] == null ? null : String(d.auditC[2])}
-              onChange={(v) => setAuditC(2, Number(v))}
-              options={scaleOptions(isTh ? BINGE_OPTIONS_TH : BINGE_OPTIONS_EN)}
-            />
-          </FormField>
+
+          {d.auditC[0] !== 0 && (
+            <>
+              <FormField label={isTh ? '2. วันที่ดื่ม ปกติดื่มกี่ดื่มมาตรฐาน' : '2. On a typical drinking day, how many drinks?'}>
+                <RadioGroup
+                  name="auditC1"
+                  value={d.auditC[1] == null ? null : String(d.auditC[1])}
+                  onChange={(v) => setAuditC(1, Number(v))}
+                  options={scaleOptions(isTh ? QTY_OPTIONS_TH : QTY_OPTIONS_EN)}
+                />
+              </FormField>
+              <FormField label={isTh ? '3. ดื่มตั้งแต่ 6 ดื่มขึ้นไปในครั้งเดียว บ่อยแค่ไหน' : '3. How often 6+ drinks on one occasion?'}>
+                <RadioGroup
+                  name="auditC2"
+                  value={d.auditC[2] == null ? null : String(d.auditC[2])}
+                  onChange={(v) => setAuditC(2, Number(v))}
+                  options={scaleOptions(isTh ? BINGE_OPTIONS_TH : BINGE_OPTIONS_EN)}
+                />
+              </FormField>
+            </>
+          )}
         </>
       )}
     </div>

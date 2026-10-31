@@ -1,4 +1,5 @@
 import type { StepId } from '../types/screening';
+import { partCount } from './stepParts';
 
 /**
  * UI grouping only: which steps are shown together as one "stage" on the mission
@@ -20,7 +21,7 @@ export type StageStatus = 'done' | 'current' | 'upcoming';
 export interface StageInfo {
   id: 1 | 2 | 3;
   status: StageStatus;
-  /** Number of pages (steps) in this stage right now. */
+  /** Number of pages in this stage right now (long steps count as several pages). */
   pageCount: number;
   /** Index into requiredSteps of the stage's first step (-1 when none are required). */
   firstIndex: number;
@@ -34,7 +35,8 @@ export function computeStages(requiredSteps: StepId[], currentIndex: number): St
     let status: StageStatus = 'upcoming';
     if (last >= 0 && last < currentIndex) status = 'done';
     else if (first >= 0 && first <= currentIndex) status = 'current';
-    return { id, status, pageCount: indices.length, firstIndex: first };
+    const pageCount = indices.reduce((n, i) => n + partCount(requiredSteps[i]), 0);
+    return { id, status, pageCount, firstIndex: first };
   });
 }
 

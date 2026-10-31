@@ -1,4 +1,5 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
+import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { CHRONIC_LABELS } from '../../../data/formOptionLabels';
 import { FormField } from '../../common/FormField';
@@ -21,7 +22,7 @@ const CHRONIC_KEYS: ChronicGroup[] = [
   'other',
 ];
 
-export function HistoryStep() {
+export function HistoryStep({ part = 0 }: StepPartProps) {
   const { language, t } = useLanguage();
   const { state, updateField } = useScreening();
   const d = state.data;
@@ -37,149 +38,161 @@ export function HistoryStep() {
 
   return (
     <div>
-      <FormField label={isTh ? 'โรคประจำตัว (เลือกได้หลายข้อ)' : 'Chronic conditions (select all that apply)'}>
-        <CheckboxGroup
-          vertical
-          value={d.chronicConditions}
-          onChange={(v) => updateField('chronicConditions', withExclusiveNone(d.chronicConditions, v, 'none'))}
-          options={CHRONIC_KEYS.map((key) => ({ value: key, label: CHRONIC_LABELS[key][language] }))}
-        />
-      </FormField>
-
-      {d.chronicConditions.includes('other') && (
-        <FormField
-          label={isTh ? 'โรคอื่น ๆ คือโรคอะไร' : 'Which other condition?'}
-          hint={isTh ? 'เจ้าหน้าที่จะช่วยจัดกลุ่มโรคให้ภายหลัง' : 'Staff will help classify it later'}
-        >
-          <input
-            type="text"
-            className="text-input"
-            value={d.chronicOtherText}
-            onChange={(e) => updateField('chronicOtherText', e.target.value)}
-          />
-        </FormField>
-      )}
-
-      <FormField
-        label={isTh ? 'มีภาวะต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these? (affects vaccine advice)'}
-      >
-        <CheckboxGroup
-          vertical
-          value={d.vaccineAffectingConditions}
-          onChange={(v) =>
-            updateField('vaccineAffectingConditions', withExclusiveNone(d.vaccineAffectingConditions, v, 'none'))
-          }
-          options={(['none', 'immunocompromised', 'asplenia', 'thalassemia'] as VaccineAffectingCondition[]).map((key) => ({
-            value: key,
-            label: vaccineConditionLabels[key],
-          }))}
-        />
-      </FormField>
-
-      {/* Feature 3: the whole DM/HT follow-up block is hidden unless relevant. */}
-      {hasDmOrHt && (
-        <div className="card" style={{ background: 'var(--accent-light-blue)', borderStyle: 'dashed' }}>
-          <p className="text-muted mb-0">
-            {isTh
-              ? 'สำหรับผู้ที่เป็นเบาหวานหรือความดันโลหิตสูง'
-              : 'For those with diabetes or hypertension'}
-          </p>
-          <FormField label={isTh ? 'ตอนนี้กินยาเบาหวาน/ความดันอยู่หรือไม่' : 'Currently taking DM/HT medication?'}>
-            <RadioGroup
-              name="onDmHtMed"
-              value={d.onDmHtMed}
-              onChange={(v) => updateField('onDmHtMed', v)}
-              options={[
-                { value: 'no', label: t.common.no },
-                { value: 'yes', label: t.common.yes },
-              ]}
-            />
-          </FormField>
-          <FormField label={isTh ? 'ใน 6 เดือนที่ผ่านมาได้พบแพทย์ตามนัดหรือไม่' : 'Seen a doctor per appointment in the last 6 months?'}>
-            <RadioGroup
-              name="dmHtFollowup6m"
-              value={d.dmHtFollowup6m}
-              onChange={(v) => updateField('dmHtFollowup6m', v)}
-              options={[
-                { value: 'no', label: t.common.no },
-                { value: 'yes', label: t.common.yes },
-              ]}
-            />
-          </FormField>
-          <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
+      {part === 0 && (
+        <>
+          <FormField label={isTh ? 'โรคประจำตัว (เลือกได้หลายข้อ)' : 'Chronic conditions (select all that apply)'}>
             <CheckboxGroup
               vertical
-              value={d.complications}
-              onChange={(v) => updateField('complications', withExclusiveNone<Complication>(d.complications, v, 'none'))}
+              value={d.chronicConditions}
+              onChange={(v) => updateField('chronicConditions', withExclusiveNone(d.chronicConditions, v, 'none'))}
+              options={CHRONIC_KEYS.map((key) => ({ value: key, label: CHRONIC_LABELS[key][language] }))}
+            />
+          </FormField>
+
+          {d.chronicConditions.includes('other') && (
+            <FormField
+              label={isTh ? 'โรคอื่น ๆ คือโรคอะไร' : 'Which other condition?'}
+              hint={isTh ? 'เจ้าหน้าที่จะช่วยจัดกลุ่มโรคให้ภายหลัง' : 'Staff will help classify it later'}
+            >
+              <input
+                type="text"
+                className="text-input"
+                value={d.chronicOtherText}
+                onChange={(e) => updateField('chronicOtherText', e.target.value)}
+              />
+            </FormField>
+          )}
+        </>
+      )}
+
+      {part === 1 && (
+        <>
+          <FormField
+            label={isTh ? 'มีภาวะต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these? (affects vaccine advice)'}
+          >
+            <CheckboxGroup
+              vertical
+              value={d.vaccineAffectingConditions}
+              onChange={(v) =>
+                updateField('vaccineAffectingConditions', withExclusiveNone(d.vaccineAffectingConditions, v, 'none'))
+              }
+              options={(['none', 'immunocompromised', 'asplenia', 'thalassemia'] as VaccineAffectingCondition[]).map((key) => ({
+                value: key,
+                label: vaccineConditionLabels[key],
+              }))}
+            />
+          </FormField>
+
+          {/* Feature 3: the whole DM/HT follow-up block is hidden unless relevant. */}
+          {hasDmOrHt && (
+            <div className="card" style={{ background: 'var(--accent-light-blue)', borderStyle: 'dashed' }}>
+              <p className="text-muted mb-0">
+                {isTh
+                  ? 'สำหรับผู้ที่เป็นเบาหวานหรือความดันโลหิตสูง'
+                  : 'For those with diabetes or hypertension'}
+              </p>
+              <FormField label={isTh ? 'ตอนนี้กินยาเบาหวาน/ความดันอยู่หรือไม่' : 'Currently taking DM/HT medication?'}>
+                <RadioGroup
+                  name="onDmHtMed"
+                  value={d.onDmHtMed}
+                  onChange={(v) => updateField('onDmHtMed', v)}
+                  options={[
+                    { value: 'no', label: t.common.no },
+                    { value: 'yes', label: t.common.yes },
+                  ]}
+                />
+              </FormField>
+              <FormField label={isTh ? 'ใน 6 เดือนที่ผ่านมาได้พบแพทย์ตามนัดหรือไม่' : 'Seen a doctor per appointment in the last 6 months?'}>
+                <RadioGroup
+                  name="dmHtFollowup6m"
+                  value={d.dmHtFollowup6m}
+                  onChange={(v) => updateField('dmHtFollowup6m', v)}
+                  options={[
+                    { value: 'no', label: t.common.no },
+                    { value: 'yes', label: t.common.yes },
+                  ]}
+                />
+              </FormField>
+              <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
+                <CheckboxGroup
+                  vertical
+                  value={d.complications}
+                  onChange={(v) => updateField('complications', withExclusiveNone<Complication>(d.complications, v, 'none'))}
+                  options={[
+                    { value: 'none', label: isTh ? 'ไม่มีโรคแทรกซ้อน' : 'No complications' },
+                    { value: 'eye', label: isTh ? 'ตา' : 'Eye' },
+                    { value: 'kidney', label: isTh ? 'ไต' : 'Kidney' },
+                    { value: 'foot', label: isTh ? 'เท้า/แผล' : 'Foot/wound' },
+                    { value: 'heart', label: isTh ? 'หัวใจ' : 'Heart' },
+                    { value: 'brain', label: isTh ? 'หลอดเลือดสมอง' : 'Cerebrovascular' },
+                    { value: 'unknown', label: t.common.unknown },
+                  ]}
+                />
+              </FormField>
+              {d.complications.some((c) => c !== 'unknown' && c !== 'none') && (
+                <FormField label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
+                  <RadioGroup
+                    name="complicationNewThisMonth"
+                    value={d.complicationNewThisMonth}
+                    onChange={(v) => updateField('complicationNewThisMonth', v)}
+                    options={[
+                      { value: 'no', label: t.common.no },
+                      { value: 'yes', label: t.common.yes },
+                    ]}
+                  />
+                </FormField>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {part === 2 && (
+        <>
+          <FormField label={isTh ? 'พ่อ แม่ พี่ หรือน้อง เป็นเบาหวานหรือไม่' : 'Parent or sibling with diabetes?'}>
+            <RadioGroup
+              name="familyHxDiabetes"
+              value={d.familyHxDiabetes}
+              onChange={(v) => updateField('familyHxDiabetes', v)}
               options={[
-                { value: 'none', label: isTh ? 'ไม่มีโรคแทรกซ้อน' : 'No complications' },
-                { value: 'eye', label: isTh ? 'ตา' : 'Eye' },
-                { value: 'kidney', label: isTh ? 'ไต' : 'Kidney' },
-                { value: 'foot', label: isTh ? 'เท้า/แผล' : 'Foot/wound' },
-                { value: 'heart', label: isTh ? 'หัวใจ' : 'Heart' },
-                { value: 'brain', label: isTh ? 'หลอดเลือดสมอง' : 'Cerebrovascular' },
+                { value: 'no', label: t.common.no },
+                { value: 'yes', label: t.common.yes },
                 { value: 'unknown', label: t.common.unknown },
               ]}
             />
           </FormField>
-          {d.complications.some((c) => c !== 'unknown' && c !== 'none') && (
-            <FormField label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
-              <RadioGroup
-                name="complicationNewThisMonth"
-                value={d.complicationNewThisMonth}
-                onChange={(v) => updateField('complicationNewThisMonth', v)}
-                options={[
-                  { value: 'no', label: t.common.no },
-                  { value: 'yes', label: t.common.yes },
-                ]}
-              />
-            </FormField>
-          )}
-        </div>
+
+          <div className="field-group stack">
+            <Counter
+              icon={<Pill size={20} />}
+              label={isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications'}
+              description={isTh ? 'จำนวนรายการ รวมสมุนไพร/อาหารเสริมที่กินทุกวัน' : 'Count, incl. daily herbs/supplements'}
+              value={d.medCount ?? 0}
+              onChange={(v) => updateField('medCount', v)}
+              incrementLabel={isTh ? 'เพิ่มจำนวนยา' : 'More medications'}
+              decrementLabel={isTh ? 'ลดจำนวนยา' : 'Fewer medications'}
+            />
+            <Counter
+              icon={<BedDouble size={20} />}
+              label={isTh ? 'นอนโรงพยาบาล' : 'Hospital stays'}
+              description={isTh ? 'ใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'In the last 12 months'}
+              value={d.admit12m ?? 0}
+              onChange={(v) => updateField('admit12m', v)}
+              incrementLabel={isTh ? 'เพิ่มจำนวนครั้งที่นอน รพ.' : 'More hospital stays'}
+              decrementLabel={isTh ? 'ลดจำนวนครั้งที่นอน รพ.' : 'Fewer hospital stays'}
+            />
+            <Counter
+              icon={<Siren size={20} />}
+              label={isTh ? 'ไปห้องฉุกเฉิน' : 'ER visits'}
+              description={isTh ? 'ใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'In the last 12 months'}
+              value={d.er12m ?? 0}
+              onChange={(v) => updateField('er12m', v)}
+              incrementLabel={isTh ? 'เพิ่มจำนวนครั้งที่ไปห้องฉุกเฉิน' : 'More ER visits'}
+              decrementLabel={isTh ? 'ลดจำนวนครั้งที่ไปห้องฉุกเฉิน' : 'Fewer ER visits'}
+            />
+          </div>
+        </>
       )}
-
-      <FormField label={isTh ? 'พ่อ แม่ พี่ หรือน้อง เป็นเบาหวานหรือไม่' : 'Parent or sibling with diabetes?'}>
-        <RadioGroup
-          name="familyHxDiabetes"
-          value={d.familyHxDiabetes}
-          onChange={(v) => updateField('familyHxDiabetes', v)}
-          options={[
-            { value: 'no', label: t.common.no },
-            { value: 'yes', label: t.common.yes },
-            { value: 'unknown', label: t.common.unknown },
-          ]}
-        />
-      </FormField>
-
-      <div className="field-group stack">
-        <Counter
-          icon={<Pill size={20} />}
-          label={isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications'}
-          description={isTh ? 'จำนวนรายการ รวมสมุนไพร/อาหารเสริมที่กินทุกวัน' : 'Count, incl. daily herbs/supplements'}
-          value={d.medCount ?? 0}
-          onChange={(v) => updateField('medCount', v)}
-          incrementLabel={isTh ? 'เพิ่มจำนวนยา' : 'More medications'}
-          decrementLabel={isTh ? 'ลดจำนวนยา' : 'Fewer medications'}
-        />
-        <Counter
-          icon={<BedDouble size={20} />}
-          label={isTh ? 'นอนโรงพยาบาล' : 'Hospital stays'}
-          description={isTh ? 'ใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'In the last 12 months'}
-          value={d.admit12m ?? 0}
-          onChange={(v) => updateField('admit12m', v)}
-          incrementLabel={isTh ? 'เพิ่มจำนวนครั้งที่นอน รพ.' : 'More hospital stays'}
-          decrementLabel={isTh ? 'ลดจำนวนครั้งที่นอน รพ.' : 'Fewer hospital stays'}
-        />
-        <Counter
-          icon={<Siren size={20} />}
-          label={isTh ? 'ไปห้องฉุกเฉิน' : 'ER visits'}
-          description={isTh ? 'ใน 12 เดือนที่ผ่านมา (ครั้ง)' : 'In the last 12 months'}
-          value={d.er12m ?? 0}
-          onChange={(v) => updateField('er12m', v)}
-          incrementLabel={isTh ? 'เพิ่มจำนวนครั้งที่ไปห้องฉุกเฉิน' : 'More ER visits'}
-          decrementLabel={isTh ? 'ลดจำนวนครั้งที่ไปห้องฉุกเฉิน' : 'Fewer ER visits'}
-        />
-      </div>
     </div>
   );
 }

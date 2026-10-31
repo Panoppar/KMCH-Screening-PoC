@@ -23,14 +23,14 @@ import { Mood2QStep } from './steps/Mood2QStep';
  * StepId, (2) a trigger rule in utils/requiredSteps.ts, and (3) an entry
  * here - CoreForm itself never needs to change.
  */
-export function DynamicStepRenderer({ stepId }: { stepId: StepId }) {
+export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: number }) {
   switch (stepId) {
     case 'consent':
       return <ConsentStep />;
     case 'demographics':
-      return <DemographicsStep />;
+      return <DemographicsStep part={part} />;
     case 'history':
-      return <HistoryStep />;
+      return <HistoryStep part={part} />;
     case 'caregiver':
       return <CaregiverStep />;
     case 'elder-check':
@@ -38,11 +38,11 @@ export function DynamicStepRenderer({ stepId }: { stepId: StepId }) {
     case 'vaccines':
       return <VaccinesStep />;
     case 'anthro':
-      return <AnthroStep />;
+      return <AnthroStep part={part} />;
     case 'lifestyle':
-      return <LifestyleStep />;
+      return <LifestyleStep part={part} />;
     case 'triage-gates':
-      return <TriageGatesStep />;
+      return <TriageGatesStep part={part} />;
     case 'phq9':
       return <Phq9Step />;
     case 'audit-full':
