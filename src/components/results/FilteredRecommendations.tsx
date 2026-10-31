@@ -3,7 +3,6 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { TIME_WINDOW_LABELS } from '../../data/serviceCatalog';
 import { filterCarePlanForPathway } from '../../utils/carePlanEngine';
 import { buildCarePlanDisplay } from '../../utils/carePlanDisplay';
-import { buildPatientSummary } from '../../utils/patientSummary';
 import type {
   CarePlan,
   CharacteristicCode,
@@ -12,7 +11,7 @@ import type {
   TargetedModule,
 } from '../../types/screening';
 import { AVAILABILITY_LABEL } from '../../data/planItems';
-import { PatientCarePlan } from './PatientCarePlan';
+import { PlanScreen } from '../plan/PlanScreen';
 import { RedFlagBanner } from './RedFlagBanner';
 
 const DOMAIN_CHARACTERISTICS: Record<TargetedModule, CharacteristicCode[]> = {
@@ -23,17 +22,6 @@ const DOMAIN_CHARACTERISTICS: Record<TargetedModule, CharacteristicCode[]> = {
   occupational: ['C10'],
   vaccines: ['C10'],
   metabolic: ['C1', 'C2'],
-};
-
-/** Summary rows that belong to each targeted module. */
-const DOMAIN_SUMMARY_KEYS: Record<TargetedModule, string[]> = {
-  mental: ['mood'],
-  memory: ['memory'],
-  lifestyle: ['smoking', 'alcohol'],
-  adl: ['adl', 'support', 'selfcare'],
-  occupational: [],
-  vaccines: [],
-  metabolic: ['overall', 'glucose', 'bp', 'complication', 'weight', 'medicines'],
 };
 
 export interface FilteredRecommendationsProps {
@@ -64,13 +52,6 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
     () => buildCarePlanDisplay(filtered, data, { showPackage: pathway === 'whole' }),
     [filtered, data, pathway],
   );
-  const summary = useMemo(() => {
-    const all = buildPatientSummary(plan, data);
-    return pathway === 'targeted' && targetedModule
-      ? all.filter((row) => DOMAIN_SUMMARY_KEYS[targetedModule].includes(row.key))
-      : all;
-  }, [plan, data, pathway, targetedModule]);
-
   const characteristics =
     pathway === 'targeted' && targetedModule
       ? plan.characteristics.filter(
@@ -105,7 +86,7 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
         </div>
       </div>
       {view === 'patient' ? (
-        <PatientCarePlan plan={filtered} display={display} summary={summary} />
+        <PlanScreen plan={filtered} display={display} />
       ) : (
         <div>
           <RedFlagBanner redFlags={plan.redFlags} />

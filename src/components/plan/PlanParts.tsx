@@ -1,0 +1,201 @@
+import { useState, type ReactNode } from 'react';
+import clsx from 'clsx';
+import { ArrowUpRight, Check, ChevronRight, MapPin, Package } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
+import type { Availability } from '../../data/planItems';
+import type { CostKind, DisplayRow, PackageDisplay } from '../../utils/carePlanDisplay';
+import type { TimeWindowCode } from '../../types/screening';
+import { toneOf, useCardCost, usePick, type Tone } from './planHelpers';
+import styles from './Plan.module.css';
+
+/* ---------- Badges ---------- */
+
+/** Availability as the person reads it (never staff wording). */
+export function StatusBadge({ availability }: { availability: Availability }) {
+  const { t } = useLanguage();
+  const label = t.results.plan.availability[availability];
+  return (
+    <span className={clsx(styles.badge, styles[`st_${availability}`])}>
+      {availability === 'available' && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+      {availability === 'referral' && <ArrowUpRight size={12} strokeWidth={3} aria-hidden="true" />}
+      {label}
+    </span>
+  );
+}
+
+const COST_CLASS: Record<CostKind, string> = {
+  free: 'cost_free',
+  free_program: 'cost_free',
+  scheme: 'cost_scheme',
+  price: 'cost_price',
+  ask: 'cost_ask',
+  none: 'cost_ask',
+};
+
+/** Cost badge: the wording comes from the display layer (`row.cost`), only the style is chosen here. */
+export function CostBadge({ kind, text }: { kind: CostKind; text: string }) {
+  if (kind === 'none' || !text) return null;
+  return <span className={clsx(styles.badge, styles[COST_CLASS[kind]])}>{text}</span>;
+}
+
+/* ---------- Plan list ---------- */
+
+export function SummaryTiles({ counts }: { counts: [number, number, number] }) {
+  const { t } = useLanguage();
+  const tones: Tone[] = ['soon', 'later', 'routine'];
+  return (
+    <ul className={styles.tiles}>
+      {tones.map((tone, i) => (
+        <li key={tone} className={clsx(styles.tile, styles[`tone_${tone}`])}>
+          <span className={styles.tileNum}>{counts[i]}</span>
+          <span className={styles.tileLabel}>{t.results.plan.tiles[i]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function TimeGroupHeader({ window, label, count }: { window: TimeWindowCode; label: string; count: number }) {
+  return (
+    <div className={clsx(styles.groupHead, styles[`tone_${toneOf(window)}`])}>
+      <h3 className={styles.groupTitle}>{label}</h3>
+      <span className={styles.groupCount}>{count}</span>
+      <span className={styles.groupLine} aria-hidden="true" />
+    </div>
+  );
+}
+
+export interface PlanCardProps {
+  icon: ReactNode;
+  tone: Tone;
+  title: string;
+  where?: string;
+  rows: DisplayRow[];
+  onOpen: () => void;
+}
+
+/** Whole card is a real button: opens the detail view. */
+export function PlanCard({ icon, tone, title, where, rows, onOpen }: PlanCardProps) {
+  const { t } = useLanguage();
+  const cost = useCardCost(rows);
+  const primary = rows[0];
+  return (
+    <button type="button" className={clsx(styles.card, styles[`tone_${tone}`])} onClick={onOpen}>
+      <span className={styles.cardIcon} aria-hidden="true">
+        {icon}
+      </span>
+      <span className={styles.cardBody}>
+        <span className={styles.cardTitle}>{title}</span>
+        {where && (
+          <span className={styles.cardWhere}>
+            <MapPin size={13} aria-hidden="true" />
+            {where}
+          </span>
+        )}
+        <span className={styles.badges}>
+          {primary && <StatusBadge availability={primary.availability} />}
+          {cost && <CostBadge kind={cost.kind} text={cost.text} />}
+          {rows.length > 1 && <span className={clsx(styles.badge, styles.count)}>{t.results.plan.itemCount(rows.length)}</span>}
+        </span>
+      </span>
+      <ChevronRight size={20} className={styles.chev} aria-hidden="true" />
+    </button>
+  );
+}
+
+/* ---------- Services and options (right column on desktop) ---------- */
+
+export function ServiceRow({ icon, name, windowLabel, tone, cost }: { icon: ReactNode; name: string; windowLabel: string; tone: Tone; cost: { kind: CostKind; text: string } | null }) {
+  return (
+    <li className={styles.serviceRow}>
+      <span className={clsx(styles.serviceIcon, styles[`tone_${tone}`])} aria-hidden="true">
+        {icon}
+      </span>
+      <span className={styles.serviceText}>
+        <span className={styles.serviceName}>{name}</span>
+        <span className={clsx(styles.serviceWhen, styles[`tone_${tone}`])}>{windowLabel}</span>
+        {cost && (
+          <span className={styles.serviceCost}>
+            <CostBadge kind={cost.kind} text={cost.text} />
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** Optional programme: shows overlap with the plan vs. what it adds. Never ranks or praises it. */
+export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
+  const { language, t } = useLanguage();
+  const pick = usePick();
+  const p = t.results.plan;
+  const [open, setOpen] = useState(false);
+  const overlap = pkg.overlaps.length;
+  const extra = pkg.extras.length + (pkg.moreExtras ? 1 : 0);
+
+  return (
+    <article className={styles.pkg}>
+      <div className={styles.pkgHead}>
+        <span className={styles.pkgIcon} aria-hidden="true">
+          <Package size={20} />
+        </span>
+        <h4 className={styles.pkgName}>{pick(pkg.name)}</h4>
+        {pkg.price != null && (
+          <span className={styles.pkgPrice}>
+            <strong>{pkg.price.toLocaleString(language === 'th' ? 'th-TH' : 'en-US')}</strong> {p.baht}
+            {pkg.priceDraft && <small> · {p.draftPrice}</small>}
+          </span>
+        )}
+      </div>
+      <p className={styles.pkgFreq}>{pick(pkg.frequency)}</p>
+
+      <div className={styles.compare} role="img" aria-label={`${p.inPlan} ${overlap} · ${p.extra} ${extra}`}>
+        <span className={styles.cmpOverlap} style={{ flexGrow: overlap }} />
+        <span className={styles.cmpExtra} style={{ flexGrow: extra }} />
+      </div>
+      <div className={styles.badges}>
+        {overlap > 0 && (
+          <span className={clsx(styles.badge, styles.chipOverlap)}>
+            <Check size={12} strokeWidth={3} aria-hidden="true" />
+            {p.inPlan} {overlap}
+          </span>
+        )}
+        {extra > 0 && (
+          <span className={clsx(styles.badge, styles.chipExtra)}>
+            {p.extra} {pkg.extras.length}
+            {pkg.moreExtras ? '+' : ''}
+          </span>
+        )}
+      </div>
+
+      <button type="button" className={styles.linkBtn} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {open ? p.hideItems : p.allItems}
+      </button>
+      {open && (
+        <div className={styles.pkgCols}>
+          {overlap > 0 && (
+            <div>
+              <h5>{p.inPlan}</h5>
+              <ul>
+                {pkg.overlaps.map((o, i) => (
+                  <li key={i}>{pick(o)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {pkg.extras.length > 0 && (
+            <div>
+              <h5>{p.extra}</h5>
+              <ul>
+                {pkg.extras.map((o, i) => (
+                  <li key={i}>{pick(o)}</li>
+                ))}
+                {pkg.moreExtras && <li>…</li>}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
