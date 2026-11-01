@@ -2,6 +2,7 @@
 // the C7 level (§4.1) and the caregiver-side outcome of path A.
 
 import { AD8_CUTOFF_INFORMANT, AD8_CUTOFF_SELF } from '../data/ad8Items';
+import { ABOVE_PRIMARY_LEVELS } from '../types/screening';
 import type {
   Ad8Response,
   CognitiveSummary,
@@ -19,7 +20,7 @@ export function scoreAd8(answers: Array<Ad8Response | null>): number | null {
 /** MMSE-Thai 2002 cut-off by education (IOC 3.1 C7): none <=14, primary <=17, above <=22. */
 export function isMmseAbnormal(total: number, education: ScreeningFormData['educationLevel']): boolean | null {
   if (education == null) return null;
-  const cutoff = education === 'none' ? 14 : education === 'above_primary' ? 22 : 17;
+  const cutoff = education === 'none' ? 14 : ABOVE_PRIMARY_LEVELS.includes(education) ? 22 : 17;
   return total <= cutoff;
 }
 

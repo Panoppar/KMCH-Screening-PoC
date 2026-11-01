@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
 import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
@@ -98,18 +99,13 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
             />
           )}
 
-          <FormField label={t.fields.educationLevel}>
+          <FormField label={t.fields.educationLevel} wide>
             <RadioGroup
               name="educationLevel"
-              vertical
+              columns={4}
               value={d.educationLevel}
               onChange={(v) => updateField('educationLevel', v)}
-              options={[
-                { value: 'none', label: isTh ? 'ไม่ได้เรียนหนังสือ' : 'No formal education' },
-                { value: 'primary_1_4', label: isTh ? 'ประถม 1-4' : 'Primary 1-4' },
-                { value: 'primary_5_6', label: isTh ? 'ประถม 5-6' : 'Primary 5-6' },
-                { value: 'above_primary', label: isTh ? 'สูงกว่าประถม' : 'Above primary' },
-              ]}
+              options={EDUCATION_OPTIONS.map((o) => ({ value: o.value, label: o.label[language] }))}
             />
           </FormField>
 

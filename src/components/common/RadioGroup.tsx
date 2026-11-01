@@ -14,11 +14,13 @@ export interface RadioGroupProps<T extends string> {
   value: T | null;
   onChange: (value: T) => void;
   vertical?: boolean;
+  /** Fixed column count from 640px up (e.g. 4 for an 8-option list); otherwise columns follow the width. */
+  columns?: 4;
 }
 
-export function RadioGroup<T extends string>({ name, options, value, onChange, vertical }: RadioGroupProps<T>) {
+export function RadioGroup<T extends string>({ name, options, value, onChange, vertical, columns }: RadioGroupProps<T>) {
   return (
-    <div className={`option-group ${vertical ? 'vertical' : ''}`}>
+    <div className={`option-group ${vertical ? 'vertical' : ''} ${columns ? `cols-${columns}` : ''}`}>
       {options.map((opt) => {
         const selected = value === opt.value;
         const icon = opt.icon ?? defaultOptionIcon(opt.value);
