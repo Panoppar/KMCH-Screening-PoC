@@ -93,18 +93,6 @@ export const translations = {
         go: 'ไปต่อ',
         rest: 'พักก่อน',
       },
-      success: {
-        title: 'ภารกิจสำเร็จ!',
-        sub: 'ส่งแบบคัดกรองเรียบร้อยแล้ว',
-        stagesLabel: 'ด่านหลักที่ผ่าน',
-        pagesLabel: 'หน้าที่ตอบ',
-        qrTitle: 'แสดง QR นี้ที่จุดตรวจ',
-        qrHint: 'เจ้าหน้าที่จะสแกนเพื่อเปิดแบบฟอร์มของคุณ',
-        formNo: 'เลขแบบฟอร์ม',
-        viewPlan: 'ดูแผนดูแลสุขภาพ',
-        staffNote: 'เจ้าหน้าที่จะมาพูดคุยกับคุณ',
-        staffNoteSub: 'กรุณารอที่จุดตรวจ หากต้องการคุยกับใคร โทรสายด่วนได้ตลอดเวลา',
-      },
       waiting: {
         title: 'กำลังเตรียมแผนของคุณ',
         sub: 'เจ้าหน้าที่จะตรวจทานผลก่อนแจ้งให้ทราบ',
@@ -125,6 +113,7 @@ export const translations = {
         progressLabel: 'ความคืบหน้า',
         hotline: 'สายด่วนสุขภาพจิต',
         hotlineHours: '24 ชม.',
+        staffNote: 'เจ้าหน้าที่จะมาพูดคุยกับคุณ',
       },
       coreGatewayNote:
         'หมายเหตุ: แบบเฉพาะเรื่องให้คำแนะนำเฉพาะเรื่องนั้น ถ้าต้องการแผนดูแลสุขภาพครบทุกด้าน ทำต่อแบบองค์รวมได้โดยไม่ต้องกรอกซ้ำ',
@@ -324,18 +313,6 @@ export const translations = {
         go: 'Continue',
         rest: 'Take a break',
       },
-      success: {
-        title: 'Mission complete!',
-        sub: 'Your screening has been submitted',
-        stagesLabel: 'Main stages cleared',
-        pagesLabel: 'Pages answered',
-        qrTitle: 'Show this QR at the station',
-        qrHint: 'Staff will scan it to open your form',
-        formNo: 'Form number',
-        viewPlan: 'View my care plan',
-        staffNote: 'A staff member will come to talk with you',
-        staffNoteSub: 'Please wait at the station. You can call the hotline any time.',
-      },
       waiting: {
         title: 'Preparing your plan',
         sub: 'Staff will review the results before letting you know',
@@ -356,6 +333,7 @@ export const translations = {
         progressLabel: 'Progress',
         hotline: 'Mental health hotline',
         hotlineHours: '24 hrs',
+        staffNote: 'A staff member will come to talk with you',
       },
       coreGatewayNote:
         'Note: a single-topic check only gives advice on that topic. Continue to the whole-health screening any time without re-typing your answers.',

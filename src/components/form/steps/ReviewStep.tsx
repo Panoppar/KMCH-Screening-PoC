@@ -28,7 +28,7 @@ export function ReviewStep() {
     });
     submitSuccess(plan);
     setSubmitting(false);
-    navigate('/done');
+    navigate('/results');
   }
 
   const extraSteps = state.requiredSteps.filter((s) => !CORE_STEP_SET.has(s));
@@ -80,7 +80,7 @@ export function ReviewStep() {
       {d.phq9[8] >= 1 && (
         <div className="stack">
           <div className="alert alert-info" role="status">
-            <span className="alert-title">{t.onboarding.success.staffNote}</span>
+            <span className="alert-title">{t.onboarding.question.staffNote}</span>
           </div>
           <HotlineCard title={t.onboarding.question.hotline} hours={t.onboarding.question.hotlineHours} />
         </div>
