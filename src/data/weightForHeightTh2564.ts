@@ -203,6 +203,13 @@ const BY_SEX: Record<'male' | 'female', Map<number, Row>> = {
   female: new Map(FEMALE.map((r) => [r[0], r])),
 };
 
+/** True when sex and height are known but the rounded height is outside the table (male 90–185, female 90–175 cm). */
+export function wfhHeightOutsideTable(sex: 'male' | 'female' | null | undefined, heightCm: number | null): boolean {
+  if (sex !== 'male' && sex !== 'female') return false;
+  if (heightCm == null) return false;
+  return !BY_SEX[sex].has(Math.round(heightCm));
+}
+
 /** Table covers 90–185 cm (male) and 90–175 cm (female). Height is rounded to the nearest cm. */
 export function wfhZone(sex: 'male' | 'female' | null | undefined, heightCm: number | null, weightKg: number | null): WfhZone | null {
   if (sex !== 'male' && sex !== 'female') return null;

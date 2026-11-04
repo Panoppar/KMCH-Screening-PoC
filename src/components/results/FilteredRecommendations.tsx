@@ -131,22 +131,6 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
                 <tr><th>AD8 ({isTh ? 'ตอบเอง, ตัดที่ ≥2' : 'self, cut-off ≥2'})</th><td>{plan.cognitive.ad8Self ?? '—'}</td></tr>
                 <tr><th>AD8 ({isTh ? 'ญาติตอบ, ตัดที่ ≥3' : 'informant, cut-off ≥3'})</th><td>{plan.cognitive.ad8Informant ?? '—'}</td></tr>
                 <tr>
-                  <th>Mini-Cog</th>
-                  <td>
-                    {plan.cognitive.minicogTotal == null
-                      ? '—'
-                      : `${plan.cognitive.minicogTotal}/5 (${isTh ? 'ชุดคำ' : 'word list'} ${plan.cognitive.minicogWordlist ?? '—'} · ${isTh ? 'จำคำ' : 'recall'} ${plan.cognitive.minicogRecall} · ${isTh ? 'นาฬิกา' : 'clock'} ${plan.cognitive.minicogClock})`}
-                  </td>
-                </tr>
-                <tr>
-                  <th>MMSE-Thai</th>
-                  <td>
-                    {plan.cognitive.mmseTotal == null
-                      ? '—'
-                      : `${plan.cognitive.mmseTotal}/30 ${plan.cognitive.mmseAbnormal ? (isTh ? '(ต่ำกว่าเกณฑ์ตามการศึกษา)' : '(below education cut-off)') : ''}`}
-                  </td>
-                </tr>
-                <tr>
                   <th>{isTh ? 'ผู้สูงอายุที่ผู้ดูแลประเมินแทน (เส้นทาง A)' : 'Older people assessed by carer (path A)'}</th>
                   <td>
                     {plan.elder.length === 0

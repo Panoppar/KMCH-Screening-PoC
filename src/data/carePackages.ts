@@ -137,7 +137,7 @@ export const CARE_PACKAGES: CarePackage[] = [
     includes: [
       PE,
       VS,
-      c('elder_assess', 'ประเมินกิจวัตรประจำวัน ความเสี่ยงหกล้ม ความจำ และอารมณ์', 'Daily activities, fall risk, memory and mood check', 'minicog'),
+      c('elder_assess', 'ประเมินกิจวัตรประจำวัน ความเสี่ยงหกล้ม ความจำ และอารมณ์', 'Daily activities, fall risk, memory and mood check', 'ad8_assess'),
       VA,
       CBC,
       FBS,

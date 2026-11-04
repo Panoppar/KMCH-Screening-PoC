@@ -6,7 +6,7 @@
 // key (P8). Turning those items into KMCH services, prices and wording is the
 // display layer's job (utils/carePlanDisplay.ts, Display Spec S8-S12).
 // Simplifications made for this PoC (e.g. the weight-for-height z-score table
-// for 15-19y, and MMSE/Mini-Cog which are staff-administered) are called out
+// for 15-19y) are called out
 // inline with TODO/MOCK comments.
 
 import {
@@ -43,7 +43,7 @@ import {
 } from './calculations';
 import { assessCognition, elderOutcome } from './cognitive';
 import { isFluRiskGroup } from './eligibility';
-import { wfhZone } from '../data/weightForHeightTh2564';
+import { wfhZone, wfhHeightOutsideTable } from '../data/weightForHeightTh2564';
 
 type PingpongColor =
   | 'white' | 'light_green' | 'dark_green' | 'yellow' | 'orange' | 'red' | 'black' | 'not_assessed';
@@ -238,9 +238,15 @@ function classifyObesity(data: ScreeningFormData, bmi: number | null, whtr: numb
 
   if (data.ageYears >= 15 && data.ageYears <= 19) {
     // Dept. of Health 2564 weight-for-height (Table 8): above +2 SD (starting obese / obese) = flag.
-    // Plump (+1.5 to +2 SD) is recorded but not counted. Height outside 90-185 (male) / 90-175 (female)
-    // or missing sex/weight/height -> not assessed (no flag).
-    const zone = wfhZone(data.sex as 'male' | 'female' | null, data.heightCm, data.weightKg);
+    // Plump (+1.5 to +2 SD) is recorded but not counted. Missing sex/weight/height -> not assessed (no flag).
+    const sex = data.sex as 'male' | 'female' | null;
+    // Height outside the table (male 90-185 / female 90-175 cm): fall back to waist > height / 2
+    // (Eslami 2023 meta-analysis, ages 2-19: pooled optimal WHtR 0.49, 0.5 recommended). No waist -> not assessed.
+    if (wfhHeightOutsideTable(sex, data.heightCm)) {
+      const flagged = whtr != null && whtr > 0.5;
+      return { flagged, basis: flagged ? ['whtr_teen_outside_table'] : [] };
+    }
+    const zone = wfhZone(sex, data.heightCm, data.weightKg);
     const flagged = zone === 'overweight' || zone === 'obese';
     return { flagged, basis: flagged ? [`wfh_${zone}`] : [] };
   }
@@ -605,31 +611,17 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
     addRule('CR-C6-1', 'U2', { th: 'ตามพยาบาล', en: 'As directed by nurse' }, 'adl');
   }
 
-  // ---- C7 memory (Cognitive Screening Spec v1.0): AD8 / Mini-Cog / MMSE ----
+  // ---- C7 memory (Cognitive Screening Spec v1.2): AD8 only, then a recommendation ----
   const cognition = assessCognition(data);
-  const c7Eligible = cognition.eligible;
   const c7Level = cognition.summary.level;
-  if (cognition.ad8SelfPositive && !cognition.minicogDone) {
-    addRule('CR-C7-0', 'U2', NONE, 'adl');
-  } else if (age >= 60 && cognition.ad8SelfComplete && !cognition.ad8SelfPositive && !cognition.minicogDone) {
-    // A reassuring self-rating never replaces the Mini-Cog (K2, G5).
-    addRule('CR-C7-0N', 'U0', NONE, 'adl');
-  }
-  if (c7Eligible && !cognition.minicogDone && !cognition.ad8SelfComplete) addAssessItem('minicog', 'adl');
-  if (cognition.minicogAbnormal || cognition.informantPositive) {
-    if (cognition.summary.mmseTotal == null) addRule('CR-C7-1', 'U2', NONE, 'adl');
-  }
-  if (c7Level === 'L2') addRule('CR-C7-2', 'U2', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'adl');
-  if (c7Level === 'L1' && cognition.educationMissing) addRule('CR-C7-3', 'U1', NONE, 'adl');
+  // Eligible but no complete AD8 yet -> ask for the 8 questions (CR-NA).
+  if (c7Level === 'not_assessed') addAssessItem('ad8_assess', 'adl');
+  // Positive AD8 -> recommend the memory clinic, which decides on any further testing.
+  if (c7Level === 'L1') addRule('CR-C7-1', 'U2', NONE, 'adl');
 
   // ---- Caregiver side (path A): outcomes only, never scores or identity (K5) ----
   const elder = data.elderSessions.map(elderOutcome);
   if (data.elderInCare === 'yes') addRule('CR-ELDER-2', 'U0', NONE, 'other');
-
-  // ---- Medical certificate / pre-study / pre-work checks ----
-  if (data.healthCertPurposes.some((p) => p !== 'none')) {
-    addRule('CR-CERT', 'U0', { th: 'เมื่อต้องใช้เอกสาร', en: 'When you need the document' }, 'preventive');
-  }
 
   // ---- C8 nursing need: assessed by clinician only ----
   if (c1Status === 'S3' || c1Status === 'S4') {
@@ -897,13 +889,13 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
         c7Level === 'not_eligible'
           ? 'ยังไม่เข้าเกณฑ์'
           : c7Level === 'not_assessed'
-            ? 'นัดทดสอบที่สถานี (Mini-Cog)'
+            ? 'ยังไม่ได้ตอบ AD8'
             : c7Level,
       levelLabelEn:
         c7Level === 'not_eligible'
           ? 'Not yet eligible'
           : c7Level === 'not_assessed'
-            ? 'Station Mini-Cog test pending'
+            ? 'AD8 not answered yet'
             : c7Level,
       redFlag: false,
     },
@@ -953,7 +945,7 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
     bmi,
     c9Level: c9.level,
     auditZone: audit.zone,
-    eligibleForCognitiveScreen: c7Eligible,
+    eligibleForCognitiveScreen: cognition.eligible,
   };
 
   return {
@@ -991,7 +983,7 @@ export const MODULE_RULES: Record<TargetedModule, string[]> = {
 /** Assessment-only items (CR-NA) that belong to each module, by plan_item_key. */
 const MODULE_ASSESS_KEYS: Record<TargetedModule, string[]> = {
   mental: [],
-  memory: ['minicog'],
+  memory: ['ad8_assess'],
   lifestyle: [],
   adl: [],
   occupational: [],

@@ -2,7 +2,6 @@
 // the C7 level (§4.1) and the caregiver-side outcome of path A.
 
 import { AD8_CUTOFF_INFORMANT, AD8_CUTOFF_SELF } from '../data/ad8Items';
-import { ABOVE_PRIMARY_LEVELS } from '../types/screening';
 import type {
   Ad8Response,
   CognitiveSummary,
@@ -17,34 +16,24 @@ export function scoreAd8(answers: Array<Ad8Response | null>): number | null {
   return answers.filter((a) => a === 'yes_change').length;
 }
 
-/** MMSE-Thai 2002 cut-off by education (IOC 3.1 C7): none <=14, primary <=17, above <=22. */
-export function isMmseAbnormal(total: number, education: ScreeningFormData['educationLevel']): boolean | null {
-  if (education == null) return null;
-  const cutoff = education === 'none' ? 14 : ABOVE_PRIMARY_LEVELS.includes(education) ? 22 : 17;
-  return total <= cutoff;
-}
-
 export interface CognitiveResult {
   summary: CognitiveSummary;
   ad8SelfComplete: boolean;
   ad8SelfPositive: boolean;
   informantPositive: boolean;
-  minicogDone: boolean;
-  minicogAbnormal: boolean;
   eligible: boolean;
-  educationMissing: boolean;
 }
 
+/**
+ * Screening only, AD8 only (decision 1 Nov 2569): a positive AD8 - self >= 2 or a
+ * relative >= 3 - is a recommendation to see the memory clinic, which does any
+ * further testing itself. Below the cut-off means "no recommendation yet", never "normal".
+ */
 export function assessCognition(data: ScreeningFormData): CognitiveResult {
   const age = data.ageYears ?? 0;
   const ad8Self = scoreAd8(data.ad8Self);
   // V12: an informant score only counts together with who answered.
   const ad8Informant = data.ad8InformantRelation ? scoreAd8(data.ad8Informant) : null;
-
-  // V1: the total is always recomputed from the components.
-  const minicogDone = data.minicogRecall != null && data.minicogClock != null;
-  const minicogTotal = minicogDone ? (data.minicogRecall ?? 0) + (data.minicogClock ?? 0) : null;
-  const minicogAbnormal = minicogTotal != null && minicogTotal <= 3;
 
   const ad8SelfPositive = ad8Self != null && ad8Self >= AD8_CUTOFF_SELF;
   const informantPositive = ad8Informant != null && ad8Informant >= AD8_CUTOFF_INFORMANT;
@@ -55,33 +44,17 @@ export function assessCognition(data: ScreeningFormData): CognitiveResult {
     data.memoryGateAnswer === 'unsure' ||
     ad8SelfPositive;
 
-  const mmseAbnormal = data.mmseTotal != null ? isMmseAbnormal(data.mmseTotal, data.educationLevel) : null;
-
   let level: CognitiveSummary['level'];
-  if (mmseAbnormal === true) level = 'L2';
-  else if (minicogAbnormal || informantPositive) level = 'L1';
-  else if (minicogDone) level = 'L0';
+  if (ad8SelfPositive || informantPositive) level = 'L1';
+  else if (ad8Self != null || ad8Informant != null) level = 'L0';
   else level = eligible ? 'not_assessed' : 'not_eligible';
 
   return {
-    summary: {
-      level,
-      ad8Self,
-      ad8Informant,
-      minicogTotal,
-      minicogWordlist: data.minicogWordlist,
-      minicogRecall: data.minicogRecall,
-      minicogClock: data.minicogClock,
-      mmseTotal: data.mmseTotal,
-      mmseAbnormal,
-    },
+    summary: { level, ad8Self, ad8Informant },
     ad8SelfComplete: ad8Self != null,
     ad8SelfPositive,
     informantPositive,
-    minicogDone,
-    minicogAbnormal,
     eligible,
-    educationMissing: data.educationLevel == null,
   };
 }
 

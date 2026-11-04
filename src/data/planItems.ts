@@ -501,23 +501,13 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
 
   // ---- "Complete the assessment" items (G1) ----
   def({
-    key: 'minicog',
+    key: 'ad8_assess',
     sv: 'SV9',
     card: 'memory',
-    name: { th: 'ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 3 นาที)', en: 'Short memory check with staff (about 3 minutes)' },
+    name: { th: 'ตอบแบบสอบถามความจำ 8 ข้อ (ประมาณ 3 นาที)', en: 'Answer the 8-question memory questionnaire (about 3 minutes)' },
     availability: 'station',
     where: STATION_WHERE,
     sensitive: true,
-  }),
-  def({
-    key: 'mmse',
-    sv: 'SV9',
-    card: 'memory',
-    name: { th: 'ประเมินความจำเพิ่มเติมโดยผู้ผ่านการอบรม', en: 'Further memory assessment by a trained examiner' },
-    availability: 'available',
-    serviceIds: ['CLN-15'],
-    sensitive: true,
-    schemeCovered: { schemes: PUBLIC_SCHEMES },
   }),
   def({
     key: 'memory_clinic',
@@ -528,15 +518,6 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
     serviceIds: ['CLN-15'],
     sensitive: true,
     schemeCovered: { schemes: PUBLIC_SCHEMES },
-  }),
-  def({
-    key: 'assess_education',
-    sv: 'SV9',
-    card: 'memory',
-    name: { th: 'แจ้งระดับการศึกษาเพิ่มเติม (ใช้แปลผลการตรวจความจำ)', en: 'Tell us your education level (used to read the memory results)' },
-    availability: 'station',
-    where: STATION_WHERE,
-    sensitive: true,
   }),
   /** Card for the caregiver, about the older person (cognitive module path A). Not part of the plan items. */
   def({

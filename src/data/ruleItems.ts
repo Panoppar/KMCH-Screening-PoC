@@ -3,7 +3,7 @@
 // same `key` coming from several rules (P8).
 
 import type { ScreeningFormData } from '../types/screening';
-import { certificateKeys, occupationalExamKeys } from './occupationItems';
+import { occupationalExamKeys } from './occupationItems';
 
 export type Organ = 'heart' | 'kidney' | 'brain' | 'lung' | 'eye' | 'foot';
 
@@ -90,13 +90,8 @@ export const RULE_ITEMS: Record<string, RuleItem[]> = {
 
   'CR-C10-DM': [{ key: 'fbs', when: (ctx) => !ctx.hasGlucose && !ctx.hasDm }],
   'CR-C10-OCC': [{ key: '*', expand: (ctx) => occupationalExamKeys(ctx.data) }],
-  'CR-CERT': [{ key: '*', expand: (ctx) => certificateKeys(ctx.data) }],
 
-  'CR-C7-0': [{ key: 'minicog' }],
-  'CR-C7-0N': [{ key: 'minicog' }],
-  'CR-C7-1': [{ key: 'mmse' }],
-  'CR-C7-2': [{ key: 'memory_clinic' }],
-  'CR-C7-3': [{ key: 'assess_education' }],
+  'CR-C7-1': [{ key: 'memory_clinic' }],
   'CR-ELDER-2': [{ key: 'caregiver_info' }],
   'CR-C10-SMK1': [{ key: 'smoking_advice' }, { key: 'quitline' }],
   'CR-C10-SMK2': [{ key: 'quit_plan' }, { key: 'quitline' }],

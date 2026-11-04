@@ -13,7 +13,7 @@ const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'sel
 /**
  * Short "basics" step for a stand-alone module test (Targeted pathway): only what
  * the module's rules need - age and sex for everyone, education for the memory
- * module (MMSE cut-off), pregnancy for vaccines / weight & sugar, plus the area
+ * module (recorded only), pregnancy for vaccines / weight & sugar, plus the area
  * (planning only) and coverage (cost wording). Everything typed here is kept if
  * the person continues to the whole-health screening.
  */

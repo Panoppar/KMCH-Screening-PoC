@@ -12,8 +12,8 @@ const AD8_PARTS: Array<[number, number]> = [
 
 /**
  * Cognitive module path B (K2): a person aged 60+ answers the AD8 about
- * themselves. The result only decides when the Mini-Cog is offered - it never
- * replaces it and never reduces a service (G5).
+ * themselves. Self >= 2 -> recommend the memory clinic; below that is "no
+ * recommendation yet", never "normal" (G5).
  */
 export function Ad8SelfStep({ part = 0 }: StepPartProps) {
   const { language } = useLanguage();

@@ -77,16 +77,11 @@ export function createDefaultFormData(): ScreeningFormData {
     occChemicalOther: '',
     occPhysical: [],
 
-    healthCertPurposes: [],
 
     elderInCare: null,
     elderSessions: [],
     ad8Self: new Array(8).fill(null),
-    minicogWordlist: null,
-    minicogRecall: null,
-    minicogClock: null,
     ad8InformantRelation: null,
     ad8Informant: new Array(8).fill(null),
-    mmseTotal: null,
   };
 }

@@ -1,7 +1,6 @@
 // Option labels for the occupational-risk and certificate questions.
 
 import type {
-  CertPurpose,
   OccChemical,
   OccIndustry,
   OccPhysical,
@@ -54,11 +53,4 @@ export const PHYSICAL_LABELS: Record<OccPhysical, Bi> = {
   heat: b('ความร้อน', 'Heat'),
   vibration: b('แรงสั่นสะเทือน', 'Vibration'),
   cold: b('ความเย็น / ห้องเย็น', 'Cold / cold rooms'),
-};
-
-export const CERT_LABELS: Record<CertPurpose, Bi> = {
-  none: b('ไม่มี', 'None'),
-  driving_license: b('ทำหรือต่อใบขับขี่', 'Making or renewing a driving licence'),
-  study: b('สมัครเรียนต่อ / ฝึกงาน / ทุนการศึกษา', 'Applying to study / internship / scholarship'),
-  job: b('สมัครงาน / ก่อนเข้าทำงาน', 'Applying for a job / starting work'),
 };

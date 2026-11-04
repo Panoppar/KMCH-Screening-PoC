@@ -30,7 +30,6 @@ function preset(overrides: Partial<ScreeningFormData>): ScreeningFormData {
     ...createDefaultFormData(),
     postalCode: '10520',
     coverageScheme: 'unknown',
-    healthCertPurposes: ['none'],
     elderInCare: 'no',
     occWorkSetting: null,
     // Demo records stand for staff-measured screenings (sheet ค), so their readings are scored.
@@ -119,11 +118,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastDbp: 96,
       barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2], // total 20
-      // Memory work-up as in the IOC vignette: Mini-Cog 2 (staff, paper) + a child's AD8.
+      // Memory screening as in the IOC vignette: a child's AD8 (AD8 only, 1 Nov 2569).
       ad8Self: ad8(1),
-      minicogWordlist: 3,
-      minicogRecall: 2,
-      minicogClock: 0,
       ad8InformantRelation: 'child',
       ad8Informant: ad8(4),
       coverageScheme: 'uc',
@@ -167,11 +163,7 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       workGateAnswer: 'not_working',
       barthelRespondent: 'relative',
       barthelItems: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1], // total 2, bed-bound
-      // Could not answer the AD8 herself; staff did a Mini-Cog (0/5) and an MMSE below the no-schooling cut-off.
-      minicogWordlist: 2,
-      minicogRecall: 0,
-      minicogClock: 0,
-      mmseTotal: 11,
+      // Could not answer the AD8 herself and no relative answered -> AD8 not assessed yet.
     }),
   },
   {
@@ -388,11 +380,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       workGateAnswer: 'not_working',
       barthelRespondent: 'relative',
       barthelItems: [0, 0, 1, 0, 1, 0, 0, 0, 1, 1], // total 4, bed-bound
-      // Case T-COG-6: Mini-Cog 5 (normal) but the daughter AD8 is 3 -> still L1 + further assessment.
+      // Case T-COG-6: the daughter's AD8 is 3 -> L1, recommend the memory clinic.
       ad8Self: ad8(1),
-      minicogWordlist: 5,
-      minicogRecall: 3,
-      minicogClock: 2,
       ad8InformantRelation: 'child',
       ad8Informant: ad8(3),
     }),
@@ -434,11 +423,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastDbp: 84,
       barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2], // total 20, social
-      // Memory screening complete and reassuring: AD8 self 0, Mini-Cog 4 -> C7 L0.
+      // Memory screening reassuring: AD8 self 0 -> C7 L0 (no recommendation yet).
       ad8Self: ad8(0),
-      minicogWordlist: 1,
-      minicogRecall: 2,
-      minicogClock: 2,
     }),
   },
   {
@@ -589,7 +575,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       educationLevel: 'upper_secondary',
       personType: 'student',
       coverageScheme: 'self',
-      healthCertPurposes: ['driving_license', 'study'],
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
       familyHxDiabetes: 'no',
@@ -664,8 +649,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
   },
   {
     id: 'self-ad8-positive',
-    labelTh: 'หญิง 68 ปี ตอบ AD8 เอง = 2 (ยังไม่มี Mini-Cog)',
-    labelEn: 'Female, 68, own AD8 = 2 (no Mini-Cog yet)',
+    labelTh: 'หญิง 68 ปี ตอบ AD8 เอง = 2 → แนะนำคลินิกความจำ',
+    labelEn: 'Female, 68, own AD8 = 2 -> memory clinic suggested',
     descriptionTh: 'เส้นทาง B: AD8 ตอบเอง ≥2 → ตรวจความจำเบื้องต้นภายใน 1 เดือน',
     descriptionEn: 'Path B: own AD8 >= 2 -> short memory check within 1 month',
     suggestedPathway: 'whole',
@@ -946,7 +931,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       educationLevel: 'upper_secondary',
       personType: 'student',
       coverageScheme: 'self',
-      healthCertPurposes: ['study', 'driving_license'],
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
       familyHxDiabetes: 'yes',
@@ -1006,9 +990,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastSbp: 126,
       lastDbp: 80,
       ad8Self: ad8(0),
-      minicogWordlist: 3,
-      minicogRecall: 3,
-      minicogClock: 2,
       vaccineHistory: [
         { key: 'cervical_cancer', status: 'done' },
         { key: 'fit_colon', status: 'never' },
@@ -1056,17 +1037,14 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastSbp: 148,
       lastDbp: 92,
       ad8Self: ad8(0),
-      minicogWordlist: 2,
-      minicogRecall: 3,
-      minicogClock: 2,
     }),
   },
   {
     id: 'home-bound-ckd',
     labelTh: 'หญิง 79 ปี ติดบ้าน โรคไตเรื้อรัง ผู้ดูแลช่วยบางเวลา',
     labelEn: 'Female, 79, home-bound with kidney disease, help only some of the time',
-    descriptionTh: 'ติดบ้าน → ฟื้นฟู + ทีมดูแลต่อเนื่อง · โรคไต → คลินิกไต · Mini-Cog 3 → ประเมินความจำเพิ่ม',
-    descriptionEn: 'Home-bound -> rehab + care team; kidney disease -> kidney clinic; Mini-Cog 3 -> further memory assessment',
+    descriptionTh: 'ติดบ้าน → ฟื้นฟู + ทีมดูแลต่อเนื่อง · โรคไต → คลินิกไต · AD8 3 → แนะนำคลินิกความจำ · ประเมินความจำเพิ่ม',
+    descriptionEn: 'Home-bound -> rehab + care team; kidney disease -> kidney clinic; AD8 3 -> memory clinic suggested',
     suggestedPathway: 'whole',
     suggestedTargetedModule: null,
     data: preset({
@@ -1102,9 +1080,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastSbp: 150,
       lastDbp: 94,
       ad8Self: ad8(3),
-      minicogWordlist: 4,
-      minicogRecall: 1,
-      minicogClock: 2,
       ad8InformantRelation: 'child',
       ad8Informant: ad8(5),
     }),
@@ -1113,8 +1088,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     id: 'self-ad8-incomplete',
     labelTh: 'ชาย 74 ปี ตอบ AD8 เองได้ 7 จาก 8 ข้อ',
     labelEn: 'Male, 74, answered only 7 of the 8 AD8 questions',
-    descriptionTh: 'ตอบไม่ครบ = ไม่ได้ประเมิน (V11) → ประเมินให้ครบด้วย Mini-Cog ภายใน 3–6 เดือน',
-    descriptionEn: 'Incomplete = not assessed (V11) -> complete with a Mini-Cog within 3-6 months',
+    descriptionTh: 'ตอบไม่ครบ = ไม่ได้ประเมิน (V11) → ขอให้ตอบ AD8 ให้ครบ ภายใน 3–6 เดือน',
+    descriptionEn: 'Incomplete = not assessed (V11) -> answer the AD8 in full within 3-6 months',
     suggestedPathway: 'whole',
     suggestedTargetedModule: null,
     data: preset({
@@ -1150,11 +1125,11 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     }),
   },
   {
-    id: 'minicog-low-education-unknown',
-    labelTh: 'หญิง 77 ปี Mini-Cog 1 (นำเข้าจากกระดาษ) ไม่ระบุระดับการศึกษา',
-    labelEn: 'Female, 77, Mini-Cog 1 (imported from paper), education not stated',
-    descriptionTh: 'C7 L1 → ประเมินความจำเพิ่ม + ขอระดับการศึกษาเพื่อแปลผล (CR-C7-3)',
-    descriptionEn: 'C7 L1 -> further memory assessment + ask education level to read the result (CR-C7-3)',
+    id: 'ad8-self-positive-77',
+    labelTh: 'หญิง 77 ปี ตอบ AD8 เอง = 3 ไม่ระบุระดับการศึกษา',
+    labelEn: 'Female, 77, own AD8 = 3, education not stated',
+    descriptionTh: 'C7 L1 → ส่งคลินิกความจำ (CR-C7-1)',
+    descriptionEn: 'C7 L1 -> memory clinic referral (CR-C7-1)',
     suggestedPathway: 'whole',
     suggestedTargetedModule: null,
     data: preset({
@@ -1188,9 +1163,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastSbp: 128,
       lastDbp: 82,
       ad8Self: ad8(3),
-      minicogWordlist: 7,
-      minicogRecall: 1,
-      minicogClock: 0,
     }),
   },
   {
@@ -1352,7 +1324,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       educationLevel: 'upper_secondary',
       personType: 'staff',
       coverageScheme: 'kmitl_group',
-      healthCertPurposes: ['none'],
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
       familyHxDiabetes: 'yes',

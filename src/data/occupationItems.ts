@@ -126,13 +126,3 @@ export function occupationalExamKeys(data: ScreeningFormData): string[] {
   if (onlyBase) keys.add('occ_exam');
   return [...keys];
 }
-
-export function certificateKeys(data: ScreeningFormData): string[] {
-  const keys: string[] = [];
-  for (const purpose of data.healthCertPurposes) {
-    if (purpose === 'driving_license') keys.push('cert_driver');
-    if (purpose === 'study') keys.push('cert_study', 'cert_cxr');
-    if (purpose === 'job') keys.push('cert_job', 'cert_cxr');
-  }
-  return [...new Set(keys)];
-}

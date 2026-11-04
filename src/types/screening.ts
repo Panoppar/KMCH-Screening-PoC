@@ -110,9 +110,6 @@ export type OccChemical =
 
 export type OccPhysical = 'noise' | 'heat' | 'vibration' | 'cold';
 
-/** Why the person may need a medical certificate / health-check result. */
-export type CertPurpose = 'none' | 'driving_license' | 'study' | 'job';
-
 /** AD8 answer: change from before because of thinking / memory, no change, or unsure. */
 export type Ad8Response = 'yes_change' | 'no_change' | 'na_dont_know';
 
@@ -303,9 +300,6 @@ export interface ScreeningFormData {
   occChemicalOther: string;
   occPhysical: OccPhysical[];
 
-  // --- Medical certificate / pre-study or pre-work check (asked of everyone) ---
-  healthCertPurposes: CertPurpose[];
-
   // --- Cognitive module (Cognitive Screening Spec v1.0) ---
   /** E1: looks after / is close to someone aged 60+. */
   elderInCare: YesNo | null;
@@ -313,14 +307,9 @@ export interface ScreeningFormData {
   elderSessions: ElderSession[];
   /** Path B: the person's own AD8 (age 60+ or memory concern), cut-off >= 2. */
   ad8Self: Array<Ad8Response | null>;
-  // Entered by staff (paper Mini-Cog / MMSE, imported by OCR) - not asked in the portal.
-  minicogWordlist: number | null;
-  minicogRecall: number | null;
-  minicogClock: number | null;
   /** Path D: AD8 answered by a relative who came along, cut-off >= 3. */
   ad8InformantRelation: ElderRelation | null;
   ad8Informant: Array<Ad8Response | null>;
-  mmseTotal: number | null;
 }
 
 export interface OnboardingState {
@@ -403,15 +392,9 @@ export interface ElderOutcome {
 
 /** Staff view of the person's own cognitive screening (paths B-E). */
 export interface CognitiveSummary {
-  level: 'not_eligible' | 'not_assessed' | 'L0' | 'L1' | 'L2';
+  level: 'not_eligible' | 'not_assessed' | 'L0' | 'L1';
   ad8Self: number | null;
   ad8Informant: number | null;
-  minicogTotal: number | null;
-  minicogWordlist: number | null;
-  minicogRecall: number | null;
-  minicogClock: number | null;
-  mmseTotal: number | null;
-  mmseAbnormal: boolean | null;
 }
 
 /** Raw colour/level of each component, kept so the patient wording can be specific. */

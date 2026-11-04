@@ -5,13 +5,10 @@ import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import { CheckboxGroup } from '../../common/CheckboxGroup';
-import { CERT_LABELS } from '../../../data/occupationLabels';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import { Button } from '../../common/Button';
 import { AreaFields } from '../shared/AreaFields';
 import { SCHEME_LABELS } from '../../../data/planItems';
-import type { CertPurpose, ChildInCare, CoverageScheme } from '../../../types/screening';
+import type { ChildInCare, CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
 
@@ -180,21 +177,6 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
 
       {part === 2 && (
         <>
-          <FormField
-            label={isTh ? 'ตอนนี้ต้องใช้ใบรับรองแพทย์หรือผลตรวจสุขภาพเพื่อเรื่องใดหรือไม่ (เลือกได้หลายข้อ)' : 'Do you need a medical certificate or health-check result for any of these? (select all)'}
-            hint={isTh ? 'เช่น ทำใบขับขี่ สมัครเรียนต่อ ฝึกงาน สมัครงาน — เพื่อแนะนำการตรวจที่ตรงกับสิ่งที่ต้องใช้' : 'For example a driving licence, study, internship or job — so we can suggest the right check'}
-          >
-            <CheckboxGroup
-              vertical
-              value={d.healthCertPurposes}
-              onChange={(v) => updateField('healthCertPurposes', withExclusiveNone<CertPurpose>(d.healthCertPurposes, v, 'none'))}
-              options={(['none', 'driving_license', 'study', 'job'] as CertPurpose[]).map((key) => ({
-                value: key,
-                label: CERT_LABELS[key][language],
-              }))}
-            />
-          </FormField>
-
           <FormField label={isTh ? 'มีเด็กอายุ 0-14 ปีที่ท่านดูแลหรือไม่' : 'Do you care for any children aged 0-14?'}>
             <RadioGroup
               name="hasChildren"
