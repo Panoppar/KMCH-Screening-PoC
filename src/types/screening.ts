@@ -49,6 +49,8 @@ export type PersonType = 'student' | 'staff' | 'general';
 export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'kmitl_group' | 'self' | 'unknown';
 export type HelpWhenSick = 'always' | 'sometimes' | 'none';
 export type SelfcareAbility = 'none_needed' | 'can' | 'cannot';
+export type SmokingProduct = 'ecig' | 'tobacco';
+export type TobaccoType = 'cigarette' | 'rolled' | 'yatang' | 'cigar' | 'pipe' | 'khilo' | 'other';
 export type SmokingStatus = 'never' | 'former' | 'current';
 
 /** `none` = the person explicitly answered "no chronic condition" (G1: an empty list means unanswered). */
@@ -263,10 +265,16 @@ export interface ScreeningFormData {
   lastHba1cPercent: number | null;
   lastSbp: number | null;
   lastDbp: number | null;
+  /** Resting heart rate from the latest check-up (beats per minute). */
+  lastHr: number | null;
 
   // --- Lifestyle: smoking + AUDIT-C (sheet ก §7) ---
   smoking: SmokingStatus | null;
   quitReady: YesNo | null;
+  /** What the person smokes (current or former smokers). */
+  smokingProducts: SmokingProduct[];
+  /** Kinds of leaf tobacco, when smokingProducts includes 'tobacco'. */
+  tobaccoTypes: TobaccoType[];
   /** AUDIT-C, 3 items, each 0-4 (sheet ก ข้อ 7.2 #1-3). */
   auditC: [number | null, number | null, number | null];
 

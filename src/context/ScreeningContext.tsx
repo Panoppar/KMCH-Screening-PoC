@@ -12,6 +12,8 @@ import { computeRequiredSteps } from '../utils/requiredSteps';
 
 interface FullState extends ScreeningState {
   carePlan: CarePlan | null;
+  /** Set while the person edits an answer opened from the review page. */
+  returnToReview: boolean;
 }
 
 type Action =
@@ -20,7 +22,7 @@ type Action =
   | { type: 'LOAD_SAMPLE'; data: ScreeningFormData }
   | { type: 'GO_NEXT' }
   | { type: 'GO_PREV' }
-  | { type: 'GO_TO_STEP'; index: number }
+  | { type: 'GO_TO_STEP'; index: number; returnToReview?: boolean }
   | { type: 'SUBMIT_SUCCESS'; carePlan: CarePlan }
   | { type: 'RESET' };
 
@@ -34,6 +36,7 @@ function initialState(): FullState {
     currentStepIndex: 0,
     submitted: false,
     carePlan: null,
+    returnToReview: false,
   };
 }
 
@@ -77,11 +80,21 @@ function reducer(state: FullState, action: Action): FullState {
       return { ...state, data: action.data, requiredSteps, currentStepIndex: 0 };
     }
     case 'GO_NEXT':
+      if (state.returnToReview) {
+        return { ...state, returnToReview: false, currentStepIndex: state.requiredSteps.length - 1 };
+      }
       return { ...state, currentStepIndex: clampIndex(state.currentStepIndex + 1, state.requiredSteps.length) };
     case 'GO_PREV':
+      if (state.returnToReview) {
+        return { ...state, returnToReview: false, currentStepIndex: state.requiredSteps.length - 1 };
+      }
       return { ...state, currentStepIndex: clampIndex(state.currentStepIndex - 1, state.requiredSteps.length) };
     case 'GO_TO_STEP':
-      return { ...state, currentStepIndex: clampIndex(action.index, state.requiredSteps.length) };
+      return {
+        ...state,
+        returnToReview: action.returnToReview ?? false,
+        currentStepIndex: clampIndex(action.index, state.requiredSteps.length),
+      };
     case 'SUBMIT_SUCCESS':
       // K5: caregiver-answered AD8 about an unregistered older person is never kept.
       return {
@@ -104,7 +117,7 @@ interface ScreeningContextValue {
   loadSample: (data: ScreeningFormData) => void;
   goNext: () => void;
   goPrev: () => void;
-  goToStep: (index: number) => void;
+  goToStep: (index: number, returnToReview?: boolean) => void;
   submitSuccess: (carePlan: CarePlan) => void;
   reset: () => void;
   currentStepId: StepId | undefined;
@@ -128,7 +141,7 @@ export function ScreeningProvider({ children }: { children: ReactNode }) {
       loadSample: (data) => dispatch({ type: 'LOAD_SAMPLE', data }),
       goNext: () => dispatch({ type: 'GO_NEXT' }),
       goPrev: () => dispatch({ type: 'GO_PREV' }),
-      goToStep: (index) => dispatch({ type: 'GO_TO_STEP', index }),
+      goToStep: (index, returnToReview) => dispatch({ type: 'GO_TO_STEP', index, returnToReview }),
       submitSuccess: (carePlan) => dispatch({ type: 'SUBMIT_SUCCESS', carePlan }),
       reset: () => dispatch({ type: 'RESET' }),
       currentStepId: state.requiredSteps[state.currentStepIndex],

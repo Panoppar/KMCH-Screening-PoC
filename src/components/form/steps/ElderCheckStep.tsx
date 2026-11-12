@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { elderBlocked } from '../../../utils/cognitive';
@@ -38,6 +39,14 @@ export function ElderCheckStep() {
   const d = state.data;
   const isTh = language === 'th';
 
+  // In the whole-health flow the yes/no question is asked together with children
+  // in care (Demographics); this page then only covers the older person.
+  const askedEarlier = state.pathway === 'whole';
+  useEffect(() => {
+    if (d.elderInCare === 'yes' && d.elderSessions.length === 0) updateField('elderSessions', [newSession()]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.elderInCare]);
+
   function setSessions(next: ElderSession[]) {
     updateField('elderSessions', next);
   }
@@ -67,6 +76,7 @@ export function ElderCheckStep() {
 
   return (
     <div>
+      {!askedEarlier && (
       <FormField label={isTh ? 'ท่านดูแลหรือใกล้ชิดผู้สูงอายุ (อายุ 60 ปีขึ้นไป) อยู่หรือไม่' : 'Do you care for, or are you close to, someone aged 60 or over?'}>
         <RadioGroup
           name="elderInCare"
@@ -82,6 +92,7 @@ export function ElderCheckStep() {
           ]}
         />
       </FormField>
+      )}
 
       {d.elderInCare === 'yes' && (
         <>

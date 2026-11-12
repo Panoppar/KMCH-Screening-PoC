@@ -7,14 +7,14 @@ import type { StepPartProps } from '../../../utils/stepParts';
 const SCALE5_TH = ['ไม่เคย', 'น้อยกว่าเดือนละครั้ง', 'เดือนละครั้ง', 'สัปดาห์ละครั้ง', 'ทุกวันหรือเกือบทุกวัน'];
 const SCALE5_EN = ['Never', 'Less than monthly', 'Monthly', 'Weekly', 'Daily or almost daily'];
 const ITEMS5_TH = [
-  '4. พบว่าเมื่อเริ่มดื่มแล้ว ไม่สามารถหยุดดื่มได้',
+  '4. ท่านมีความรู้สึกอยากดื่มแอลกอฮอล์ตลอดเวลาหรือไม่',
   '5. ไม่สามารถทำในสิ่งที่ทำได้ในเวลาปกติ เพราะการดื่ม',
   '6. ต้องดื่มทันทีในตอนเช้า เพื่อให้ร่างกายพร้อมหลังจากดื่มหนักในคืนก่อน',
   '7. รู้สึกผิดหรือเสียใจหลังจากดื่ม',
   '8. จำไม่ได้ว่าเกิดอะไรขึ้นในคืนก่อน เพราะดื่ม',
 ];
 const ITEMS5_EN = [
-  '4. Found you were not able to stop drinking once you started',
+  '4. Do you feel a constant craving for alcohol?',
   '5. Failed to do what was normally expected because of drinking',
   '6. Needed a drink in the morning after heavy drinking the night before',
   '7. Had a feeling of guilt or remorse after drinking',

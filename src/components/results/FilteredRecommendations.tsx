@@ -88,7 +88,7 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
         </div>
       </div>
       {view === 'patient' ? (
-        <PlanScreen plan={filtered} display={display} />
+        <PlanScreen plan={filtered} display={display} data={data} />
       ) : (
         <div>
           <RedFlagBanner redFlags={plan.redFlags} />

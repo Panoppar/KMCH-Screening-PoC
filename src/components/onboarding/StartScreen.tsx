@@ -71,9 +71,14 @@ export function StartScreen() {
           </ul>
 
           <div className={styles.consent}>
-            <details className={styles.consentDetails}>
+            <details className={styles.consentDetails} open>
               <summary>{s.consentMore}</summary>
-              <p className={styles.consentText}>{s.consentText}</p>
+              <p className={styles.consentText}>
+                {s.consentText}{' '}
+                <a href={s.consentUrl} target="_blank" rel="noreferrer">
+                  {s.consentUrl}
+                </a>
+              </p>
             </details>
             <label className={clsx(styles.check, consented && styles.checked)}>
               <input

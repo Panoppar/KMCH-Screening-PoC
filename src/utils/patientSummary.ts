@@ -120,6 +120,23 @@ export function buildPatientSummary(plan: CarePlan, data: ScreeningFormData): Su
   };
   rows.push({ key: 'bp', title: b('ความดันโลหิต', 'Blood pressure'), reading: bpReading, ...bp[s.bp] });
 
+  // ---- heart rate (self-reported from the latest check-up) ----
+  if (data.lastHr != null) {
+    const hr = data.lastHr;
+    const normal = hr >= 60 && hr <= 100;
+    rows.push({
+      key: 'hr',
+      title: b('อัตราการเต้นของหัวใจ', 'Heart rate'),
+      reading: `${hr} ${'bpm'}`,
+      tone: normal ? 'good' : 'watch',
+      text: normal
+        ? b('อยู่ในช่วงปกติ (60-100 ครั้ง/นาที)', 'In the normal range (60-100 bpm)')
+        : hr < 60
+          ? b('ช้ากว่าปกติ ควรให้เจ้าหน้าที่วัดซ้ำและสอบถามอาการ', 'Slower than usual; staff should re-check it')
+          : b('เร็วกว่าปกติ ควรให้เจ้าหน้าที่วัดซ้ำขณะพัก', 'Faster than usual; staff should re-check it at rest'),
+    });
+  }
+
   if (s.hasComplication) {
     rows.push({
       key: 'complication',

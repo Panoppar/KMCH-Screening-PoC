@@ -4,13 +4,17 @@ import { partCount } from './stepParts';
 /**
  * UI grouping only: which steps are shown together as one "stage" on the mission
  * map. Order and presence of steps still come from `requiredSteps` (engine).
- * Groups are contiguous in CORE_STEPS so a stage is never split by another one.
+ * Groups are contiguous in requiredSteps so a stage is never split by another one.
  * `consent` is collected on the start page and is not part of any stage.
  */
 export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
   { id: 1, steps: ['demographics'] },
   { id: 2, steps: ['history', 'caregiver', 'elder-check', 'vaccines', 'anthro'] },
-  { id: 3, steps: ['lifestyle', 'triage-gates'] },
+  // Follow-up sheets sit inside stage 3, right after the question that triggers them.
+  {
+    id: 3,
+    steps: ['lifestyle', 'audit-full', 'mood-2q', 'phq9', 'triage-gates', 'barthel-adl', 'ad8-self', 'occ-risk'],
+  },
 ];
 
 /** Follow-up ("deep dive") steps the engine may append after the core steps. */

@@ -1,14 +1,12 @@
-import { useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
 import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import { Button } from '../../common/Button';
 import { AreaFields } from '../shared/AreaFields';
 import { SCHEME_LABELS } from '../../../data/planItems';
-import type { ChildInCare, CoverageScheme } from '../../../types/screening';
+import type { CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
 
@@ -25,26 +23,6 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
   const { state, updateField } = useScreening();
   const d = state.data;
   const isTh = language === 'th';
-  const [hasChildren, setHasChildren] = useState<'yes' | 'no' | null>(
-    d.childrenInCare.length > 0 ? 'yes' : null,
-  );
-
-  function addChild() {
-    const child: ChildInCare = { id: `c-${Date.now()}`, ageYears: null };
-    updateField('childrenInCare', [...d.childrenInCare, child]);
-  }
-
-  function updateChildAge(id: string, age: number | null) {
-    updateField(
-      'childrenInCare',
-      d.childrenInCare.map((c) => (c.id === id ? { ...c, ageYears: age } : c)),
-    );
-  }
-
-  function removeChild(id: string) {
-    updateField('childrenInCare', d.childrenInCare.filter((c) => c.id !== id));
-  }
-
   return (
     <div>
       {part === 0 && (
@@ -175,45 +153,6 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
         </>
       )}
 
-      {part === 2 && (
-        <>
-          <FormField label={isTh ? 'มีเด็กอายุ 0-14 ปีที่ท่านดูแลหรือไม่' : 'Do you care for any children aged 0-14?'}>
-            <RadioGroup
-              name="hasChildren"
-              value={hasChildren}
-              onChange={(v) => {
-                setHasChildren(v);
-                if (v === 'no') updateField('childrenInCare', []);
-                if (v === 'yes' && d.childrenInCare.length === 0) addChild();
-              }}
-              options={[
-                { value: 'no', label: isTh ? 'ไม่มี' : 'No' },
-                { value: 'yes', label: isTh ? 'มี' : 'Yes' },
-              ]}
-            />
-            {hasChildren === 'yes' && d.childrenInCare.map((child, index) => (
-              <div key={child.id} className="flex-row mt-1">
-                <FormNumber
-                  label={isTh ? `อายุเด็กคนที่ ${index + 1} (ปี)` : `Child ${index + 1} age (years)`}
-                  value={child.ageYears}
-                  onChange={(v) => updateChildAge(child.id, v)}
-                  min={0}
-                  max={14}
-                  startAt={5}
-                />
-                <Button variant="ghost" size="sm" onClick={() => removeChild(child.id)}>
-                  {t.common.remove}
-                </Button>
-              </div>
-            ))}
-            {hasChildren === 'yes' && (
-              <Button variant="outline" size="sm" onClick={addChild} className="mt-2">
-                + {isTh ? 'เพิ่มเด็กอีกคน' : 'Add another child'}
-              </Button>
-            )}
-          </FormField>
-        </>
-      )}
     </div>
   );
 }

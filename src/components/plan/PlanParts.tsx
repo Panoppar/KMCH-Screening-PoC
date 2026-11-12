@@ -18,6 +18,7 @@ import type { Availability } from '../../data/planItems';
 import type { CostKind, DisplayRow, PackageDisplay } from '../../utils/carePlanDisplay';
 import type { TimeWindowCode } from '../../types/screening';
 import { toneOf, useCardCost, usePick, type Tone } from './planHelpers';
+import type { SummaryRow } from '../../utils/patientSummary';
 import styles from './Plan.module.css';
 
 /* ---------- Badges ---------- */
@@ -105,11 +106,13 @@ export interface PlanCardProps {
   tone: Tone;
   title: string;
   rows: DisplayRow[];
+  /** When to get the service (time window), shown under the title. */
+  when?: string;
   onOpen: () => void;
 }
 
 /** Whole card is a real button: icon, title and two short chips. Place, cost wording and reasons are in the detail view. */
-export function PlanCard({ icon, tone, title, rows, onOpen }: PlanCardProps) {
+export function PlanCard({ icon, tone, title, rows, when, onOpen }: PlanCardProps) {
   const { t } = useLanguage();
   const cost = useCardCost(rows);
   const primary = rows[0];
@@ -120,6 +123,12 @@ export function PlanCard({ icon, tone, title, rows, onOpen }: PlanCardProps) {
       </span>
       <span className={styles.cardBody}>
         <span className={styles.cardTitle}>{title}</span>
+        {when && (
+          <span className={styles.cardWhen}>
+            <CalendarClock size={14} aria-hidden="true" />
+            {when}
+          </span>
+        )}
         <span className={styles.badges}>
           {primary && <StatusChip availability={primary.availability} />}
           {cost && cost.kind !== 'none' && (
@@ -131,8 +140,39 @@ export function PlanCard({ icon, tone, title, rows, onOpen }: PlanCardProps) {
           {rows.length > 1 && <span className={clsx(styles.badge, styles.count)}>{t.results.plan.itemCount(rows.length)}</span>}
         </span>
       </span>
-      <ChevronRight size={20} className={styles.chev} aria-hidden="true" />
+      <span className={styles.cardMore}>
+        {t.results.plan.more}
+        <ChevronRight size={18} aria-hidden="true" />
+      </span>
     </button>
+  );
+}
+
+/** Health summary by area (sugar, blood pressure, heart rate, mood...), shown before the services. */
+export function HealthSummary({ rows }: { rows: SummaryRow[] }) {
+  const { t } = useLanguage();
+  const pick = usePick();
+  if (rows.length === 0) return null;
+  return (
+    <section className={styles.summary} aria-labelledby="plan-summary">
+      <h2 id="plan-summary" className={styles.plainHead}>
+        {t.results.plan.summaryTitle}
+      </h2>
+      <ul className={styles.summaryList}>
+        {rows.map((r) => (
+          <li key={r.key} className={clsx(styles.summaryRow, styles[`sum_${r.tone}`])}>
+            <span className={styles.summaryDot} aria-hidden="true" />
+            <span className={styles.summaryBody}>
+              <span className={styles.summaryTitle}>
+                {pick(r.title)}
+                {r.reading && <span className={styles.summaryReading}>{r.reading}</span>}
+              </span>
+              <span className={styles.summaryText}>{pick(r.text)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -172,6 +212,9 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
           </span>
         )}
       </div>
+      {pkg.reasons.length > 0 && (
+        <p className={styles.pkgBrief}>{pkg.reasons.map((r) => pick(r)).join(' · ')}</p>
+      )}
       <p className={styles.pkgFreq}>
         <Repeat size={14} aria-hidden="true" />
         {pick(pkg.frequency)}
@@ -196,8 +239,9 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
         )}
       </div>
 
-      <button type="button" className={styles.linkBtn} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className={styles.detailBtn} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {open ? p.hideItems : p.allItems}
+        <ChevronRight size={18} aria-hidden="true" className={open ? styles.chevUp : undefined} />
       </button>
       {open && (
         <div className={styles.pkgCols}>

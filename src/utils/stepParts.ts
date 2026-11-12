@@ -6,11 +6,10 @@ import type { StepId } from '../types/screening';
  * `requiredSteps`. Each step component renders only the fields of its `part`.
  */
 export const STEP_PARTS: Partial<Record<StepId, number>> = {
-  demographics: 3,
-  history: 3,
+  demographics: 2,
+  history: 4,
   anthro: 2,
   lifestyle: 2,
-  'triage-gates': 2,
   phq9: 3,
   'audit-full': 3,
   'barthel-adl': 3,

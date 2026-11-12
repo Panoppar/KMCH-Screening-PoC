@@ -1347,3 +1347,100 @@ details[open] > summary .db-chev { transform: rotate(90deg); }
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ---------- Review answers (editable) ---------- */
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.review-section {
+  border: 1px solid var(--kq-gray-200, #e4e7eb);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  background: #fff;
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.review-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.review-edit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 2px solid var(--kq-blue-700, #0b6ba8);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--kq-blue-700, #0b6ba8);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.review-edit:hover {
+  background: var(--kq-blue-50, #e8f5fd);
+}
+
+.review-section dl {
+  margin: 0.5rem 0 0;
+}
+
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--kq-gray-200, #e4e7eb);
+  font-size: 0.92rem;
+}
+
+.review-row dt {
+  color: var(--kq-gray-600, #4b5563);
+}
+
+.review-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.review-page {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.review-submit {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .review-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    align-items: start;
+  }
+
+  .review-submit {
+    align-self: flex-end;
+    width: min(360px, 100%);
+  }
+}

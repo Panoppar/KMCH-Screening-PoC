@@ -104,6 +104,15 @@ export function AnthroStep({ part = 0 }: StepPartProps) {
                 onChange={(v) => updateField('lastDbp', v)}
                 startAt={80}
               />
+              <FormNumber
+                label={isTh ? 'อัตราการเต้นของหัวใจ (ชีพจร)' : 'Heart rate (pulse)'}
+                unit={isTh ? 'ครั้ง/นาที' : 'bpm'}
+                value={d.lastHr}
+                onChange={(v) => updateField('lastHr', v)}
+                min={20}
+                max={250}
+                startAt={75}
+              />
             </div>
           </div>
         </>

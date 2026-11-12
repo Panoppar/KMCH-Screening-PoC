@@ -6,8 +6,9 @@ import { computeAuditCTotal } from './calculations';
  * Feature 4.1 "Mandatory Trigger Enforcement" + stand-alone module tests.
  *
  * Whole Health: every CORE_STEP, then the extra sheets whose gates fire
- * (2Q -> 9Q, AUDIT-C -> full AUDIT, age/ADL gate -> Barthel, memory gate -> AD8,
- * work exposure -> occupational sheet).
+ * (AUDIT-C -> full AUDIT right after lifestyle, 2Q -> 9Q right after the mood
+ * questions, then the gates -> Barthel / AD8 / occupational sheet). The elder
+ * page is only shown when the person said they care for someone aged 60+.
  *
  * Targeted (one module, for promotion - e.g. a LINE rich-menu link to the
  * memory test): consent + a short "basics" step (age, sex, area) + only that
@@ -26,9 +27,18 @@ export function computeRequiredSteps(
     return ['consent', 'module-basics', ...moduleSteps(data, targetedModule), 'review'];
   }
 
-  const steps: StepId[] = [...CORE_STEPS];
-  if (moodPositive(data)) steps.push('phq9');
-  if (auditGate(data)) steps.push('audit-full');
+  // Each follow-up sheet comes straight after the question that triggers it, so a
+  // topic (alcohol, mood, daily living, work) is finished before the next one starts.
+  const steps: StepId[] = [];
+  for (const step of CORE_STEPS) {
+    if (step === 'elder-check' && data.elderInCare !== 'yes') continue;
+    if (step === 'triage-gates') {
+      steps.push('mood-2q');
+      if (moodPositive(data)) steps.push('phq9');
+    }
+    steps.push(step);
+    if (step === 'lifestyle' && auditGate(data)) steps.push('audit-full');
+  }
   if (adlGate(data)) steps.push('barthel-adl');
   if (memoryGate(data)) steps.push('ad8-self');
   if (occGate(data)) steps.push('occ-risk');

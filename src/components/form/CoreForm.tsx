@@ -33,7 +33,8 @@ const CALM_STEPS = ['mood-2q', 'phq9'];
 /** Parts (sub-pages) of a step that deal with feelings. */
 function isCalmPage(stepId: string | undefined, part: number): boolean {
   if (!stepId) return false;
-  return CALM_STEPS.includes(stepId) || (stepId === 'triage-gates' && part === 0);
+  void part;
+  return CALM_STEPS.includes(stepId);
 }
 
 /**
@@ -48,7 +49,7 @@ function isCalmPage(stepId: string | undefined, part: number): boolean {
  * on the left (fields flow into two columns) and stage progress aside on the right.
  */
 export function CoreForm() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { state, currentStepId, goNext, goPrev } = useScreening();
   const navigate = useNavigate();
   const m = t.onboarding.mission;
@@ -97,16 +98,16 @@ export function CoreForm() {
   const pageTitle = (currentStepId && q.partTitles[currentStepId]?.[part]) || stepTitle;
 
   let chip: ReactNode;
-  if (mainStage) {
-    chip = (
-      <StageChip icon={STAGE_ICONS[mainStage.id]}>
-        {m.stageLabel(mainStage.id)} · {m.stageNames[mainStage.id - 1]}
-      </StageChip>
-    );
-  } else if (isDeep) {
+  if (isDeep) {
     chip = (
       <StageChip kind="deep" icon={<Sparkles size={18} />}>
         {m.deepTitle} · {m.deepNames[currentStepId!]}
+      </StageChip>
+    );
+  } else if (mainStage) {
+    chip = (
+      <StageChip icon={STAGE_ICONS[mainStage.id]}>
+        {m.stageLabel(mainStage.id)} · {m.stageNames[mainStage.id - 1]}
       </StageChip>
     );
   } else {
@@ -124,7 +125,7 @@ export function CoreForm() {
       return;
     }
     // Leaving the last step of a main stage earns its medal (whole-health pathway only).
-    if (whole && mainStage) {
+    if (whole && mainStage && !state.returnToReview) {
       const inStage = mainStage.steps.filter((s) => steps.includes(s));
       if (currentStepId === inStage[inStage.length - 1]) setMedal(mainStage.id);
     }
@@ -183,7 +184,9 @@ export function CoreForm() {
             <div className={styles.actions}>
               {!isConsent && <SecondaryButton onClick={next}>{q.skip}</SecondaryButton>}
               <PrimaryButton onClick={next} disabled={!canAdvance()}>
-                {t.common.next}
+                {state.returnToReview && part === parts - 1
+                  ? language === 'th' ? 'บันทึก กลับหน้าตรวจทาน' : 'Save & back to review'
+                  : t.common.next}
               </PrimaryButton>
             </div>
           )}

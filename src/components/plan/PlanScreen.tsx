@@ -3,10 +3,12 @@ import { CalendarCheck, CircleCheck, FileText, Lightbulb, ListChecks, Package, U
 import { useLanguage } from '../../i18n/LanguageContext';
 import { TIME_WINDOW_LABELS } from '../../data/serviceCatalog';
 import type { CarePlanDisplay, DisplayCard } from '../../utils/carePlanDisplay';
-import type { CarePlan } from '../../types/screening';
+import type { CarePlan, ScreeningFormData } from '../../types/screening';
+import { buildPatientSummary } from '../../utils/patientSummary';
+import { TIME_WINDOW_ORDER } from '../../types/screening';
 import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
-import { PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles, TimeGroupHeader } from './PlanParts';
+import { HealthSummary, PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles } from './PlanParts';
 import { cardIcon, toneOf, usePick } from './planHelpers';
 import styles from './Plan.module.css';
 
@@ -31,6 +33,7 @@ function ServiceLine({ card }: { card: DisplayCard }) {
 export interface PlanScreenProps {
   plan: CarePlan;
   display: CarePlanDisplay;
+  data: ScreeningFormData;
 }
 
 /**
@@ -38,7 +41,7 @@ export interface PlanScreenProps {
  * availability all come from `display` (carePlanDisplay.ts); nothing is scored here.
  * Desktop: plan on the left, services and optional programmes on the right.
  */
-export function PlanScreen({ plan, display }: PlanScreenProps) {
+export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   const { language, t } = useLanguage();
   const pick = usePick();
   const p = t.results.plan;
@@ -68,6 +71,12 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
   }, [openId]);
 
   const open = openId ? models.get(openId) : undefined;
+  const summary = useMemo(() => buildPatientSummary(plan, data), [plan, data]);
+  // One list of services, most urgent first; each card carries its own time window.
+  const orderedCards = useMemo(
+    () => [...allCards].sort((a, b) => TIME_WINDOW_ORDER.indexOf(a.window) - TIME_WINDOW_ORDER.indexOf(b.window)),
+    [allCards],
+  );
 
   const counts: [number, number, number] = [0, 0, 0];
   for (const c of allCards) {
@@ -91,6 +100,7 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
         <CalendarCheck size={16} aria-hidden="true" />
         {date}
       </p>
+      <HealthSummary rows={summary} />
       <SummaryTiles counts={counts} />
 
       {plan.hasRedFlag && (
@@ -110,27 +120,26 @@ export function PlanScreen({ plan, display }: PlanScreenProps) {
         </p>
       )}
 
-      {display.groups.map((group) => (
-        <section key={group.window} className={styles.group} aria-label={TIME_WINDOW_LABELS[group.window][language]}>
-          <TimeGroupHeader
-            window={group.window}
-            label={TIME_WINDOW_LABELS[group.window][language]}
-            count={group.cards.length}
-          />
+      {orderedCards.length > 0 && (
+        <section className={styles.group} aria-labelledby="plan-main-services">
+          <h2 id="plan-main-services" className={styles.plainHead}>
+            {p.services}
+          </h2>
           <div className={styles.cards}>
-            {group.cards.map((card) => (
+            {orderedCards.map((card) => (
               <PlanCard
                 key={card.id}
                 icon={cardIcon(card.cardKey)}
                 tone={toneOf(card.window)}
                 title={pick(card.title)}
+                when={TIME_WINDOW_LABELS[card.window][language]}
                 rows={card.rows}
                 onOpen={() => setOpenId(card.id)}
               />
             ))}
           </div>
         </section>
-      ))}
+      )}
 
       {display.elder.length > 0 && (
         <section className={styles.group} aria-label={p.elder}>

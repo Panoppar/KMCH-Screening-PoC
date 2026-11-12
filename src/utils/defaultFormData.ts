@@ -49,9 +49,12 @@ export function createDefaultFormData(): ScreeningFormData {
     lastHba1cPercent: null,
     lastSbp: null,
     lastDbp: null,
+    lastHr: null,
 
     smoking: null,
     quitReady: null,
+    smokingProducts: [],
+    tobaccoTypes: [],
     auditC: [null, null, null],
 
     mood2Q: [null, null],

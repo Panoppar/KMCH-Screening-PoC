@@ -10,6 +10,7 @@ import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../.
 import { Counter } from '../../kq/Counter';
 import { BedDouble, Bean, Brain, Eye, Footprints, Heart, Pill, Siren } from 'lucide-react';
 import { BodyMap } from '../../kq';
+import { DependentsFields } from '../shared/DependentsFields';
 
 const CHRONIC_KEYS: ChronicGroup[] = [
   'none',
@@ -34,14 +35,14 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
     none: isTh ? 'ไม่มี' : 'None of these',
     immunocompromised: isTh ? 'ภูมิคุ้มกันต่ำ (เช่น ใช้ยากดภูมิ ติดเชื้อเอชไอวี)' : 'Weak immunity (e.g. immune-suppressing drugs, HIV)',
     asplenia: isTh ? 'ไม่มีม้าม / ตัดม้ามออก' : 'No spleen / spleen removed',
-    thalassemia: isTh ? 'ธาลัสซีเมีย' : 'Thalassemia',
+    thalassemia: isTh ? 'โรคธาลัสซีเมีย (หากเป็นพาหะตอบ "ไม่มี")' : 'Thalassemia disease (if only a carrier, answer "None")',
   };
 
   return (
     <div>
       {part === 0 && (
         <>
-          <FormField label={isTh ? 'โรคประจำตัว (เลือกได้หลายข้อ)' : 'Chronic conditions (select all that apply)'}>
+          <FormField label={isTh ? 'ท่านมีโรคประจำตัว อาการ หรือ ภาวะต่อไปนี้หรือไม่ (เลือกตอบได้หลายข้อ)' : 'Do you have any of the following conditions, symptoms or states? (select all that apply)'}>
             <CheckboxGroup
               vertical
               value={d.chronicConditions}
@@ -205,6 +206,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
           </div>
         </>
       )}
+      {part === 3 && <DependentsFields />}
     </div>
   );
 }

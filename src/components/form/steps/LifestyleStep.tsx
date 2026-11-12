@@ -4,12 +4,14 @@ import type { StepPartProps } from '../../../utils/stepParts';
 import { Ban, Beer, Cigarette, CigaretteOff, Martini, Wine } from 'lucide-react';
 import { ChoiceGroup, GlassCounter, NumericChip, StandardDrinkStrip } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
-import { SMOKING_LABELS } from '../../../data/formOptionLabels';
+import { SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
+import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import type { SmokingStatus } from '../../../types/screening';
+import type { SmokingProduct, SmokingStatus, TobaccoType } from '../../../types/screening';
 
 const SMOKING_KEYS: SmokingStatus[] = ['never', 'former', 'current'];
+const TOBACCO_KEYS: TobaccoType[] = ['cigarette', 'rolled', 'yatang', 'cigar', 'pipe', 'khilo', 'other'];
 
 const FREQ_OPTIONS_TH = ['ไม่เคยดื่ม', 'เดือนละครั้งหรือน้อยกว่า', '2-4 ครั้ง/เดือน', '2-3 ครั้ง/สัปดาห์', '4 ครั้งขึ้นไป/สัปดาห์'];
 const FREQ_OPTIONS_EN = ['Never', 'Monthly or less', '2-4 times/month', '2-3 times/week', '4+ times/week'];
@@ -58,12 +60,18 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
     <div>
       {part === 0 && (
         <>
-          <FormField label={isTh ? 'บุหรี่ (รวมบุหรี่ไฟฟ้า/ยาเส้น)' : 'Smoking (incl. e-cigarettes/hand-rolled)'}>
+          <FormField label={isTh ? 'ท่านสูบบุหรี่หรือไม่ (รวมบุหรี่ไฟฟ้า)' : 'Do you smoke? (incl. e-cigarettes)'}>
             <RadioGroup
               name="smoking"
               vertical
               value={d.smoking}
-              onChange={(v) => updateField('smoking', v)}
+              onChange={(v) => {
+                updateField('smoking', v);
+                if (v === 'never') {
+                  updateField('smokingProducts', []);
+                  updateField('tobaccoTypes', []);
+                }
+              }}
               options={SMOKING_KEYS.map((key) => ({
                 value: key,
                 label: SMOKING_LABELS[key][language],
@@ -71,6 +79,33 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
               }))}
             />
           </FormField>
+
+          {(d.smoking === 'current' || d.smoking === 'former') && (
+            <FormField label={isTh ? 'ชนิดของบุหรี่ที่สูบ (เลือกได้หลายข้อ)' : 'What do/did you smoke? (select all)'}>
+              <CheckboxGroup
+                vertical
+                value={d.smokingProducts}
+                onChange={(v: SmokingProduct[]) => {
+                  updateField('smokingProducts', v);
+                  if (!v.includes('tobacco')) updateField('tobaccoTypes', []);
+                }}
+                options={[
+                  { value: 'ecig' as SmokingProduct, label: isTh ? 'บุหรี่ไฟฟ้า' : 'E-cigarette / vape' },
+                  { value: 'tobacco' as SmokingProduct, label: isTh ? 'บุหรี่ใบยา (ยาสูบจากใบยาสูบ)' : 'Leaf tobacco' },
+                ]}
+              />
+            </FormField>
+          )}
+
+          {d.smokingProducts.includes('tobacco') && (
+            <FormField label={isTh ? 'บุหรี่ใบยาเป็นชนิดใด (เลือกได้หลายข้อ)' : 'Which kind of tobacco? (select all)'}>
+              <CheckboxGroup
+                value={d.tobaccoTypes}
+                onChange={(v: TobaccoType[]) => updateField('tobaccoTypes', v)}
+                options={TOBACCO_KEYS.map((key) => ({ value: key, label: TOBACCO_LABELS[key][language] }))}
+              />
+            </FormField>
+          )}
 
           {d.smoking === 'current' && (
             <FormField label={isTh ? 'ท่านอยากเลิกหรือไม่' : 'Would you like to quit?'}>
