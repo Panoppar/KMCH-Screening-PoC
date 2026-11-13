@@ -223,6 +223,7 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
   const pick = usePick();
   const p = t.results.plan;
   const [open, setOpen] = useState(false);
+  const [booked, setBooked] = useState(false);
   const overlap = pkg.overlaps.length;
   const extra = pkg.extras.length + (pkg.moreExtras ? 1 : 0);
 
@@ -266,6 +267,16 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
           </span>
         )}
       </div>
+
+      <button
+        type="button"
+        className={clsx(styles.bookBtn, styles.pkgBook, booked && styles.bookBtnDone)}
+        disabled={booked}
+        onClick={() => setBooked(true)}
+      >
+        {booked ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
+        {booked ? p.booked : p.bookNow}
+      </button>
 
       <button type="button" className={styles.detailBtn} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {open ? p.hideItems : p.allItems}

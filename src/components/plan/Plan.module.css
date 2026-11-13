@@ -912,6 +912,12 @@
   line-height: 1.5;
 }
 
+.pkgBook {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
 .detailBtn {
   display: inline-flex;
   align-items: center;
