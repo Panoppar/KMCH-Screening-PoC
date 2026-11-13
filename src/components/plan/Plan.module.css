@@ -140,30 +140,88 @@
 
 /* Plan card */
 .card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   width: 100%;
   padding: 12px;
   border: 2px solid transparent;
   border-radius: var(--kq-radius-lg);
   background: var(--kq-surface);
   box-shadow: var(--kq-shadow-card);
-  font-family: var(--kq-font-body);
-  text-align: left;
-  color: var(--kq-ink);
-  cursor: pointer;
-  transition:
-    border-color 120ms ease-out,
-    transform 120ms ease-out;
+  transition: border-color 120ms ease-out;
 }
 
 .card:hover {
   border-color: var(--tone-solid);
 }
 
-.card:active {
+.cardOpen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--kq-font-body);
+  text-align: left;
+  color: var(--kq-ink);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.cardOpen:active {
   transform: scale(0.99);
+}
+
+.cardBook {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--kq-gray-100);
+}
+
+.cardFastest {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--kq-text-micro);
+  font-weight: 600;
+  color: var(--kq-gray-700);
+}
+
+.bookBtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--kq-tap-min, 44px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-orange-600);
+  color: var(--kq-white);
+  font-family: var(--kq-font-body);
+  font-size: var(--kq-text-small);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease-out, transform 120ms ease-out;
+}
+
+.bookBtn:hover:not(:disabled) {
+  background: var(--kq-orange-700);
+}
+
+.bookBtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.bookBtn:disabled {
+  background: var(--kq-gray-100);
+  color: var(--kq-gray-700);
+  cursor: default;
 }
 
 .cardIcon {
@@ -774,13 +832,20 @@
   border-left-width: 5px;
 }
 
-.summaryDot {
-  flex: 0 0 10px;
-  width: 10px;
-  height: 10px;
-  margin-top: 7px;
+.summaryIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
   border-radius: 50%;
   background: currentColor;
+}
+
+.summaryIcon svg {
+  color: var(--kq-surface, #fff);
 }
 
 .sum_good { border-left-color: #2e7d32; color: #2e7d32; }

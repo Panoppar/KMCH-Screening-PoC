@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   CalendarDays,
+  CalendarPlus,
   Check,
   ChevronRight,
   Hourglass,
@@ -17,7 +18,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import type { Availability } from '../../data/planItems';
 import type { CostKind, DisplayRow, PackageDisplay } from '../../utils/carePlanDisplay';
 import type { TimeWindowCode } from '../../types/screening';
-import { toneOf, useCardCost, usePick, type Tone } from './planHelpers';
+import { summaryIcon, toneOf, useCardCost, usePick, type Tone } from './planHelpers';
 import type { SummaryRow } from '../../utils/patientSummary';
 import styles from './Plan.module.css';
 
@@ -111,40 +112,65 @@ export interface PlanCardProps {
   onOpen: () => void;
 }
 
-/** Whole card is a real button: icon, title and two short chips. Place, cost wording and reasons are in the detail view. */
+/** Card body is a real button (opens the detail view); the booking footer sits
+ * outside it so "จองเลย" doesn't also trigger navigation. Place, cost wording
+ * and reasons are in the detail view. */
 export function PlanCard({ icon, tone, title, rows, when, onOpen }: PlanCardProps) {
   const { t } = useLanguage();
   const cost = useCardCost(rows);
   const primary = rows[0];
+  const [booked, setBooked] = useState(false);
+  const p = t.results.plan;
+  const fastest = primary ? p.fastestTime[primary.availability] : undefined;
   return (
-    <button type="button" className={clsx(styles.card, styles[`tone_${tone}`])} onClick={onOpen}>
-      <span className={styles.cardIcon} aria-hidden="true">
-        {icon}
-      </span>
-      <span className={styles.cardBody}>
-        <span className={styles.cardTitle}>{title}</span>
-        {when && (
-          <span className={styles.cardWhen}>
-            <CalendarClock size={14} aria-hidden="true" />
-            {when}
-          </span>
-        )}
-        <span className={styles.badges}>
-          {primary && <StatusChip availability={primary.availability} />}
-          {cost && cost.kind !== 'none' && (
-            <span className={clsx(styles.badge, styles[COST_CLASS[cost.kind]])}>
-              <Wallet size={12} aria-hidden="true" />
-              {cost.text}
+    <div className={clsx(styles.card, styles[`tone_${tone}`])}>
+      <button type="button" className={styles.cardOpen} onClick={onOpen}>
+        <span className={styles.cardIcon} aria-hidden="true">
+          {icon}
+        </span>
+        <span className={styles.cardBody}>
+          <span className={styles.cardTitle}>{title}</span>
+          {when && (
+            <span className={styles.cardWhen}>
+              <CalendarClock size={14} aria-hidden="true" />
+              {when}
             </span>
           )}
-          {rows.length > 1 && <span className={clsx(styles.badge, styles.count)}>{t.results.plan.itemCount(rows.length)}</span>}
+          <span className={styles.badges}>
+            {primary && <StatusChip availability={primary.availability} />}
+            {cost && cost.kind !== 'none' && (
+              <span className={clsx(styles.badge, styles[COST_CLASS[cost.kind]])}>
+                <Wallet size={12} aria-hidden="true" />
+                {cost.text}
+              </span>
+            )}
+            {rows.length > 1 && <span className={clsx(styles.badge, styles.count)}>{t.results.plan.itemCount(rows.length)}</span>}
+          </span>
         </span>
-      </span>
-      <span className={styles.cardMore}>
-        {t.results.plan.more}
-        <ChevronRight size={18} aria-hidden="true" />
-      </span>
-    </button>
+        <span className={styles.cardMore}>
+          {t.results.plan.more}
+          <ChevronRight size={18} aria-hidden="true" />
+        </span>
+      </button>
+
+      {fastest && (
+        <div className={styles.cardBook}>
+          <span className={styles.cardFastest}>
+            <Hourglass size={13} aria-hidden="true" />
+            {p.fastestLabel}: {fastest}
+          </span>
+          <button
+            type="button"
+            className={clsx(styles.bookBtn, booked && styles.bookBtnDone)}
+            disabled={booked}
+            onClick={() => setBooked(true)}
+          >
+            {booked ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
+            {booked ? p.booked : p.bookNow}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -161,7 +187,9 @@ export function HealthSummary({ rows }: { rows: SummaryRow[] }) {
       <ul className={styles.summaryList}>
         {rows.map((r) => (
           <li key={r.key} className={clsx(styles.summaryRow, styles[`sum_${r.tone}`])}>
-            <span className={styles.summaryDot} aria-hidden="true" />
+            <span className={styles.summaryIcon} aria-hidden="true">
+              {summaryIcon(r.key)}
+            </span>
             <span className={styles.summaryBody}>
               <span className={styles.summaryTitle}>
                 {pick(r.title)}

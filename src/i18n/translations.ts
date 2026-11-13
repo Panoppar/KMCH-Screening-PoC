@@ -226,6 +226,16 @@ export const translations = {
           package_only: 'ในโปรแกรมตรวจ',
         } as Record<string, string>,
         costAgg: { free: 'ฟรี', covered: 'ใช้สิทธิได้', hasCost: 'มีค่าใช้จ่าย', ask: 'สอบถามค่าใช้จ่าย' },
+        bookNow: 'จองเลย',
+        booked: 'จองคิวแล้ว',
+        fastestLabel: 'เร็วที่สุด',
+        fastestTime: {
+          available: 'วันนี้',
+          station: 'วันนี้ที่จุดคัดกรอง',
+          referral: 'ภายใน 3 วัน',
+          unconfirmed: 'รอยืนยันวันนัด',
+          package_only: 'เมื่อซื้อโปรแกรมตรวจ',
+        } as Record<string, string>,
       },
     },
     staff: {
@@ -458,6 +468,16 @@ export const translations = {
           package_only: 'In programmes',
         } as Record<string, string>,
         costAgg: { free: 'Free', covered: 'Coverage applies', hasCost: 'Has a cost', ask: 'Ask about cost' },
+        bookNow: 'Book now',
+        booked: 'Booked',
+        fastestLabel: 'Fastest',
+        fastestTime: {
+          available: 'Today',
+          station: 'Today, at the screening point',
+          referral: 'Within 3 days',
+          unconfirmed: 'Date to be confirmed',
+          package_only: 'Once you join a health programme',
+        } as Record<string, string>,
       },
     },
     staff: {

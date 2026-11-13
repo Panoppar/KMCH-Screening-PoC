@@ -1,17 +1,22 @@
 import type { ReactNode } from 'react';
 import {
   Accessibility,
+  Activity,
   Baby,
   Brain,
   Cigarette,
   ClipboardList,
+  Droplet,
   Factory,
   FileText,
   FlaskConical,
+  Gauge,
   Heart,
   HandHeart,
   House,
   Pill,
+  Scale,
+  Siren,
   Stethoscope,
   Syringe,
   Wine,
@@ -56,6 +61,29 @@ const CARD_ICONS: Record<CardKey, ReactNode> = {
 
 export function cardIcon(key: CardKey | undefined): ReactNode {
   return (key && CARD_ICONS[key]) || <ClipboardList size={22} />;
+}
+
+/** One icon per health-summary row (utils/patientSummary.ts `SummaryRow.key`), so each
+ * area is recognisable at a glance instead of relying on the tone colour alone. */
+const SUMMARY_ICONS: Record<string, ReactNode> = {
+  overall: <Stethoscope size={18} />,
+  glucose: <Droplet size={18} />,
+  bp: <Gauge size={18} />,
+  hr: <Activity size={18} />,
+  complication: <Siren size={18} />,
+  adl: <Accessibility size={18} />,
+  support: <HandHeart size={18} />,
+  medicines: <Pill size={18} />,
+  selfcare: <House size={18} />,
+  memory: <Brain size={18} />,
+  mood: <Heart size={18} />,
+  weight: <Scale size={18} />,
+  smoking: <Cigarette size={18} />,
+  alcohol: <Wine size={18} />,
+};
+
+export function summaryIcon(key: string): ReactNode {
+  return SUMMARY_ICONS[key] || <ClipboardList size={18} />;
 }
 
 /** One cost signal for a card that may hold several rows. */
