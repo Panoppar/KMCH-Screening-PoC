@@ -71,7 +71,8 @@ export function StartScreen() {
           </ul>
 
           <div className={styles.consent}>
-            <details className={styles.consentDetails} open>
+            <p className={styles.consentSummary}>{s.consentSummary}</p>
+            <details className={styles.consentDetails}>
               <summary>{s.consentMore}</summary>
               <p className={styles.consentText}>
                 {s.consentText}{' '}

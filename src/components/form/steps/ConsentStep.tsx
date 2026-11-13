@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { RadioGroup } from '../../common/RadioGroup';
@@ -7,16 +8,27 @@ export function ConsentStep() {
   const { language, t } = useLanguage();
   const s = t.onboarding.start;
   const { state, updateField } = useScreening();
-
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div>
-      <p>
-        {s.consentText}{' '}
-        <a href={s.consentUrl} target="_blank" rel="noreferrer">
-          {s.consentUrl}
-        </a>
-      </p>
+      <p>{s.consentSummary}</p>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((v) => !v)}
+      >
+        {expanded ? (language === 'th' ? 'ย่อข้อความ' : 'Show less') : s.consentMore}
+      </button>
+      {expanded && (
+        <p className="mt-2">
+          {s.consentText}{' '}
+          <a href={s.consentUrl} target="_blank" rel="noreferrer">
+            {s.consentUrl}
+          </a>
+        </p>
+      )}
       <RadioGroup
         name="consentGiven"
         value={state.data.consentGiven}

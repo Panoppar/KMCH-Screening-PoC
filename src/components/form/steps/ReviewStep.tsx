@@ -75,7 +75,13 @@ export function ReviewStep() {
       { label: t.fields.sex, value: d.sex ? SEX_LABELS[d.sex][language] : dash },
       { label: t.fields.educationLevel, value: EDUCATION_OPTIONS.find((o) => o.value === d.educationLevel)?.label[language] ?? dash },
       { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageScheme ? SCHEME_LABELS[d.coverageScheme][language] : dash },
-      { label: t.fields.throughContract, value: yn(d.throughContract) + (d.throughContract === 'yes' && d.employerName ? ` (${d.employerName})` : '') },
+      {
+        // throughContract='yes' means "via employer" - the question is framed as
+        // "came in on your own?", so the displayed answer is the inverse.
+        label: t.fields.throughContract,
+        value: yn(d.throughContract === 'yes' ? 'no' : d.throughContract === 'no' ? 'yes' : null) +
+          (d.throughContract === 'yes' && d.employerName ? ` (${d.employerName})` : ''),
+      },
     ],
     history: [
       {

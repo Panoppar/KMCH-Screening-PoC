@@ -8,7 +8,7 @@ import type {
   TargetedModule,
 } from '../types/screening';
 import { createDefaultFormData } from '../utils/defaultFormData';
-import { computeRequiredSteps } from '../utils/requiredSteps';
+import { computeRequiredSteps, hasRiskSignal } from '../utils/requiredSteps';
 
 interface FullState extends ScreeningState {
   carePlan: CarePlan | null;
@@ -64,15 +64,37 @@ function reducer(state: FullState, action: Action): FullState {
     }
     case 'UPDATE_FIELD': {
       const data = { ...state.data, [action.field]: action.value };
+      const currentStepId = state.requiredSteps[state.currentStepIndex];
       // Recompute the dynamic step array every time a trigger-relevant field
       // changes - this is the "real-time field changes -> requiredSteps"
       // behavior the state machine is built around.
       const requiredSteps = computeRequiredSteps(data, state.pathway, state.targetedModule);
+      // A Targeted session that just turned up a real risk signal (e.g. 2Q
+      // positive) escalates to the full Whole Health flow (computeRequiredSteps
+      // already expanded requiredSteps above); flip pathway too so the final
+      // result is the complete care plan, not filtered to the original module.
+      const escalated = state.pathway === 'targeted' && hasRiskSignal(data);
+      let nextIndex: number;
+      if (escalated) {
+        // Jumping to the current step's new position would skip every core
+        // step the short Targeted flow never asked (history, caregiver,
+        // vaccines, anthro, lifestyle...) - restart from the first real core
+        // step instead (consent is already satisfied) so the final plan
+        // isn't built on a pile of unanswered fields.
+        const demoIdx = requiredSteps.indexOf('demographics');
+        nextIndex = demoIdx >= 0 ? demoIdx : 0;
+      } else {
+        // Keep the person on the exact step they were answering even though
+        // the step array just changed shape (e.g. a trigger inserted a step).
+        const preservedIndex = currentStepId ? requiredSteps.indexOf(currentStepId) : -1;
+        nextIndex = preservedIndex >= 0 ? preservedIndex : clampIndex(state.currentStepIndex, requiredSteps.length);
+      }
       return {
         ...state,
         data,
         requiredSteps,
-        currentStepIndex: clampIndex(state.currentStepIndex, requiredSteps.length),
+        pathway: escalated ? 'whole' : state.pathway,
+        currentStepIndex: nextIndex,
       };
     }
     case 'LOAD_SAMPLE': {

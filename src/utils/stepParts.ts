@@ -1,4 +1,5 @@
-import type { StepId } from '../types/screening';
+import type { ScreeningFormData, StepId } from '../types/screening';
+import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from './vaccineEligibility';
 
 /**
  * Long steps are shown as several short pages ("parts"). A part is pure layout:
@@ -6,9 +7,9 @@ import type { StepId } from '../types/screening';
  * `requiredSteps`. Each step component renders only the fields of its `part`.
  */
 export const STEP_PARTS: Partial<Record<StepId, number>> = {
-  demographics: 2,
+  demographics: 3,
   history: 4,
-  anthro: 2,
+  anthro: 3,
   lifestyle: 2,
   phq9: 3,
   'audit-full': 3,
@@ -22,6 +23,35 @@ export interface StepPartProps {
   part?: number;
 }
 
-export function partCount(stepId: StepId | undefined): number {
+/** True when the DM/HT follow-up block (meds, 6-month follow-up, body map,
+ * complications) applies - HistoryStep gives it its own page only then,
+ * instead of combining it with vaccine-affecting conditions on one long page. */
+export function hasDmHtFollowup(data: ScreeningFormData): boolean {
+  return data.chronicConditions.includes('diabetes') || data.chronicConditions.includes('hypertension');
+}
+
+/** History's page order. Single source of truth for both HistoryStep (which
+ * block to render) and CoreForm (which title to show for that page) - the
+ * 'dmHt' page only exists when hasDmHtFollowup(data) is true. */
+export const HISTORY_SLUGS = ['chronic', 'vaccineConditions', 'dmHt', 'family', 'dependents'] as const;
+export type HistoryPartSlug = (typeof HISTORY_SLUGS)[number];
+
+export function historyPartSlugs(hasDmOrHt: boolean): HistoryPartSlug[] {
+  return hasDmOrHt ? [...HISTORY_SLUGS] : HISTORY_SLUGS.filter((s) => s !== 'dmHt');
+}
+
+/**
+ * Some steps need more pages depending on the person's own answers (an older
+ * person sees more applicable vaccines; someone with diabetes/hypertension
+ * gets an extra follow-up page) - `data` is optional only so callers that
+ * truly don't have it yet (e.g. before any answers exist) still get a sane
+ * minimum count instead of crashing.
+ */
+export function partCount(stepId: StepId | undefined, data?: ScreeningFormData): number {
+  if (stepId === 'history') return data ? (hasDmHtFollowup(data) ? 5 : 4) : 4;
+  if (stepId === 'vaccines') {
+    const n = data ? applicableVaccineKeys(data.ageYears, data.sex).length : 2;
+    return Math.max(1, Math.ceil(n / VACCINE_ITEMS_PER_PAGE));
+  }
   return (stepId && STEP_PARTS[stepId]) || 1;
 }

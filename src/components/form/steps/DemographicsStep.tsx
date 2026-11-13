@@ -117,14 +117,17 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
             />
           </FormField>
 
+          {/* Question is asked as "did you come in on your own?" for clarity, but the
+              stored field stays throughContract (yes = via employer/contract) so every
+              downstream gate (occGate, ReviewStep, mockPatients) is untouched. */}
           <FormField label={t.fields.throughContract}>
             <RadioGroup
               name="throughContract"
-              value={d.throughContract}
-              onChange={(v) => updateField('throughContract', v)}
+              value={d.throughContract === 'yes' ? 'no' : d.throughContract === 'no' ? 'yes' : null}
+              onChange={(v) => updateField('throughContract', v === 'yes' ? 'no' : 'yes')}
               options={[
-                { value: 'no', label: t.common.no },
-                { value: 'yes', label: t.common.yes },
+                { value: 'yes', label: isTh ? 'ใช่ (มาเอง)' : 'Yes, on my own' },
+                { value: 'no', label: isTh ? 'ไม่ใช่ (ผ่านนายจ้าง/คู่สัญญา)' : 'No, through my employer/contract' },
               ]}
             />
           </FormField>
@@ -139,7 +142,11 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               />
             </FormField>
           )}
+        </>
+      )}
 
+      {part === 2 && (
+        <>
           <AreaFields />
 
           <FormField label={t.fields.occupation}>
@@ -152,7 +159,6 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
           </FormField>
         </>
       )}
-
     </div>
   );
 }

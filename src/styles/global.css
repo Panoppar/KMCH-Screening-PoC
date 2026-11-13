@@ -532,6 +532,51 @@ textarea:focus {
   color: var(--success);
 }
 
+.badge svg {
+  margin-right: 0.2rem;
+}
+
+/* ---------- Staff red-flag queue ---------- */
+.redflag-card {
+  border-left: 4px solid transparent;
+}
+
+.redflag-pending {
+  border-left-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.redflag-done {
+  opacity: 0.7;
+}
+
+.redflag-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.redflag-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: var(--danger);
+  margin-top: 0.3rem;
+}
+
+.redflag-list li svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.redflag-time {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+}
+
 /* ---------- Tabs ---------- */
 .tabs {
   display: flex;

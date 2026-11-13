@@ -60,7 +60,6 @@ export function CaregiverStep() {
 
       <FormField label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly do any of these at home? (select all that apply)'}>
         <CheckboxGroup
-          vertical
           value={d.selfcareTasks}
           onChange={(v) => updateField('selfcareTasks', withExclusiveNone<SelfcareTask>(d.selfcareTasks, v, 'none'))}
           options={[

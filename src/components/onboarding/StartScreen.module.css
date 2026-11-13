@@ -87,6 +87,13 @@
   overflow-wrap: anywhere;
 }
 
+.consentSummary {
+  margin: 0;
+  font-size: var(--kq-text-small);
+  line-height: 1.5;
+  color: var(--kq-gray-700);
+}
+
 .check {
   display: flex;
   align-items: center;

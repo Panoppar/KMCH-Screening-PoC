@@ -23,10 +23,17 @@ export function computeRequiredSteps(
   pathway: Pathway | null,
   targetedModule: TargetedModule | null,
 ): StepId[] {
-  if (pathway === 'targeted' && targetedModule) {
+  if (pathway === 'targeted' && targetedModule && !hasRiskSignal(data)) {
     return ['consent', 'module-basics', ...moduleSteps(data, targetedModule), 'review'];
   }
+  // Escalation: a Targeted session that turns up a real risk signal (not just an
+  // age-based eligibility rule) continues straight into the full Whole Health
+  // flow instead of stopping at a module-only result - see ScreeningContext,
+  // which also flips `pathway` to 'whole' so the final result is unfiltered.
+  return computeWholeSteps(data);
+}
 
+function computeWholeSteps(data: ScreeningFormData): StepId[] {
   // Each follow-up sheet comes straight after the question that triggers it, so a
   // topic (alcohol, mood, daily living, work) is finished before the next one starts.
   const steps: StepId[] = [];
@@ -44,6 +51,23 @@ export function computeRequiredSteps(
   if (occGate(data)) steps.push('occ-risk');
   steps.push('review');
   return steps;
+}
+
+/**
+ * Real, self-reported risk answers only - deliberately narrower than the
+ * adl/memory/occ *eligibility* gates below, which also fire on age alone.
+ * Being 60+ picking the "lifestyle" module shouldn't force Whole Health;
+ * reporting a genuine concern should.
+ */
+export function hasRiskSignal(data: ScreeningFormData): boolean {
+  return (
+    moodPositive(data) ||
+    auditGate(data) ||
+    data.adlGateAnswer === 'yes' ||
+    data.memoryGateAnswer === 'yes' ||
+    data.memoryGateAnswer === 'unsure' ||
+    data.workGateAnswer === 'exposed'
+  );
 }
 
 function moodPositive(data: ScreeningFormData): boolean {

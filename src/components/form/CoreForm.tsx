@@ -18,7 +18,7 @@ import {
 } from '../kq';
 import { DynamicStepRenderer } from './DynamicStepRenderer';
 import { MedalScreen } from '../gamify/MedalScreen';
-import { partCount } from '../../utils/stepParts';
+import { hasDmHtFollowup, historyPartSlugs, partCount } from '../../utils/stepParts';
 import styles from './CoreForm.module.css';
 
 const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {
@@ -67,7 +67,7 @@ export function CoreForm() {
     step: currentStepId,
     part: 0,
   });
-  const parts = partCount(currentStepId);
+  const parts = partCount(currentStepId, state.data);
   const part = partState.step === currentStepId ? Math.min(partState.part, parts - 1) : 0;
   const calm = isCalmPage(currentStepId, part);
   const [medal, setMedal] = useState<1 | 2 | 3 | null>(null);
@@ -81,7 +81,7 @@ export function CoreForm() {
   const isDeep = currentStepId != null && DEEP_STEPS.includes(currentStepId);
 
   // Progress: within the stage for main steps, otherwise across all steps after consent.
-  const pagesOf = (list: string[]) => list.reduce((n, s) => n + partCount(s as StepId), 0);
+  const pagesOf = (list: string[]) => list.reduce((n, s) => n + partCount(s as StepId, state.data), 0);
   let pos: number;
   let total: number;
   if (mainStage) {
@@ -95,7 +95,15 @@ export function CoreForm() {
   }
 
   const stepTitle = currentStepId ? (t.steps[currentStepId]?.title ?? '') : '';
-  const pageTitle = (currentStepId && q.partTitles[currentStepId]?.[part]) || stepTitle;
+  // History's page order shifts depending on the person's own answers (the
+  // DM/HT follow-up page only exists for some people), so its titles are
+  // looked up by slug via the same source of truth as HistoryStep itself,
+  // not by a fixed part-number array like every other step.
+  const historyTitle =
+    currentStepId === 'history'
+      ? q.historyPartTitles[historyPartSlugs(hasDmHtFollowup(state.data))[part]]
+      : undefined;
+  const pageTitle = historyTitle || (currentStepId && q.partTitles[currentStepId]?.[part]) || stepTitle;
 
   let chip: ReactNode;
   if (isDeep) {
@@ -140,7 +148,7 @@ export function CoreForm() {
       navigate(whole ? '/mission' : '/');
     } else {
       const prev = steps[idx - 1];
-      setPartState({ step: prev, part: partCount(prev) - 1 });
+      setPartState({ step: prev, part: partCount(prev, state.data) - 1 });
       goPrev();
     }
   }

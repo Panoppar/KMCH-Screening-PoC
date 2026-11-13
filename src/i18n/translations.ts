@@ -46,6 +46,8 @@ export const translations = {
         lead: 'ตอบคำถามสั้น ๆ 3 ด่าน น้องส้มจะช่วยดูว่าควรทำอะไรต่อ',
         tiles: ['3 ด่านหลัก', 'ข้ามข้อที่ไม่ทราบได้', 'ข้อมูลเป็นความลับ'],
         language: 'ภาษา',
+        consentSummary:
+          'โรงพยาบาลเก็บและใช้ข้อมูลสุขภาพของท่านเพื่อคัดกรองและติดต่อดูแลท่านเท่านั้น ข้อมูลถูกเก็บเป็นความลับ',
         consentText:
           "โรงพยาบาลพระจอมเกล้าเจ้าคุณทหาร สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง (KMITL) มีการเก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของท่าน ประกอบด้วย Line ID ข้อมูลสุขภาพ พฤติกรรม และสุขภาวะแวดล้อม เพื่อดำเนินการ ประสานงาน รวมถึงติดต่อกรณีที่มีอันจำเป็นภายหลังการตรวจสุขภาพ ในโครงการคัดกรองสุขภาพเชิงรุก โดยใช้ฐานสัญญาและฐานความจำเป็นเพื่อประโยชน์โดยชอบด้วยกฎหมาย ทางโรงพยาบาลยืนยันว่าข้อมูลส่วนบุคคลของท่านจะถูกเก็บเป็นความลับ และไม่มีการเปิดเผยโดยปราศจากความยินยอมของท่าน เว้นแต่เป็นการเปิดเผยตามที่กฎหมายกำหนด หรือตามหน้าที่ หรือเมื่อมีข้อบ่งชี้และความจำเป็นในการวินิจฉัย รักษาโรคและฟื้นฟูสภาพของข้าพเจ้า ซึ่งกรณีที่ตรวจพบความผิดปกติ ทางโรงพยาบาลจะมีการแจ้งผลให้ท่านทราบ เพื่อเป็นการติดตามและดูแลต่อไป หากมีข้อสงสัยเกี่ยวกับการคุ้มครองข้อมูลส่วนบุคคล สามารถสืบค้นข้อมูลเพิ่มเติมและช่องทางติดต่อได้ที่เว็บไซต์",
         consentUrl: 'https://pdpa.kmitl.ac.th/',
@@ -106,12 +108,20 @@ export const translations = {
         skip: 'ไม่ทราบ / ข้าม',
         pageOf: (n: number, total: number) => `หน้า ${n}/${total}`,
         partTitles: {
-          demographics: ['เกี่ยวกับคุณ', 'สิทธิการรักษาและที่อยู่'],
-          history: ['โรคประจำตัว', 'โรคที่ต้องติดตามและภูมิคุ้มกัน', 'ครอบครัวและการใช้บริการ', 'ผู้ที่ท่านดูแล'],
-          anthro: ['น้ำหนัก ส่วนสูง', 'ค่าที่เคยตรวจ'],
+          demographics: ['เกี่ยวกับคุณ', 'สิทธิการรักษา', 'ที่อยู่และอาชีพ'],
+          anthro: ['น้ำหนัก ส่วนสูง', 'น้ำตาลที่เคยตรวจ', 'ความดันและชีพจร'],
           lifestyle: ['บุหรี่', 'เครื่องดื่มแอลกอฮอล์'],
           'triage-gates': ['คำถามคัดแยกเพิ่มเติม'],
         } as Record<string, string[]>,
+        // Keyed by HistoryPartSlug (utils/stepParts.ts) rather than a plain
+        // array, since the 'dmHt' page only exists for some people.
+        historyPartTitles: {
+          chronic: 'โรคประจำตัว',
+          vaccineConditions: 'ภาวะที่มีผลต่อวัคซีน',
+          dmHt: 'การดูแลเบาหวาน/ความดัน',
+          family: 'ครอบครัวและการใช้บริการ',
+          dependents: 'ผู้ที่ท่านดูแล',
+        } as Record<string, string>,
         progressLabel: 'ความคืบหน้า',
         hotline: 'สายด่วนสุขภาพจิต',
         hotlineHours: '24 ชม.',
@@ -148,7 +158,7 @@ export const translations = {
       gestationalWeeks: 'อายุครรภ์ (สัปดาห์)',
       educationLevel: 'ระดับการศึกษา',
       personType: 'ประเภทผู้รับบริการ',
-      throughContract: 'ท่านเข้ารับบริการผ่านนายจ้างใช่หรือไม่',
+      throughContract: 'ท่านเข้ารับบริการด้วยตนเองใช่หรือไม่',
       employerName: 'ชื่อหน่วยงาน',
       occupation: 'อาชีพ',
       subdistrict: 'ตำบล/แขวง',
@@ -270,6 +280,8 @@ export const translations = {
         lead: 'Three short stages. Nong Som will help work out what to do next.',
         tiles: ['3 main stages', 'Skip what you do not know', 'Kept confidential'],
         language: 'Language',
+        consentSummary:
+          "The hospital collects and uses your health data only to screen and follow up with you. Your data is kept confidential.",
         consentText:
           "King Mongkut's Hospital (KMCH), King Mongkut's Institute of Technology Ladkrabang (KMITL) collects, uses and discloses your personal data - Line ID, health information, behaviours and environment - to carry out, coordinate and contact you when necessary after your health check, under the Proactive Health Screening project, on the legal bases of contract and legitimate interest. The hospital confirms your personal data will be kept confidential and will not be disclosed without your consent, except where required by law or duty, or where there is a clinical indication and need for your diagnosis, treatment and rehabilitation. If an abnormality is found, the hospital will inform you for follow-up and care. For questions about personal data protection, find more information and contact channels at",
         consentUrl: 'https://pdpa.kmitl.ac.th/',
@@ -330,12 +342,18 @@ export const translations = {
         skip: 'Not sure / Skip',
         pageOf: (n: number, total: number) => `Page ${n}/${total}`,
         partTitles: {
-          demographics: ['About you', 'Coverage and address'],
-          history: ['Chronic conditions', 'Follow-up conditions and immunity', 'Family and care use', 'People in your care'],
-          anthro: ['Weight and height', 'Previous readings'],
+          demographics: ['About you', 'Health coverage', 'Address and occupation'],
+          anthro: ['Weight and height', 'Blood sugar readings', 'Blood pressure & pulse'],
           lifestyle: ['Smoking', 'Alcohol'],
           'triage-gates': ['Extra screening questions'],
         } as Record<string, string[]>,
+        historyPartTitles: {
+          chronic: 'Chronic conditions',
+          vaccineConditions: 'Conditions affecting vaccines',
+          dmHt: 'Diabetes/hypertension follow-up',
+          family: 'Family and care use',
+          dependents: 'People in your care',
+        } as Record<string, string>,
         progressLabel: 'Progress',
         hotline: 'Mental health hotline',
         hotlineHours: '24 hrs',
@@ -372,7 +390,7 @@ export const translations = {
       gestationalWeeks: 'Gestational age (weeks)',
       educationLevel: 'Education level',
       personType: 'Person type',
-      throughContract: 'Are you using this service through your employer?',
+      throughContract: 'Did you come in on your own?',
       employerName: 'Employer / organization name',
       occupation: 'Occupation',
       subdistrict: 'Sub-district',

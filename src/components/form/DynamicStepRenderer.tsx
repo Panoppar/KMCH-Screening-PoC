@@ -36,7 +36,7 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
     case 'elder-check':
       return <ElderCheckStep />;
     case 'vaccines':
-      return <VaccinesStep />;
+      return <VaccinesStep part={part} />;
     case 'anthro':
       return <AnthroStep part={part} />;
     case 'lifestyle':

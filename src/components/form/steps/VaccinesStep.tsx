@@ -16,19 +16,8 @@ import { CollectibleCard, CollectionMeter, InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { VaccineScreeningKey } from '../../../types/screening';
-
-/** Feature 3: age/sex-specific rows (e.g. cervical screening) only render
- * for the people they actually apply to, instead of showing N/A clutter. */
-function applicableKeys(ageYears: number | null, sex: string | null): VaccineScreeningKey[] {
-  const keys: VaccineScreeningKey[] = ['influenza', 'td_tdap'];
-  if ((ageYears ?? 0) <= 45) keys.push('hpv', 'hepb');
-  if ((ageYears ?? 0) >= 50) keys.push('pneumococcal', 'shingles');
-  if (sex === 'female' && (ageYears ?? 0) >= 30 && (ageYears ?? 0) <= 59) keys.push('cervical_cancer');
-  if ((ageYears ?? 0) >= 50 && (ageYears ?? 0) <= 70) keys.push('fit_colon');
-  if ((ageYears ?? 0) >= 40) keys.push('oral_screening');
-  if ((ageYears ?? 0) >= 35) keys.push('annual_dm_ht');
-  return keys;
-}
+import type { StepPartProps } from '../../../utils/stepParts';
+import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from '../../../utils/vaccineEligibility';
 
 const VACCINE_KEYS: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'pneumococcal', 'shingles', 'hpv', 'hepb'];
 
@@ -52,12 +41,15 @@ function doneLabel(key: VaccineScreeningKey, isTh: boolean): string {
   return isTh ? 'เคยตรวจแล้ว' : 'Had it';
 }
 
-export function VaccinesStep() {
+export function VaccinesStep({ part = 0 }: StepPartProps) {
   const { language, t } = useLanguage();
   const { state, updateField } = useScreening();
   const d = state.data;
   const isTh = language === 'th';
-  const keys = applicableKeys(d.ageYears, d.sex);
+  const allKeys = applicableVaccineKeys(d.ageYears, d.sex);
+  // Paginated so an older person's longer list (6-7 items) doesn't turn into
+  // one very long scrolling page - see partCount() in utils/stepParts.ts.
+  const pageKeys = allKeys.slice(part * VACCINE_ITEMS_PER_PAGE, (part + 1) * VACCINE_ITEMS_PER_PAGE);
 
   function getStatus(key: VaccineScreeningKey) {
     return d.vaccineHistory.find((v) => v.key === key)?.status ?? 'unknown';
@@ -68,7 +60,8 @@ export function VaccinesStep() {
     updateField('vaccineHistory', [...existing, { key, status }]);
   }
 
-  const done = keys.filter((k) => getStatus(k) === 'done').length;
+  // The "collected" meter always reflects the whole list, even on page 1 of 2.
+  const done = allKeys.filter((k) => getStatus(k) === 'done').length;
 
   return (
     <div>
@@ -77,11 +70,11 @@ export function VaccinesStep() {
           <InfoRow title={isTh ? 'ตอบตามที่ทราบ' : 'Answer as best you know'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
             {isTh ? 'รายการนี้ปรับตามอายุและเพศของท่าน' : 'This list adapts to your age and sex'}
           </InfoRow>
-          <CollectionMeter done={done} total={keys.length} label={isTh ? 'ทำแล้ว' : 'Done'} />
+          <CollectionMeter done={done} total={allKeys.length} label={isTh ? 'ทำแล้ว' : 'Done'} />
         </div>
       </div>
       <div className="collect-grid stack">
-        {keys.map((key) => (
+        {pageKeys.map((key) => (
           <CollectibleCard
             key={key}
             icon={ICONS[key]}
