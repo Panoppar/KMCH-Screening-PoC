@@ -4,11 +4,12 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { TIME_WINDOW_LABELS } from '../../data/serviceCatalog';
 import type { CarePlanDisplay, DisplayCard } from '../../utils/carePlanDisplay';
 import type { CarePlan, ScreeningFormData } from '../../types/screening';
-import { buildPatientSummary } from '../../utils/patientSummary';
+import { toHealthStatus } from '../../utils/toHealthStatus';
+import { HealthStatusPanel } from '../results/status/HealthStatusPanel';
 import { TIME_WINDOW_ORDER } from '../../types/screening';
 import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
-import { HealthSummary, PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles } from './PlanParts';
+import { PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles } from './PlanParts';
 import { cardIcon, toneOf, usePick } from './planHelpers';
 import styles from './Plan.module.css';
 
@@ -71,7 +72,10 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   }, [openId]);
 
   const open = openId ? models.get(openId) : undefined;
-  const summary = useMemo(() => buildPatientSummary(plan, data), [plan, data]);
+  const healthStatus = useMemo(
+    () => toHealthStatus(plan, data, { language, assessedAt: new Date(plan.generatedAt) }),
+    [plan, data, language],
+  );
   // One list of services, most urgent first; each card carries its own time window.
   const orderedCards = useMemo(
     () => [...allCards].sort((a, b) => TIME_WINDOW_ORDER.indexOf(a.window) - TIME_WINDOW_ORDER.indexOf(b.window)),
@@ -100,7 +104,7 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
         <CalendarCheck size={16} aria-hidden="true" />
         {date}
       </p>
-      <HealthSummary rows={summary} />
+      <HealthStatusPanel data={healthStatus} />
       <SummaryTiles counts={counts} />
 
       {plan.hasRedFlag && (
