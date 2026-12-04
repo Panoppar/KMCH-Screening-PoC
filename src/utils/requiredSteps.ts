@@ -7,8 +7,10 @@ import { computeAuditCTotal } from './calculations';
  *
  * Whole Health: every CORE_STEP, then the extra sheets whose gates fire
  * (AUDIT-C -> full AUDIT right after lifestyle, 2Q -> 9Q right after the mood
- * questions, then the gates -> Barthel / AD8 / occupational sheet). The elder
- * page is only shown when the person said they care for someone aged 60+.
+ * questions, then the gates -> Barthel / AD8 / occupational sheet). Questions
+ * about other people come last: the "people in your care" page after all core
+ * questions about the person, and the elder page (only when they care for
+ * someone aged 60+) after the person's own follow-up sheets.
  *
  * Targeted (one module, for promotion - e.g. a LINE rich-menu link to the
  * memory test): consent + a short "basics" step (age, sex, area) + only that
@@ -38,7 +40,6 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
   // topic (alcohol, mood, daily living, work) is finished before the next one starts.
   const steps: StepId[] = [];
   for (const step of CORE_STEPS) {
-    if (step === 'elder-check' && data.elderInCare !== 'yes') continue;
     if (step === 'triage-gates') {
       steps.push('mood-2q');
       if (moodPositive(data)) steps.push('phq9');
@@ -49,6 +50,8 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
   if (adlGate(data)) steps.push('barthel-adl');
   if (memoryGate(data)) steps.push('ad8-self');
   if (occGate(data)) steps.push('occ-risk');
+  // About the older person in their care, not the person - kept last.
+  if (data.elderInCare === 'yes') steps.push('elder-check');
   steps.push('review');
   return steps;
 }
@@ -100,9 +103,9 @@ export function moduleSteps(data: ScreeningFormData, module: TargetedModule): St
       // 2Q first; 9Q only when 2Q is positive (IOC §3.4).
       return moodPositive(data) ? ['mood-2q', 'phq9'] : ['mood-2q'];
     case 'memory':
-      // Path A (caregiver answers for an older person) for everyone; path B (own AD8)
-      // from age 60 or when the basics step reports a memory concern.
-      return memoryGate(data) ? ['elder-check', 'ad8-self'] : ['elder-check'];
+      // Path B (own AD8) first, from age 60 or when the basics step reports a memory
+      // concern; path A (caregiver answers for an older person) last, for everyone.
+      return memoryGate(data) ? ['ad8-self', 'elder-check'] : ['elder-check'];
     case 'lifestyle':
       return auditGate(data) ? ['lifestyle', 'audit-full'] : ['lifestyle'];
     case 'adl':

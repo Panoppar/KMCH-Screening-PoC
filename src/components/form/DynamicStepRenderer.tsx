@@ -13,6 +13,7 @@ import { BarthelAdlStep } from './steps/BarthelAdlStep';
 import { ElderCheckStep } from './steps/ElderCheckStep';
 import { Ad8SelfStep } from './steps/Ad8SelfStep';
 import { OccRiskStep } from './steps/OccRiskStep';
+import { DependentsFields } from './shared/DependentsFields';
 import { ReviewStep } from './steps/ReviewStep';
 import { ModuleBasicsStep } from './steps/ModuleBasicsStep';
 import { Mood2QStep } from './steps/Mood2QStep';
@@ -53,6 +54,8 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <Ad8SelfStep part={part} />;
     case 'occ-risk':
       return <OccRiskStep part={part} />;
+    case 'dependents':
+      return <DependentsFields />;
     case 'module-basics':
       return <ModuleBasicsStep />;
     case 'mood-2q':

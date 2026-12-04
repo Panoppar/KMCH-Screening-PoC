@@ -10,7 +10,6 @@ import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../.
 import { Counter } from '../../kq/Counter';
 import { BedDouble, Bean, Brain, Eye, Footprints, Heart, Pill, Siren } from 'lucide-react';
 import { BodyMap } from '../../kq';
-import { DependentsFields } from '../shared/DependentsFields';
 
 const CHRONIC_KEYS: ChronicGroup[] = [
   'none',
@@ -204,7 +203,6 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
         </>
       )}
 
-      {slug === 'dependents' && <DependentsFields />}
     </div>
   );
 }

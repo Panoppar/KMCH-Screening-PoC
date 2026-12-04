@@ -23,7 +23,7 @@ export function Ad8SelfStep({ part = 0 }: StepPartProps) {
   return (
     <div>
       {part === 0 && (
-        <InfoRow title={isTh ? 'ตอบจากความรู้สึกของท่านเอง' : 'Answer for yourself'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
+        <InfoRow title={isTh ? 'เรื่องของตัวท่านเอง · ตอบจากความรู้สึกของท่าน' : 'About you · answer for yourself'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
           {isTh
             ? 'หากมีญาติหรือผู้ดูแลที่ใกล้ชิด ให้เขาช่วยตอบแทนได้ที่จุดคัดกรอง ผลนี้ใช้เพื่อนัดตรวจความจำกับเจ้าหน้าที่ ไม่ใช่การวินิจฉัย'
             : 'A close relative can also answer at the screening point. The result only helps schedule a memory check with staff; it is not a diagnosis.'}

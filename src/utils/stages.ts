@@ -9,11 +9,12 @@ import { partCount } from './stepParts';
  */
 export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
   { id: 1, steps: ['demographics'] },
-  { id: 2, steps: ['history', 'caregiver', 'elder-check', 'vaccines', 'anthro'] },
+  { id: 2, steps: ['history', 'caregiver', 'vaccines', 'anthro'] },
   // Follow-up sheets sit inside stage 3, right after the question that triggers them.
   {
     id: 3,
-    steps: ['lifestyle', 'audit-full', 'mood-2q', 'phq9', 'triage-gates', 'barthel-adl', 'ad8-self', 'occ-risk'],
+    // 'dependents' and 'elder-check' are about other people, so they close the stage.
+    steps: ['lifestyle', 'audit-full', 'mood-2q', 'phq9', 'triage-gates', 'dependents', 'barthel-adl', 'ad8-self', 'occ-risk', 'elder-check'],
   },
 ];
 

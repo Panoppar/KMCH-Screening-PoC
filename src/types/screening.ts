@@ -173,6 +173,7 @@ export type StepId =
   | 'history'
   | 'caregiver'
   | 'elder-check'
+  | 'dependents'
   | 'module-basics'
   | 'mood-2q'
   | 'vaccines'
@@ -192,11 +193,13 @@ export const CORE_STEPS: StepId[] = [
   'demographics',
   'history',
   'caregiver',
-  'elder-check',
   'vaccines',
   'anthro',
   'lifestyle',
   'triage-gates',
+  // Questions about other people (children / older people in the person's care)
+  // come last, after every question about the person themselves.
+  'dependents',
 ];
 
 export interface ScreeningFormData {

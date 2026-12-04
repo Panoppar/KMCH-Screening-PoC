@@ -8,7 +8,7 @@ import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from './vaccineEligibil
  */
 export const STEP_PARTS: Partial<Record<StepId, number>> = {
   demographics: 3,
-  history: 4,
+  history: 3,
   anthro: 3,
   lifestyle: 2,
   phq9: 3,
@@ -33,7 +33,7 @@ export function hasDmHtFollowup(data: ScreeningFormData): boolean {
 /** History's page order. Single source of truth for both HistoryStep (which
  * block to render) and CoreForm (which title to show for that page) - the
  * 'dmHt' page only exists when hasDmHtFollowup(data) is true. */
-export const HISTORY_SLUGS = ['chronic', 'vaccineConditions', 'dmHt', 'family', 'dependents'] as const;
+export const HISTORY_SLUGS = ['chronic', 'vaccineConditions', 'dmHt', 'family'] as const;
 export type HistoryPartSlug = (typeof HISTORY_SLUGS)[number];
 
 export function historyPartSlugs(hasDmOrHt: boolean): HistoryPartSlug[] {
@@ -48,7 +48,7 @@ export function historyPartSlugs(hasDmOrHt: boolean): HistoryPartSlug[] {
  * minimum count instead of crashing.
  */
 export function partCount(stepId: StepId | undefined, data?: ScreeningFormData): number {
-  if (stepId === 'history') return data ? (hasDmHtFollowup(data) ? 5 : 4) : 4;
+  if (stepId === 'history') return data ? (hasDmHtFollowup(data) ? 4 : 3) : 3;
   if (stepId === 'vaccines') {
     const n = data ? applicableVaccineKeys(data.ageYears, data.sex).length : 2;
     return Math.max(1, Math.ceil(n / VACCINE_ITEMS_PER_PAGE));

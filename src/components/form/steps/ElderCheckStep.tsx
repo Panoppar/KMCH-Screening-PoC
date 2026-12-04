@@ -40,7 +40,7 @@ export function ElderCheckStep() {
   const isTh = language === 'th';
 
   // In the whole-health flow the yes/no question is asked together with children
-  // in care (Demographics); this page then only covers the older person.
+  // in care (the 'dependents' step); this page then only covers the older person.
   const askedEarlier = state.pathway === 'whole';
   useEffect(() => {
     if (d.elderInCare === 'yes' && d.elderSessions.length === 0) updateField('elderSessions', [newSession()]);
@@ -76,6 +76,11 @@ export function ElderCheckStep() {
 
   return (
     <div>
+      <Alert variant="info" title={isTh ? 'หน้านี้ถามเรื่องผู้สูงอายุที่ท่านดูแล ไม่ใช่ตัวท่าน' : 'This page is about the older person you care for, not you'}>
+        {isTh
+          ? 'ตอบตามที่ท่านสังเกตเห็นในตัวผู้สูงอายุ'
+          : 'Answer from what you have noticed in the older person.'}
+      </Alert>
       {!askedEarlier && (
       <FormField label={isTh ? 'ท่านดูแลหรือใกล้ชิดผู้สูงอายุ (อายุ 60 ปีขึ้นไป) อยู่หรือไม่' : 'Do you care for, or are you close to, someone aged 60 or over?'}>
         <RadioGroup

@@ -90,6 +90,8 @@ export function ReviewStep() {
       },
       { label: isTh ? 'ธาลัสซีเมีย' : 'Thalassemia', value: d.vaccineAffectingConditions.includes('thalassemia') ? t.common.yes : none },
       { label: isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications', value: num(d.medCount, isTh ? 'รายการ' : 'items') },
+    ],
+    dependents: [
       {
         label: isTh ? 'เด็ก 0-14 ปีที่ดูแล' : 'Children 0-14 in care',
         value: d.childrenInCare.length ? `${d.childrenInCare.length} ${isTh ? 'คน' : ''}`.trim() : none,
