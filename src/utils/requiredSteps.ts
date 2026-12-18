@@ -53,7 +53,6 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
   // (IOC agreement 9), so they are asked after Barthel instead of to everyone.
   if (careGate(data)) steps.push('caregiver');
   if (memoryGate(data)) steps.push('ad8-self');
-  if (occGate(data)) steps.push('occ-risk');
   // About the older person in their care, not the person - kept last.
   if (data.elderInCare === 'yes') steps.push('elder-check');
   steps.push('review');
@@ -105,10 +104,6 @@ function memoryGate(data: ScreeningFormData): boolean {
 /** Who the caregiver / self-care questions apply to - mirrors `needsCare` in the care plan engine. */
 function careGate(data: ScreeningFormData): boolean {
   return adlGate(data) || data.chronicConditions.some((c) => c !== 'none');
-}
-
-function occGate(data: ScreeningFormData): boolean {
-  return data.workGateAnswer === 'exposed' || data.throughContract === 'yes';
 }
 
 /** Questions of each stand-alone module, after consent + basics. */

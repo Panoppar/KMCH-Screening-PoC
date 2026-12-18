@@ -145,7 +145,7 @@ export const translations = {
       'ad8-self': { title: 'แบบสอบถามความจำ (ตอบเอง)' },
       'module-basics': { title: 'ข้อมูลเบื้องต้น' },
       'mood-2q': { title: 'อารมณ์ใน 2 สัปดาห์ที่ผ่านมา (2Q)' },
-      'occ-risk': { title: 'ปัจจัยเสี่ยงจากงาน' },
+      'occ-risk': { title: 'งานของท่าน' },
       review: { title: 'ตรวจทานและส่งแบบคัดกรอง' },
     },
     fields: {
@@ -385,7 +385,7 @@ export const translations = {
       'ad8-self': { title: 'Memory questionnaire (about yourself)' },
       'module-basics': { title: 'A few basics' },
       'mood-2q': { title: 'Mood in the last 2 weeks (2Q)' },
-      'occ-risk': { title: 'Occupational risk factors' },
+      'occ-risk': { title: 'Your work' },
       review: { title: 'Review & submit' },
     },
     fields: {

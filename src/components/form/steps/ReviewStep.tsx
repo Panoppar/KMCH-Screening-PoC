@@ -124,6 +124,8 @@ export function ReviewStep() {
     'triage-gates': [
       { label: isTh ? 'ต้องมีคนช่วยกิจวัตร' : 'Needs help with daily tasks', value: yn(d.adlGateAnswer) },
       { label: isTh ? 'ความจำแย่ลง' : 'Memory getting worse', value: yn(d.memoryGateAnswer) },
+    ],
+    'occ-risk': [
       {
         label: isTh ? 'สิ่งที่เจอในงาน' : 'Work exposure',
         value:

@@ -48,6 +48,11 @@ export function historyPartSlugs(hasDmOrHt: boolean): HistoryPartSlug[] {
  */
 export function partCount(stepId: StepId | undefined, data?: ScreeningFormData): number {
   if (stepId === 'history') return data ? (hasDmHtFollowup(data) ? 4 : 3) : 3;
+  if (stepId === 'occ-risk') {
+    // Everyone answers the hazard question; job details only when exposed or via a contract.
+    if (!data) return 1;
+    return data.workGateAnswer === 'exposed' || data.throughContract === 'yes' ? 3 : 1;
+  }
   if (stepId === 'vaccines') {
     const n = data ? applicableVaccineKeys(data.ageYears, data.sex).length : 2;
     return Math.max(1, Math.ceil(n / VACCINE_ITEMS_PER_PAGE));

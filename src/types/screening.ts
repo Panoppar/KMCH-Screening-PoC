@@ -178,6 +178,8 @@ export const CORE_STEPS: StepId[] = [
   'anthro',
   'lifestyle',
   'triage-gates',
+  // Work is asked once, here: one hazard question for everyone, details only when exposed.
+  'occ-risk',
   // Questions about other people (children / older people in the person's care)
   // come last, after every question about the person themselves.
   'dependents',
