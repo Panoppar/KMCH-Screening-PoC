@@ -51,7 +51,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
           </FormField>
 
           {d.sex === 'female' && (
-            <FormField label={t.fields.pregnant}>
+            <FormField required label={t.fields.pregnant}>
               <RadioGroup
                 name="pregnant"
                 value={d.pregnant}
@@ -75,7 +75,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
             />
           )}
 
-          <FormField label={t.fields.personType}>
+          <FormField required label={t.fields.personType}>
             <RadioGroup
               name="personType"
               value={d.personType}
@@ -92,7 +92,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
 
       {part === 1 && (
         <>
-          <FormField
+          <FormField required
             label={isTh ? 'สิทธิการรักษาของท่าน (เลือกได้มากกว่า 1)' : 'Your health coverage (choose all that apply)'}
             hint={isTh ? 'ใช้บอกค่าใช้จ่ายในแผนดูแลสุขภาพเท่านั้น ไม่มีผลต่อการประเมินความเสี่ยง' : 'Used only to explain costs in your plan; it does not change your risk assessment'}
           >
@@ -110,7 +110,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
           {/* Question is asked as "did you come in on your own?" for clarity, but the
               stored field stays throughContract (yes = via employer/contract) so every
               downstream gate (occGate, ReviewStep, mockPatients) is untouched. */}
-          <FormField label={t.fields.throughContract}>
+          <FormField required label={t.fields.throughContract}>
             <RadioGroup
               name="throughContract"
               value={d.throughContract === 'yes' ? 'no' : d.throughContract === 'no' ? 'yes' : null}

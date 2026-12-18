@@ -109,7 +109,7 @@ const BARTHEL_ITEMS: BarthelItemDef[] = [
   },
 ];
 
-const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+export const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
 
 export function BarthelAdlStep({ part = 0 }: StepPartProps) {
   const { language, t } = useLanguage();
@@ -126,7 +126,7 @@ export function BarthelAdlStep({ part = 0 }: StepPartProps) {
   return (
     <div>
       {BARTHEL_ITEMS.map((item, i) => BARTHEL_PARTS[part].includes(i) && (
-        <FormField key={i} label={isTh ? item.th : item.en}>
+        <FormField required key={i} label={isTh ? item.th : item.en}>
           <RadioGroup
             name={`barthel-${i}`}
             value={d.barthelItems[i] < 0 ? null : String(d.barthelItems[i])}

@@ -43,7 +43,7 @@ export function Ad8Questions({ name, answers, onChange, about = 'self', range }:
         </InfoRow>
       )}
       {AD8_ITEMS.map((item, i) => (!range || (i >= range[0] && i < range[1])) && (
-        <FormField key={item.id} label={`${i + 1}. ${isTh ? item.text.th : item.text.en}`}>
+        <FormField required key={item.id} label={`${i + 1}. ${isTh ? item.text.th : item.text.en}`}>
           <RadioGroup
             name={`${name}-${i}`}
             value={answers[i]}

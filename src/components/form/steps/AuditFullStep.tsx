@@ -32,7 +32,7 @@ const ITEMS3_EN = [
   "10. Has a relative, friend, doctor, or health worker been concerned about your drinking or suggested you cut down",
 ];
 
-const AUDIT_PARTS = [[0, 1, 2], [3, 4], [5, 6]];
+export const AUDIT_PARTS = [[0, 1, 2], [3, 4], [5, 6]];
 
 export function AuditFullStep({ part = 0 }: StepPartProps) {
   const { language } = useLanguage();
@@ -64,7 +64,7 @@ export function AuditFullStep({ part = 0 }: StepPartProps) {
           label: sLabel,
         }));
         return (
-          <FormField key={itemIndex} label={label}>
+          <FormField required key={itemIndex} label={label}>
             <LevelScale
               levels={levels}
               value={d.auditFull[itemIndex] < 0 ? null : d.auditFull[itemIndex]}

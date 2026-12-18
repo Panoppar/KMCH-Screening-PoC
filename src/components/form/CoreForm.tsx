@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
-import { Check, ClipboardList, Footprints, HeartPulse, Sparkles, User } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardList, Footprints, HeartPulse, Sparkles, User } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
 import { computeStages, DEEP_STEPS, MAIN_STAGES } from '../../utils/stages';
@@ -19,6 +19,7 @@ import {
 import { DynamicStepRenderer } from './DynamicStepRenderer';
 import { MedalScreen } from '../gamify/MedalScreen';
 import { hasDmHtFollowup, historyPartSlugs, partCount } from '../../utils/stepParts';
+import { missingAnswers } from '../../utils/requiredAnswers';
 import styles from './CoreForm.module.css';
 
 const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {
@@ -122,9 +123,12 @@ export function CoreForm() {
     chip = <StageChip icon={<ClipboardList size={18} />}>{stepTitle}</StageChip>;
   }
 
+  // Required questions on this page that still have no answer (Next stays off until empty).
+  const missing = isConsent ? [] : missingAnswers(currentStepId, part, state.data, state.targetedModule, language);
+
   function canAdvance(): boolean {
     if (isConsent) return state.data.consentGiven === 'yes';
-    return true;
+    return missing.length === 0;
   }
 
   function next() {
@@ -167,11 +171,8 @@ export function CoreForm() {
 
   return (
     <ScreenShell calm={calm}>
-      <TopBar
-        backLabel={t.common.back}
-        onBack={isConsent ? undefined : back}
-        stage={chip}
-      />
+      {/* Back sits beside Next at the bottom; the review page has no bottom bar, so it keeps the top one. */}
+      <TopBar backLabel={t.common.back} onBack={isReview ? back : undefined} stage={chip} hideBack={!isReview} />
 
       <div className={clsx(styles.layout, whole && styles.withAside)}>
         <div className={styles.main}>
@@ -190,7 +191,17 @@ export function CoreForm() {
 
           {!isReview && (
             <div className={styles.actions}>
-              {!isConsent && <SecondaryButton onClick={next}>{q.skip}</SecondaryButton>}
+              {missing.length > 0 && (
+                <p className={styles.missing} role="status">
+                  {language === 'th' ? 'กรุณาตอบข้อที่มี * ให้ครบ: ' : 'Please answer the questions marked *: '}
+                  {missing.join(' · ')}
+                </p>
+              )}
+              {!isConsent && (
+                <SecondaryButton onClick={back}>
+                  <ArrowLeft size={18} aria-hidden="true" /> {t.common.back}
+                </SecondaryButton>
+              )}
               <PrimaryButton onClick={next} disabled={!canAdvance()}>
                 {state.returnToReview && part === parts - 1
                   ? language === 'th' ? 'บันทึก กลับหน้าตรวจทาน' : 'Save & back to review'

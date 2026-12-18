@@ -78,7 +78,7 @@ export function DependentsFields() {
             />
             {hasChildren === 'yes' && d.childrenInCare.map((child, index) => (
               <div key={child.id} className="flex-row mt-1">
-                <FormNumber
+                <FormNumber required
                   label={isTh ? `อายุเด็กคนที่ ${index + 1} (ปี)` : `Child ${index + 1} age (years)`}
                   value={child.ageYears}
                   onChange={(v) => updateChildAge(child.id, v)}
@@ -98,7 +98,7 @@ export function DependentsFields() {
             )}
           </FormField>
 
-          <FormField
+          <FormField required
             label={isTh ? 'มีผู้สูงอายุ (60 ปีขึ้นไป) ที่ท่านดูแลหรือไม่' : 'Do you care for anyone aged 60 or over?'}
           >
             <RadioGroup
@@ -116,7 +116,7 @@ export function DependentsFields() {
             />
             {d.elderInCare === 'yes' && d.eldersInCare.map((elder, index) => (
               <div key={elder.id} className="flex-row mt-1">
-                <FormNumber
+                <FormNumber required
                   label={isTh ? `อายุผู้สูงอายุคนที่ ${index + 1} (ปี)` : `Older person ${index + 1} age (years)`}
                   value={elder.ageYears}
                   onChange={(v) => updateElderAge(elder.id, v)}

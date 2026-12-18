@@ -43,7 +43,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
     <div>
       {slug === 'chronic' && (
         <>
-          <FormField label={isTh ? 'ท่านมีโรคประจำตัว อาการ หรือ ภาวะต่อไปนี้หรือไม่ (เลือกตอบได้หลายข้อ)' : 'Do you have any of the following conditions, symptoms or states? (select all that apply)'}>
+          <FormField required label={isTh ? 'ท่านมีโรคประจำตัว อาการ หรือ ภาวะต่อไปนี้หรือไม่ (เลือกตอบได้หลายข้อ)' : 'Do you have any of the following conditions, symptoms or states? (select all that apply)'}>
             <CheckboxGroup
               vertical
               value={d.chronicConditions}
@@ -53,7 +53,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
           </FormField>
 
           {d.chronicConditions.includes('other') && (
-            <FormField
+            <FormField required
               label={isTh ? 'โรคอื่น ๆ คือโรคอะไร' : 'Which other condition?'}
               hint={isTh ? 'เจ้าหน้าที่จะช่วยจัดกลุ่มโรคให้ภายหลัง' : 'Staff will help classify it later'}
             >
@@ -69,7 +69,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
       )}
 
       {slug === 'vaccineConditions' && (
-        <FormField
+        <FormField required
           label={isTh ? 'มีภาวะต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these? (affects vaccine advice)'}
         >
           <CheckboxGroup
@@ -91,7 +91,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
           <p className="text-muted mb-0">
             {isTh ? 'สำหรับผู้ที่เป็นเบาหวานหรือความดันโลหิตสูง' : 'For those with diabetes or hypertension'}
           </p>
-          <FormField label={isTh ? 'ตอนนี้กินยาเบาหวาน/ความดันอยู่หรือไม่' : 'Currently taking DM/HT medication?'}>
+          <FormField required label={isTh ? 'ตอนนี้กินยาเบาหวาน/ความดันอยู่หรือไม่' : 'Currently taking DM/HT medication?'}>
             <RadioGroup
               name="onDmHtMed"
               value={d.onDmHtMed}
@@ -102,7 +102,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
               ]}
             />
           </FormField>
-          <FormField label={isTh ? 'ใน 6 เดือนที่ผ่านมาได้พบแพทย์ตามนัดหรือไม่' : 'Seen a doctor per appointment in the last 6 months?'}>
+          <FormField required label={isTh ? 'ใน 6 เดือนที่ผ่านมาได้พบแพทย์ตามนัดหรือไม่' : 'Seen a doctor per appointment in the last 6 months?'}>
             <RadioGroup
               name="dmHtFollowup6m"
               value={d.dmHtFollowup6m}
@@ -113,7 +113,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
               ]}
             />
           </FormField>
-          <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
+          <FormField required label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
             <BodyMap
               selected={d.complications}
               onToggle={(id) => {
@@ -141,7 +141,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
             />
           </FormField>
           {d.complications.some((c) => c !== 'unknown' && c !== 'none') && (
-            <FormField label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
+            <FormField required label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
               <RadioGroup
                 name="complicationNewThisMonth"
                 value={d.complicationNewThisMonth}
@@ -158,7 +158,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
 
       {slug === 'family' && (
         <>
-          <FormField label={isTh ? 'พ่อ แม่ พี่ หรือน้อง เป็นเบาหวานหรือไม่' : 'Parent or sibling with diabetes?'}>
+          <FormField required label={isTh ? 'พ่อ แม่ พี่ หรือน้อง เป็นเบาหวานหรือไม่' : 'Parent or sibling with diabetes?'}>
             <RadioGroup
               name="familyHxDiabetes"
               value={d.familyHxDiabetes}

@@ -32,7 +32,7 @@ export function CaregiverStep() {
 
   return (
     <div>
-      <FormField
+      <FormField required
         label={
           isTh
             ? 'ถ้าเจ็บป่วย มีคนช่วยดูแล พามาโรงพยาบาล หรือจัดยาให้หรือไม่'
@@ -52,7 +52,7 @@ export function CaregiverStep() {
         />
       </FormField>
 
-      <FormField label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly do any of these at home? (select all that apply)'}>
+      <FormField required label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly do any of these at home? (select all that apply)'}>
         <CheckboxGroup
           value={d.selfcareTasks}
           onChange={(v) => updateField('selfcareTasks', withExclusiveNone<SelfcareTask>(d.selfcareTasks, v, 'none'))}
@@ -69,7 +69,7 @@ export function CaregiverStep() {
       </FormField>
 
       {d.selfcareTasks.length > 0 && !noneChosen && (
-        <FormField label={isTh ? 'ท่านหรือผู้ดูแลทำได้เองหรือไม่' : 'Can you or your caregiver do this yourself?'}>
+        <FormField required label={isTh ? 'ท่านหรือผู้ดูแลทำได้เองหรือไม่' : 'Can you or your caregiver do this yourself?'}>
           <RadioGroup
             name="selfcareAbility"
             value={d.selfcareAbility === 'none_needed' ? null : d.selfcareAbility}

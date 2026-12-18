@@ -60,7 +60,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
     <div>
       {part === 0 && (
         <>
-          <FormField label={isTh ? 'ท่านสูบบุหรี่หรือไม่ (รวมบุหรี่ไฟฟ้า)' : 'Do you smoke? (incl. e-cigarettes)'}>
+          <FormField required label={isTh ? 'ท่านสูบบุหรี่หรือไม่ (รวมบุหรี่ไฟฟ้า)' : 'Do you smoke? (incl. e-cigarettes)'}>
             <RadioGroup
               name="smoking"
               vertical
@@ -81,7 +81,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
           </FormField>
 
           {(d.smoking === 'current' || d.smoking === 'former') && (
-            <FormField label={isTh ? 'ชนิดของบุหรี่ที่สูบ (เลือกได้หลายข้อ)' : 'What do/did you smoke? (select all)'}>
+            <FormField required label={isTh ? 'ชนิดของบุหรี่ที่สูบ (เลือกได้หลายข้อ)' : 'What do/did you smoke? (select all)'}>
               <CheckboxGroup
                 vertical
                 value={d.smokingProducts}
@@ -98,7 +98,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
           )}
 
           {d.smokingProducts.includes('tobacco') && (
-            <FormField label={isTh ? 'บุหรี่ใบยาเป็นชนิดใด (เลือกได้หลายข้อ)' : 'Which kind of tobacco? (select all)'}>
+            <FormField required label={isTh ? 'บุหรี่ใบยาเป็นชนิดใด (เลือกได้หลายข้อ)' : 'Which kind of tobacco? (select all)'}>
               <CheckboxGroup
                 value={d.tobaccoTypes}
                 onChange={(v: TobaccoType[]) => updateField('tobaccoTypes', v)}
@@ -108,7 +108,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
           )}
 
           {d.smoking === 'current' && (
-            <FormField label={isTh ? 'ท่านอยากเลิกหรือไม่' : 'Would you like to quit?'}>
+            <FormField required label={isTh ? 'ท่านอยากเลิกหรือไม่' : 'Would you like to quit?'}>
               <RadioGroup
                 name="quitReady"
                 value={d.quitReady}
@@ -136,7 +136,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
               ]}
             />
           </div>
-          <FormField label={isTh ? '1. ดื่มบ่อยแค่ไหน' : '1. How often do you drink?'} wide>
+          <FormField required label={isTh ? '1. ดื่มบ่อยแค่ไหน' : '1. How often do you drink?'} wide>
             <ChoiceGroup columns={5}>
               {FREQ_CHIPS.map((c, idx) => (
                 <NumericChip
@@ -153,7 +153,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
 
           {d.auditC[0] !== 0 && (
             <>
-              <FormField label={isTh ? '2. วันที่ดื่ม ปกติดื่มกี่ดื่มมาตรฐาน' : '2. On a typical drinking day, how many drinks?'} wide>
+              <FormField required label={isTh ? '2. วันที่ดื่ม ปกติดื่มกี่ดื่มมาตรฐาน' : '2. On a typical drinking day, how many drinks?'} wide>
                 <GlassCounter
                   filled={d.auditC[1] == null ? 0 : QTY_GLASSES[d.auditC[1]] ?? 0}
                   display={d.auditC[1] == null ? '' : QTY_CHIPS[d.auditC[1]] ?? ''}
@@ -172,7 +172,7 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
                   ))}
                 </ChoiceGroup>
               </FormField>
-              <FormField label={isTh ? '3. ดื่มตั้งแต่ 6 ดื่มขึ้นไปในครั้งเดียว บ่อยแค่ไหน' : '3. How often 6+ drinks on one occasion?'} wide>
+              <FormField required label={isTh ? '3. ดื่มตั้งแต่ 6 ดื่มขึ้นไปในครั้งเดียว บ่อยแค่ไหน' : '3. How often 6+ drinks on one occasion?'} wide>
                 <RadioGroup
                   name="auditC2"
                   value={d.auditC[2] == null ? null : String(d.auditC[2])}

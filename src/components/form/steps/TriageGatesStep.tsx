@@ -26,7 +26,7 @@ export function TriageGatesStep(_props: { part?: number }) {
       {(
         <>
           <h2 className="section-heading">{isTh ? 'คำถามเพื่อดูว่าต้องทำแบบสอบถามเพิ่มหรือไม่' : 'A few questions to see if extra assessments apply'}</h2>
-          <FormField label={isTh ? '9.1 ท่านต้องมีคนช่วยในการกิน อาบน้ำ เข้าห้องน้ำ หรือเดินในบ้าน หรือไม่' : '9.1 Do you need help eating, bathing, toileting, or walking at home?'}>
+          <FormField required label={isTh ? '9.1 ท่านต้องมีคนช่วยในการกิน อาบน้ำ เข้าห้องน้ำ หรือเดินในบ้าน หรือไม่' : '9.1 Do you need help eating, bathing, toileting, or walking at home?'}>
             <RadioGroup
               name="adlGateAnswer"
               value={d.adlGateAnswer}
@@ -38,7 +38,7 @@ export function TriageGatesStep(_props: { part?: number }) {
             />
           </FormField>
 
-          <FormField label={isTh ? '9.2 ท่านหรือคนใกล้ชิดสังเกตว่าความจำของท่านแย่ลงกว่าเดิมหรือไม่' : '9.2 Have you or someone close noticed your memory getting worse?'}>
+          <FormField required label={isTh ? '9.2 ท่านหรือคนใกล้ชิดสังเกตว่าความจำของท่านแย่ลงกว่าเดิมหรือไม่' : '9.2 Have you or someone close noticed your memory getting worse?'}>
             <RadioGroup
               name="memoryGateAnswer"
               value={d.memoryGateAnswer}

@@ -51,7 +51,7 @@ export function ModuleBasicsStep() {
       </FormField>
 
       {asksPregnancy && d.sex === 'female' && (
-        <FormField label={t.fields.pregnant}>
+        <FormField required label={t.fields.pregnant}>
           <RadioGroup
             name="pregnant"
             value={d.pregnant}
@@ -76,7 +76,7 @@ export function ModuleBasicsStep() {
 
       {module === 'memory' && (
         <>
-          <FormField
+          <FormField required
             label={
               isTh
                 ? 'ท่านหรือคนใกล้ชิดสังเกตว่าความจำของท่านแย่ลงกว่าเดิมหรือไม่'
@@ -99,7 +99,7 @@ export function ModuleBasicsStep() {
 
       <AreaFields />
 
-      <FormField
+      <FormField required
         label={isTh ? 'สิทธิการรักษาของท่าน (เลือกได้มากกว่า 1)' : 'Your health coverage (choose all that apply)'}
         hint={isTh ? 'ไม่บังคับ · ใช้บอกค่าใช้จ่ายในคำแนะนำเท่านั้น' : 'Optional · used only to explain costs'}
       >

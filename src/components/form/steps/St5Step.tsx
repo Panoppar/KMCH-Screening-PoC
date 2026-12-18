@@ -77,7 +77,7 @@ export function St5Step(_props: StepPartProps) {
         />
       </div>
       {items.map((text, i) => (
-        <FormField key={i} label={`${i + 1}. ${text}`} icon={ITEM_ICONS[i]}>
+        <FormField required key={i} label={`${i + 1}. ${text}`} icon={ITEM_ICONS[i]}>
           <LevelScale levels={levels} value={d.st5[i] < 0 ? null : d.st5[i]} onChange={(v) => setItem(i, v)} />
         </FormField>
       ))}

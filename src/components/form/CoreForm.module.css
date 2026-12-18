@@ -60,6 +60,8 @@
   bottom: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin: 0 calc(var(--kq-gutter-mobile) * -1);
   padding: 12px var(--kq-gutter-mobile) calc(16px + env(safe-area-inset-bottom));
@@ -69,6 +71,14 @@
 
 .actions > :last-child {
   flex: 1;
+}
+
+.missing {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--kq-orange-700);
 }
 
 .aside {
@@ -127,7 +137,7 @@
 
   .actions {
     position: static;
-    justify-content: flex-end;
+    justify-content: space-between;
     margin: 0;
     padding: 0;
     background: none;

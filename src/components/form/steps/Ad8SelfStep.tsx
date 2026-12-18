@@ -4,7 +4,7 @@ import { InfoRow } from '../../kq';
 import { Ad8Questions } from './Ad8Questions';
 import type { StepPartProps } from '../../../utils/stepParts';
 
-const AD8_PARTS: Array<[number, number]> = [
+export const AD8_PARTS: Array<[number, number]> = [
   [0, 3],
   [3, 6],
   [6, 8],

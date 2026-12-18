@@ -34,7 +34,7 @@ export function AreaFields() {
 
   return (
     <>
-      <FormField
+      <FormField required
         label={isTh ? 'รหัสไปรษณีย์ที่พักอาศัย' : 'Home postal code'}
         hint={isTh ? 'ใช้วางแผนบริการสุขภาพในพื้นที่เท่านั้น ไม่ต้องกรอกบ้านเลขที่' : 'Used only for area-level service planning; no street address needed'}
       >

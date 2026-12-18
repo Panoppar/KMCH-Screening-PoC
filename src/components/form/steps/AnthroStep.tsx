@@ -20,7 +20,7 @@ export function AnthroStep({ part = 0 }: StepPartProps) {
     <div>
       {part === 0 && (
         <>
-          <FormNumber
+          <FormNumber required
             label={isTh ? 'น้ำหนัก' : 'Weight'}
             unit={isTh ? 'กก.' : 'kg'}
             value={d.weightKg}
@@ -30,7 +30,7 @@ export function AnthroStep({ part = 0 }: StepPartProps) {
             startAt={60}
             ruler
           />
-          <FormNumber
+          <FormNumber required
             label={isTh ? 'ส่วนสูง' : 'Height'}
             unit={isTh ? 'ซม.' : 'cm'}
             accent="blue"
