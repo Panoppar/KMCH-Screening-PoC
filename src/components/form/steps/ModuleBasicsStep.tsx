@@ -1,5 +1,4 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
@@ -14,8 +13,8 @@ const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'sel
 
 /**
  * Short "basics" step for a stand-alone module test (Targeted pathway): only what
- * the module's rules need - age and sex for everyone, education for the memory
- * module (recorded only), pregnancy for vaccines / weight & sugar, plus the area
+ * the module's rules need - age and sex for everyone, the memory-concern question
+ * for the memory module, pregnancy for vaccines / weight & sugar, plus the area
  * (planning only) and coverage (cost wording). Everything typed here is kept if
  * the person continues to the whole-health screening.
  */
@@ -77,15 +76,6 @@ export function ModuleBasicsStep() {
 
       {module === 'memory' && (
         <>
-          <FormField label={t.fields.educationLevel} wide>
-            <RadioGroup
-              name="educationLevel"
-              columns={4}
-              value={d.educationLevel}
-              onChange={(v) => updateField('educationLevel', v)}
-              options={EDUCATION_OPTIONS.map((o) => ({ value: o.value, label: o.label[language] }))}
-            />
-          </FormField>
           <FormField
             label={
               isTh

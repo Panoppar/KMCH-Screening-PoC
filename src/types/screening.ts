@@ -26,24 +26,6 @@ export type Sex = 'male' | 'female';
 export type YesNo = 'yes' | 'no';
 export type YesNoUnknown = 'yes' | 'no' | 'unknown';
 
-export type EducationLevel =
-  | 'none'
-  | 'primary_1_4'
-  | 'primary_5_6'
-  | 'lower_secondary'
-  | 'upper_secondary'
-  | 'vocational_cert'
-  | 'vocational_diploma'
-  | 'degree';
-
-/** Every level above primary school. */
-export const ABOVE_PRIMARY_LEVELS: EducationLevel[] = [
-  'lower_secondary',
-  'upper_secondary',
-  'vocational_cert',
-  'vocational_diploma',
-  'degree',
-];
 export type PersonType = 'student' | 'staff' | 'general';
 /** Treatment scheme (สิทธิการรักษา) - only used to explain costs, never in clinical rules. */
 export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'kmitl_group' | 'self' | 'unknown';
@@ -211,7 +193,6 @@ export interface ScreeningFormData {
   sex: Sex | null;
   pregnant: YesNo | null;
   gestationalWeeks: number | null;
-  educationLevel: EducationLevel | null;
   personType: PersonType | null;
   /** Every scheme the person holds (they can have more than one); 'unknown' is exclusive. */
   coverageSchemes: CoverageScheme[];

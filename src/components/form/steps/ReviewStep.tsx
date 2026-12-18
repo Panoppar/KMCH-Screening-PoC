@@ -6,7 +6,6 @@ import { useScreening } from '../../../context/ScreeningContext';
 import { useData } from '../../../hooks/useData';
 import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
 import { SCHEME_LABELS } from '../../../data/planItems';
-import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
 import { VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { StepId } from '../../../types/screening';
 import { HotlineCard, PrimaryButton } from '../../kq';
@@ -73,7 +72,6 @@ export function ReviewStep() {
     demographics: [
       { label: t.fields.age, value: num(d.ageYears, isTh ? 'ปี' : 'yrs') },
       { label: t.fields.sex, value: d.sex ? SEX_LABELS[d.sex][language] : dash },
-      { label: t.fields.educationLevel, value: EDUCATION_OPTIONS.find((o) => o.value === d.educationLevel)?.label[language] ?? dash },
       { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageSchemes.length ? d.coverageSchemes.map((s) => SCHEME_LABELS[s][language]).join(', ') : dash },
       {
         // throughContract='yes' means "via employer" - the question is framed as

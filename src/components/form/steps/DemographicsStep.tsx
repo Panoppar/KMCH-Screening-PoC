@@ -1,5 +1,4 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
 import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
@@ -75,16 +74,6 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               startAt={20}
             />
           )}
-
-          <FormField label={t.fields.educationLevel} wide>
-            <RadioGroup
-              name="educationLevel"
-              columns={4}
-              value={d.educationLevel}
-              onChange={(v) => updateField('educationLevel', v)}
-              options={EDUCATION_OPTIONS.map((o) => ({ value: o.value, label: o.label[language] }))}
-            />
-          </FormField>
 
           <FormField label={t.fields.personType}>
             <RadioGroup

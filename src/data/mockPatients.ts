@@ -55,7 +55,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 28,
       sex: 'female',
-      educationLevel: 'upper_secondary',
       personType: 'staff',
       chronicConditions: ['none'],
       coverageSchemes: ['sss'],
@@ -90,7 +89,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 68,
       sex: 'male',
-      educationLevel: 'primary_1_4',
       personType: 'general',
       chronicConditions: ['diabetes', 'hypertension'],
       onDmHtMed: 'yes',
@@ -145,7 +143,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 81,
       sex: 'female',
-      educationLevel: 'none',
       personType: 'general',
       chronicConditions: ['stroke'],
       medCount: 4,
@@ -177,7 +174,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 24,
       sex: 'female',
-      educationLevel: 'upper_secondary',
       personType: 'staff',
       chronicConditions: ['none'],
       coverageSchemes: ['sss'],
@@ -208,7 +204,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 41,
       sex: 'male',
-      educationLevel: 'primary_5_6',
       personType: 'general',
       throughContract: 'yes',
       employerName: 'บริษัท ตัวอย่าง จำกัด',
@@ -255,7 +250,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       sex: 'female',
       pregnant: 'yes',
       gestationalWeeks: 24,
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       medCount: 1,
@@ -288,7 +282,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 55,
       sex: 'male',
-      educationLevel: 'primary_5_6',
       personType: 'general',
       chronicConditions: ['diabetes'],
       onDmHtMed: 'yes',
@@ -326,7 +319,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 45,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       coverageSchemes: ['sss'],
@@ -362,7 +354,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 75,
       sex: 'female',
-      educationLevel: 'primary_1_4',
       personType: 'general',
       chronicConditions: ['stroke'],
       medCount: 5,
@@ -397,7 +388,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 72,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['hypertension', 'ihd'],
       onDmHtMed: 'yes',
@@ -438,7 +428,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 35,
       sex: 'female',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       coverageSchemes: ['sss'],
@@ -476,7 +465,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 52,
       sex: 'male',
-      educationLevel: 'primary_1_4',
       personType: 'general',
       coverageSchemes: ['uc'],
       occupation: 'ทำสวนผัก',
@@ -525,7 +513,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 30,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       throughContract: 'yes',
       employerName: 'บริษัท อาหารกระป๋องตัวอย่าง จำกัด',
@@ -572,7 +559,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 19,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'student',
       coverageSchemes: ['self'],
       chronicConditions: ['none'],
@@ -610,7 +596,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 35,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
@@ -659,7 +644,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 68,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'primary_5_6',
       personType: 'general',
       coverageSchemes: ['csmbs'],
       chronicConditions: ['none'],
@@ -699,7 +683,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 47,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       coverageSchemes: ['sss'],
       chronicConditions: ['none'],
@@ -737,7 +720,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 40,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'staff',
       coverageSchemes: ['csmbs'],
       chronicConditions: ['none'],
@@ -778,7 +760,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 38,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
@@ -815,7 +796,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 33,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
@@ -851,7 +831,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 36,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       coverageSchemes: ['self'],
       chronicConditions: ['none'],
@@ -891,7 +870,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 29,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
@@ -928,7 +906,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 17,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'student',
       coverageSchemes: ['self'],
       chronicConditions: ['none'],
@@ -964,7 +941,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 58,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'primary_5_6',
       personType: 'general',
       coverageSchemes: ['uc'],
       chronicConditions: ['other'],
@@ -1007,7 +983,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 62,
       sex: 'male',
-      educationLevel: 'primary_1_4',
       personType: 'general',
       coverageSchemes: ['csmbs'],
       chronicConditions: ['hypertension'],
@@ -1051,7 +1026,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 79,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'primary_1_4',
       personType: 'general',
       coverageSchemes: ['uc'],
       chronicConditions: ['ckd', 'hypertension'],
@@ -1095,7 +1069,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 74,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       coverageSchemes: ['csmbs'],
       chronicConditions: ['none'],
@@ -1136,7 +1109,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 77,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: null,
       personType: 'general',
       coverageSchemes: ['uc'],
       chronicConditions: ['none'],
@@ -1176,7 +1148,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 41,
       sex: 'male',
-      educationLevel: 'upper_secondary',
       personType: 'general',
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
@@ -1224,7 +1195,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     data: preset({
       ageYears: 45,
       sex: 'male',
-      educationLevel: 'primary_5_6',
       personType: 'general',
       throughContract: 'yes',
       employerName: 'บริษัท โลหะภัณฑ์ตัวอย่าง จำกัด',
@@ -1273,7 +1243,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 38,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'primary_5_6',
       personType: 'general',
       throughContract: 'yes',
       employerName: 'บริษัท รีไซเคิลตัวอย่าง จำกัด',
@@ -1321,7 +1290,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       ageYears: 45,
       sex: 'female',
       pregnant: 'no',
-      educationLevel: 'upper_secondary',
       personType: 'staff',
       coverageSchemes: ['kmitl_group'],
       chronicConditions: ['none'],

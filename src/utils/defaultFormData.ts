@@ -9,7 +9,6 @@ export function createDefaultFormData(): ScreeningFormData {
     sex: null,
     pregnant: null,
     gestationalWeeks: null,
-    educationLevel: null,
     personType: null,
     coverageSchemes: [],
     throughContract: null,
