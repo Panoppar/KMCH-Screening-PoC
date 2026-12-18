@@ -8,7 +8,7 @@ import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from '../.
 import { SCHEME_LABELS } from '../../../data/planItems';
 import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { StepId } from '../../../types/screening';
-import { HotlineCard, PrimaryButton } from '../../kq';
+import { PrimaryButton } from '../../kq';
 
 interface Row {
   label: string;
@@ -33,7 +33,6 @@ export function ReviewStep() {
   async function handleSubmit() {
     setSubmitting(true);
     const plan = await submitScreening(d, {
-      phq9Administered: steps.includes('phq9'),
       auditFullAdministered: steps.includes('audit-full'),
       barthelEligible: steps.includes('barthel-adl'),
     });
@@ -121,7 +120,7 @@ export function ReviewStep() {
       { label: isTh ? 'รู้สึกหดหู่ เศร้า ท้อแท้' : 'Feeling down', value: yn(d.mood2Q[0]) },
       { label: isTh ? 'เบื่อ ทำอะไรไม่เพลิดเพลิน' : 'Little interest', value: yn(d.mood2Q[1]) },
     ],
-    phq9: [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.phq9)}/9` }],
+    st5: [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.st5)}/5` }],
     'triage-gates': [
       { label: isTh ? 'ต้องมีคนช่วยกิจวัตร' : 'Needs help with daily tasks', value: yn(d.adlGateAnswer) },
       { label: isTh ? 'ความจำแย่ลง' : 'Memory getting worse', value: yn(d.memoryGateAnswer) },
@@ -174,15 +173,6 @@ export function ReviewStep() {
           </section>
         ))}
       </div>
-
-      {d.phq9[8] >= 1 && (
-        <div className="stack">
-          <div className="alert alert-info" role="status">
-            <span className="alert-title">{t.onboarding.question.staffNote}</span>
-          </div>
-          <HotlineCard title={t.onboarding.question.hotline} hours={t.onboarding.question.hotlineHours} />
-        </div>
-      )}
 
       <div className="review-submit">
         <PrimaryButton block onClick={handleSubmit} disabled={submitting}>

@@ -13,7 +13,7 @@ import {
   AUDIT_ZONES,
   AUDIT_C_GATE,
   BARTHEL_BANDS,
-  PHQ9_BANDS,
+  ST5_BANDS,
 } from '../data/careRuleTables';
 import { PLAN_ITEMS } from '../data/planItems';
 import { RULE_ITEMS, type ItemContext, type Organ, type RuleItem } from '../data/ruleItems';
@@ -37,7 +37,7 @@ import {
   computeAuditFullTotal,
   computeBarthelTotal,
   computeBmi,
-  computePhq9Total,
+  computeSt5Total,
   computeThaiDrs,
   computeWaistHeightRatio,
 } from './calculations';
@@ -179,31 +179,23 @@ function classifyAuditZone(data: ScreeningFormData, gateTriggered: boolean): { z
   return { zone: 'IV', total };
 }
 
-type C9Level = 'L0' | 'L1' | 'L2' | 'L3' | 'L4' | 'not_assessed';
+type C9Level = 'L0' | 'L1' | 'L2' | 'not_assessed';
 
-function classifyC9(
-  data: ScreeningFormData,
-  phq9Administered: boolean,
-): { level: C9Level; selfHarmFlag: boolean } {
+/**
+ * C9 mental health: ST-5 + 2Q (9Q / 8Q are no longer asked in the system).
+ *  - L2: 2Q positive, or ST-5 >= 8 (high / highest stress) -> recommend a counselor
+ *  - L1: ST-5 5-7 (moderate) with 2Q negative -> stress-management advice
+ *  - L0: ST-5 0-4 with 2Q negative -> no recommendation yet (never shown as "normal")
+ * [P] action and timing proposed by the team, to be confirmed by the hospital.
+ */
+function classifyC9(data: ScreeningFormData): { level: C9Level } {
   const moodPositive = data.mood2Q.some((a) => a === 'yes');
-  if (!moodPositive && data.mood2Q.every((a) => a != null)) {
-    return { level: 'L0', selfHarmFlag: false };
-  }
-  if (!phq9Administered) return { level: 'not_assessed', selfHarmFlag: false };
-
-  const { total, allAnswered } = computePhq9Total(data.phq9);
-  if (!allAnswered) return { level: 'not_assessed', selfHarmFlag: false };
-
-  const selfHarmItem = data.phq9[8]; // 9th item: self-harm ideation
-  const selfHarmFlag = selfHarmItem >= 1;
-
-  let level: C9Level;
-  if (total <= PHQ9_BANDS.mildMax) level = 'L1';
-  else if (total <= PHQ9_BANDS.moderateMax) level = 'L2';
-  else if (total <= PHQ9_BANDS.moderateSevereMax) level = 'L3';
-  else level = 'L4';
-
-  return { level, selfHarmFlag };
+  if (moodPositive) return { level: 'L2' };
+  const { total, allAnswered } = computeSt5Total(data.st5);
+  if (!allAnswered || data.mood2Q.some((a) => a == null)) return { level: 'not_assessed' };
+  if (total > ST5_BANDS.moderateMax) return { level: 'L2' };
+  if (total > ST5_BANDS.lowMax) return { level: 'L1' };
+  return { level: 'L0' };
 }
 
 type C1Status = 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
@@ -366,7 +358,6 @@ function mergeItem(items: CarePlanItem[], candidate: CarePlanItem) {
 }
 
 export interface EngineInputFlags {
-  phq9Administered: boolean;
   auditFullAdministered: boolean;
   barthelEligible: boolean;
 }
@@ -430,7 +421,7 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
   const auditGateTriggered =
     computeAuditFullTotal(data.auditC, []) >= (data.sex === 'male' ? AUDIT_C_GATE.male : AUDIT_C_GATE.female);
   const audit = classifyAuditZone(data, auditGateTriggered && flags.auditFullAdministered);
-  const c9 = classifyC9(data, flags.phq9Administered);
+  const c9 = classifyC9(data);
   const c1Status = classifyC1(chronicCount, chronicNone, pingpong.color, barthel.level);
   const obesity = classifyObesity(data, bmi, whtr);
   const dmScreenDue = isDmScreenDue(data, bmi, whtr);
@@ -629,21 +620,11 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
   }
 
   // ---- C9 mental health ----
+  // ST-5 + 2Q; the counselor does any further assessment (9Q / 8Q) themselves.
   if (c9.level === 'L1') {
-    addRule('CR-C9-1', 'U1', { th: '3-6 เดือน', en: 'Every 3-6 months' }, 'mental');
+    addRule('CR-C9-1', 'U1', { th: 'ประเมินซ้ำใน 3-6 เดือน', en: 'Re-check in 3-6 months' }, 'mental');
   } else if (c9.level === 'L2') {
-    addRule('CR-C9-2', 'U3', { th: '9Q ทุกเดือนระหว่างรักษา', en: 'PHQ-9 monthly during care' }, 'mental');
-  } else if (c9.level === 'L3' || c9.level === 'L4') {
-    addRule('CR-C9-3', 'U3', { th: 'ตามแพทย์', en: 'As directed by physician' }, 'mental');
-  }
-  if (c9.selfHarmFlag) {
-    addRule('CR-C9-4', 'U4', NONE, 'mental');
-    redFlags.push({
-      code: 'self_harm_ideation',
-      messageTh: 'มีความคิดทำร้ายตนเองในแบบประเมิน 9 คำถาม — ต้องประเมิน 8 คำถามโดยผู้ผ่านการอบรมก่อนกลับ',
-      messageEn: 'Self-harm ideation on PHQ-9 - needs trained-staff suicide risk (8Q) check before discharge',
-      ruleId: 'CR-C9-4',
-    });
+    addRule('CR-C9-2', 'U2', NONE, 'mental');
   }
 
   // ---- C10: age-based screening / vaccines (prevention history removes what is already done) ----
@@ -915,7 +896,7 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
       level: c9.level,
       levelLabelTh: c9.level === 'not_assessed' ? 'ยังไม่ได้ประเมิน' : c9.level,
       levelLabelEn: c9.level === 'not_assessed' ? 'Not assessed' : c9.level,
-      redFlag: c9.selfHarmFlag,
+      redFlag: false,
     },
     {
       code: 'C10',

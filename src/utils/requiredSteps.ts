@@ -1,12 +1,12 @@
-import { AUDIT_C_GATE } from '../data/careRuleTables';
+import { AUDIT_C_GATE, ST5_BANDS } from '../data/careRuleTables';
 import { CORE_STEPS, type Pathway, type ScreeningFormData, type StepId, type TargetedModule } from '../types/screening';
-import { computeAuditCTotal } from './calculations';
+import { computeAuditCTotal, computeSt5Total } from './calculations';
 
 /**
  * Feature 4.1 "Mandatory Trigger Enforcement" + stand-alone module tests.
  *
  * Whole Health: every CORE_STEP, then the extra sheets whose gates fire
- * (AUDIT-C -> full AUDIT right after lifestyle, 2Q -> 9Q right after the mood
+ * (AUDIT-C -> full AUDIT right after lifestyle; ST-5 and 2Q as the mental-health
  * questions, then the gates -> Barthel / AD8 / occupational sheet). Questions
  * about other people come last: the "people in your care" page after all core
  * questions about the person, and the elder page (only when they care for
@@ -14,8 +14,8 @@ import { computeAuditCTotal } from './calculations';
  *
  * Targeted (one module, for promotion - e.g. a LINE rich-menu link to the
  * memory test): consent + a short "basics" step (age, sex, area) + only that
- * module's questions, keeping the same gates inside the module (e.g. 2Q still
- * decides whether 9Q is asked). The person can continue to Whole Health
+ * module's questions, keeping the same gates inside the module (e.g. AUDIT-C
+ * still decides whether AUDIT 4-10 is asked). The person can continue to Whole Health
  * afterwards without re-typing anything.
  *
  * Pure function, re-run by the reducer on every field update.
@@ -41,8 +41,9 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
   const steps: StepId[] = [];
   for (const step of CORE_STEPS) {
     if (step === 'triage-gates') {
-      steps.push('mood-2q');
-      if (moodPositive(data)) steps.push('phq9');
+      // Mental health: ST-5 then 2Q. No 9Q / 8Q in the system any more - a
+      // counselor follows up when the result recommends it.
+      steps.push('st5', 'mood-2q');
     }
     steps.push(step);
     if (step === 'lifestyle' && auditGate(data)) steps.push('audit-full');
@@ -68,12 +69,18 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
 export function hasRiskSignal(data: ScreeningFormData): boolean {
   return (
     moodPositive(data) ||
+    stressHigh(data) ||
     auditGate(data) ||
     data.adlGateAnswer === 'yes' ||
     data.memoryGateAnswer === 'yes' ||
     data.memoryGateAnswer === 'unsure' ||
     data.workGateAnswer === 'exposed'
   );
+}
+
+function stressHigh(data: ScreeningFormData): boolean {
+  const { total, allAnswered } = computeSt5Total(data.st5);
+  return allAnswered && total > ST5_BANDS.moderateMax;
 }
 
 function moodPositive(data: ScreeningFormData): boolean {
@@ -108,8 +115,7 @@ function occGate(data: ScreeningFormData): boolean {
 export function moduleSteps(data: ScreeningFormData, module: TargetedModule): StepId[] {
   switch (module) {
     case 'mental':
-      // 2Q first; 9Q only when 2Q is positive (IOC §3.4).
-      return moodPositive(data) ? ['mood-2q', 'phq9'] : ['mood-2q'];
+      return ['st5', 'mood-2q'];
     case 'memory':
       // Path B (own AD8) first, from age 60 or when the basics step reports a memory
       // concern; path A (caregiver answers for an older person) last, for everyone.

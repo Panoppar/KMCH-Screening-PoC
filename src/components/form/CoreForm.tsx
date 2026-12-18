@@ -28,7 +28,7 @@ const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {
 };
 
 /** Steps that deal with feelings: calm tokens, hotline always visible, no bounce. */
-const CALM_STEPS = ['mood-2q', 'phq9'];
+const CALM_STEPS = ['st5', 'mood-2q'];
 
 /** Parts (sub-pages) of a step that deal with feelings. */
 function isCalmPage(stepId: string | undefined, part: number): boolean {

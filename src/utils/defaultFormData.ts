@@ -62,7 +62,7 @@ export function createDefaultFormData(): ScreeningFormData {
     memoryGateAnswer: null,
     workGateAnswer: null,
 
-    phq9: new Array(9).fill(-1),
+    st5: new Array(5).fill(-1),
     auditFull: new Array(7).fill(-1),
 
     barthelRespondent: null,

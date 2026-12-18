@@ -12,7 +12,7 @@ const HAZARDS: OccHazardCategory[] = ['chemical', 'biological', 'radiation', 'ph
 
 /**
  * Sheet ก §9: the three triage "gates" (the 2Q mood questions are the
- * separate 'mood-2q' step, followed straight away by 9Q when positive) that
+ * 'st5' and 'mood-2q' steps just before this one) that
  * decide whether the ADL / memory / occupational-risk modules get added.
  * This step intentionally surfaces the trigger feedback to the user so the
  * dynamic step list isn't a silent surprise later in the flow.

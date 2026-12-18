@@ -88,7 +88,8 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
     counts[tone === 'soon' ? 0 : tone === 'later' ? 1 : 2] += 1;
   }
 
-  const mentalFlag = plan.redFlags.some((f) => f.code === 'self_harm_ideation');
+  // Hotline shown whenever a counselor is recommended (C9: 2Q positive or ST-5 >= 8).
+  const mentalFlag = plan.items.some((i) => i.triggeredBy.includes('CR-C9-2'));
   const certCard = allCards.find((c) => c.cardKey === 'cert');
   const date = new Date(plan.generatedAt).toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', {
     day: 'numeric',

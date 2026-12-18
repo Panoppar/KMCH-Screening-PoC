@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Check, Footprints, HeartPulse, Lock, LockOpen, Map, Sparkles, User } from 'lucide-react';
-import { Accessibility, Brain, Factory, Smile, Wine } from 'lucide-react';
+import { Accessibility, Brain, Factory, Wine } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
 import { computeDeepDives, computeStages, type StageInfo } from '../../utils/stages';
@@ -17,7 +17,6 @@ const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {
 };
 
 const DEEP_ICONS: Record<string, ReactNode> = {
-  phq9: <Smile size={20} />,
   'audit-full': <Wine size={20} />,
   'barthel-adl': <Accessibility size={20} />,
   'ad8-self': <Brain size={20} />,

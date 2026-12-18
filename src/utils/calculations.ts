@@ -38,7 +38,7 @@ export function computeBarthelTotal(items: number[]): { total: number; allAnswer
   return sumAnswered(items);
 }
 
-export function computePhq9Total(items: number[]): { total: number; allAnswered: boolean } {
+export function computeSt5Total(items: number[]): { total: number; allAnswered: boolean } {
   return sumAnswered(items);
 }
 

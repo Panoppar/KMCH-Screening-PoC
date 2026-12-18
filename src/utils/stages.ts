@@ -14,12 +14,12 @@ export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
   {
     id: 3,
     // 'dependents' and 'elder-check' are about other people, so they close the stage.
-    steps: ['lifestyle', 'audit-full', 'mood-2q', 'phq9', 'triage-gates', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self', 'occ-risk', 'elder-check'],
+    steps: ['lifestyle', 'audit-full', 'st5', 'mood-2q', 'triage-gates', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self', 'occ-risk', 'elder-check'],
   },
 ];
 
 /** Follow-up ("deep dive") steps the engine may append after the core steps. */
-export const DEEP_STEPS: StepId[] = ['phq9', 'audit-full', 'barthel-adl', 'ad8-self', 'occ-risk'];
+export const DEEP_STEPS: StepId[] = ['audit-full', 'barthel-adl', 'ad8-self', 'occ-risk'];
 
 export type StageStatus = 'done' | 'current' | 'upcoming';
 

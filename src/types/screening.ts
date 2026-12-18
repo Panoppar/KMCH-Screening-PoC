@@ -162,7 +162,7 @@ export type StepId =
   | 'anthro'
   | 'lifestyle'
   | 'triage-gates'
-  | 'phq9'
+  | 'st5'
   | 'audit-full'
   | 'barthel-adl'
   | 'ad8-self'
@@ -270,8 +270,8 @@ export interface ScreeningFormData {
   memoryGateAnswer: YesNo | 'unsure' | null; // 9.2
   workGateAnswer: 'not_working' | 'no_exposure' | 'exposed' | null; // 9.3
 
-  // --- ข1: PHQ-9 (9Q), 9 items 0-3 ---
-  phq9: number[]; // length 9, -1 = unanswered
+  // --- Mental health: ST-5 stress assessment (replaces 9Q / 8Q), 5 items 0-3 ---
+  st5: number[]; // ST-5, length 5, scores 0-3, -1 = unanswered
 
   // --- ข2: AUDIT items 4-10, 7 items ---
   auditFull: number[]; // length 7, -1 = unanswered

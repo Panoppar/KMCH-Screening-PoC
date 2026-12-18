@@ -2,9 +2,8 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import { Alert } from '../../common/Alert';
 
-/** 2Q on its own, for the stand-alone mental-health module (9Q follows only if positive). */
+/** 2Q, asked after ST-5. A positive answer recommends a counselor; 9Q is not asked in the system. */
 export function Mood2QStep() {
   const { language, t } = useLanguage();
   const { state, updateField } = useScreening();
@@ -16,8 +15,6 @@ export function Mood2QStep() {
     next[index] = value;
     updateField('mood2Q', next);
   }
-
-  const positive = d.mood2Q.some((a) => a === 'yes');
 
   return (
     <div>
@@ -44,11 +41,6 @@ export function Mood2QStep() {
           ]}
         />
       </FormField>
-      {positive && (
-        <Alert variant="info">
-          {isTh ? 'ขั้นต่อไปเป็นแบบประเมิน 9 คำถาม (9Q)' : 'Next comes the 9-question assessment (9Q).'}
-        </Alert>
-      )}
     </div>
   );
 }

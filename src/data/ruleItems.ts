@@ -85,8 +85,6 @@ export const RULE_ITEMS: Record<string, RuleItem[]> = {
 
   'CR-C9-1': [{ key: 'lifestyle_advice' }, { key: 'mood_recheck' }],
   'CR-C9-2': [{ key: 'counseling' }],
-  'CR-C9-3': [{ key: 'psychiatry' }],
-  'CR-C9-4': [{ key: 'psychiatry' }, { key: 'mental_hotline' }],
 
   'CR-C10-DM': [{ key: 'fbs', when: (ctx) => !ctx.hasGlucose && !ctx.hasDm }],
   'CR-C10-OCC': [{ key: '*', expand: (ctx) => occupationalExamKeys(ctx.data) }],

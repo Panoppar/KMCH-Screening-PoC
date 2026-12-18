@@ -31,6 +31,8 @@ function preset(overrides: Partial<ScreeningFormData>): ScreeningFormData {
     postalCode: '10520',
     coverageSchemes: ['unknown'],
     elderInCare: 'no',
+    // ST-5 answered with low stress unless a profile says otherwise.
+    st5: [0, 1, 0, 0, 0],
     occWorkSetting: null,
     // Demo records stand for staff-measured screenings (sheet ค), so their readings are scored.
     measurementSource: 'station',
@@ -167,8 +169,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     id: 'mental-health-risk',
     labelTh: 'หญิง 24 ปี พนักงานออฟฟิศ มีอาการซึมเศร้า',
     labelEn: 'Female, 24, office worker, depressive symptoms',
-    descriptionTh: 'Targeted: Mental Health — 9Q คะแนนสูงและมีความคิดทำร้ายตนเอง (red flag)',
-    descriptionEn: 'Targeted: Mental Health - high PHQ-9 with self-harm ideation (red flag)',
+    descriptionTh: 'Targeted: Mental Health — 2Q ตอบว่ามี และ ST-5 เครียดมาก → แนะนำพบผู้ให้คำปรึกษา',
+    descriptionEn: 'Targeted: Mental Health - 2Q positive and high ST-5 stress -> counselor recommended',
     suggestedPathway: 'targeted',
     suggestedTargetedModule: 'mental',
     data: preset({
@@ -190,7 +192,7 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'no',
       memoryGateAnswer: 'no',
       workGateAnswer: 'no_exposure',
-      phq9: [3, 3, 2, 2, 1, 2, 2, 1, 2],
+      st5: [2, 2, 2, 2, 1],
     }),
   },
   {

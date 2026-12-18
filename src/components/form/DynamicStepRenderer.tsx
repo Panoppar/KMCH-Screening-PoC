@@ -7,7 +7,7 @@ import { VaccinesStep } from './steps/VaccinesStep';
 import { AnthroStep } from './steps/AnthroStep';
 import { LifestyleStep } from './steps/LifestyleStep';
 import { TriageGatesStep } from './steps/TriageGatesStep';
-import { Phq9Step } from './steps/Phq9Step';
+import { St5Step } from './steps/St5Step';
 import { AuditFullStep } from './steps/AuditFullStep';
 import { BarthelAdlStep } from './steps/BarthelAdlStep';
 import { ElderCheckStep } from './steps/ElderCheckStep';
@@ -44,8 +44,8 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <LifestyleStep part={part} />;
     case 'triage-gates':
       return <TriageGatesStep part={part} />;
-    case 'phq9':
-      return <Phq9Step part={part} />;
+    case 'st5':
+      return <St5Step part={part} />;
     case 'audit-full':
       return <AuditFullStep part={part} />;
     case 'barthel-adl':

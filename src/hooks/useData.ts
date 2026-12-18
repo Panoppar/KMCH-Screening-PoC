@@ -39,7 +39,6 @@ let redFlagQueueStore: RedFlagQueueEntry[] | null = null;
 function seedRedFlagQueue(): RedFlagQueueEntry[] {
   return PATIENT_PRESETS.map((p) => {
     const plan = buildCarePlan(p.data, {
-      phq9Administered: p.data.mood2Q.some((a) => a === 'yes'),
       auditFullAdministered: true,
       barthelEligible: (p.data.ageYears ?? 0) >= 60 || p.data.adlGateAnswer === 'yes',
     });
@@ -69,7 +68,7 @@ export function useData() {
     // TODO(api): POST /api/screenings  { formData, pathway, targetedModule }
     submitScreening: (
       data: ScreeningFormData,
-      flags: { phq9Administered: boolean; auditFullAdministered: boolean; barthelEligible: boolean },
+      flags: { auditFullAdministered: boolean; barthelEligible: boolean },
     ): Promise<CarePlan> => delay(buildCarePlan(data, flags)),
 
     // TODO(api): GET /api/patient-presets (dev/demo only - would not exist in production)
