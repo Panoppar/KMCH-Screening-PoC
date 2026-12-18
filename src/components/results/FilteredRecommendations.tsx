@@ -128,7 +128,7 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
             <table>
               <tbody>
                 <tr><th>{isTh ? 'ระดับ C7' : 'C7 level'}</th><td>{plan.cognitive.level}</td></tr>
-                <tr><th>AD8 ({isTh ? 'ตอบเอง, ตัดที่ ≥2' : 'self, cut-off ≥2'})</th><td>{plan.cognitive.ad8Self ?? '—'}</td></tr>
+                <tr><th>AD8 ({isTh ? 'ตอบเอง, ผิดปกติตั้งแต่ 2 ข้อขึ้นไป' : 'self, abnormal at 2 or more'})</th><td>{plan.cognitive.ad8Self ?? '—'}</td></tr>
               </tbody>
             </table>
           </div>

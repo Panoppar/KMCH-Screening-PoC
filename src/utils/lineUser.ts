@@ -8,6 +8,13 @@
  *   await liff.init({ liffId: import.meta.env.VITE_LIFF_ID });
  *   const { userId } = await liff.getProfile();
  */
+/**
+ * The hospital's LINE Official Account chat ("ask in LINE" buttons).
+ * TODO: confirm the account id with the hospital, or set VITE_LINE_OA_URL.
+ * Inside LIFF, liff.closeWindow() also returns the person to the chat.
+ */
+export const LINE_OA_URL: string = import.meta.env.VITE_LINE_OA_URL ?? 'https://line.me/R/ti/p/@111rtynx';
+
 const KEY = 'kmch.mockLineUserId';
 const DEMO_ID = 'U-mock-0001';
 

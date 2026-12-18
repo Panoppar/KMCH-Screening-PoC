@@ -8,6 +8,7 @@ import type { DisplayRow } from '../../utils/carePlanDisplay';
 import type { TimeWindowCode } from '../../types/screening';
 import { CostBadge, StatusBadge } from './PlanParts';
 import { usePick, type Tone } from './planHelpers';
+import { LineContact } from './LineContact';
 import styles from './Plan.module.css';
 
 /** What the detail view needs; built from a plan card or an older-person card. */
@@ -117,6 +118,8 @@ export function PlanDetail({ model, onBack }: { model: DetailModel; onBack: () =
           </p>
         ))}
       </div>
+
+      <LineContact />
     </div>
   );
 }

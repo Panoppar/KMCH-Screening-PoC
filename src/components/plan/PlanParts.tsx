@@ -119,8 +119,6 @@ export function PlanCard({ icon, tone, title, rows, when, onOpen }: PlanCardProp
   const { t } = useLanguage();
   const cost = useCardCost(rows);
   const primary = rows[0];
-  const p = t.results.plan;
-  const fastest = primary ? p.fastestTime[primary.availability] : undefined;
   return (
     <div className={clsx(styles.card, styles[`tone_${tone}`])}>
       <button type="button" className={styles.cardOpen} onClick={onOpen}>
@@ -152,14 +150,6 @@ export function PlanCard({ icon, tone, title, rows, when, onOpen }: PlanCardProp
         </span>
       </button>
 
-      {fastest && (
-        <div className={styles.cardBook}>
-          <span className={styles.cardFastest}>
-            <Hourglass size={13} aria-hidden="true" />
-            {p.fastestLabel}: {fastest}
-          </span>
-        </div>
-      )}
     </div>
   );
 }
@@ -208,7 +198,7 @@ export function ServiceRow({ icon, name, tone }: { icon: ReactNode; name: string
 }
 
 /** Optional programme: shows overlap with the plan vs. what it adds. Never ranks or praises it. */
-export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
+export function PackageOverlapCard({ pkg, onOpen }: { pkg: PackageDisplay; onOpen?: () => void }) {
   const { language, t } = useLanguage();
   const pick = usePick();
   const p = t.results.plan;
@@ -272,7 +262,13 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
         <p className={styles.pkgClosed}>{language === 'th' ? 'ยังไม่เปิดให้บริการ' : 'Not open for booking yet'}</p>
       )}
 
-      <button type="button" className={styles.detailBtn} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      {/* With onOpen the full package page opens (leaflet, every test); otherwise the short list toggles. */}
+      <button
+        type="button"
+        className={styles.detailBtn}
+        aria-expanded={onOpen ? undefined : open}
+        onClick={() => (onOpen ? onOpen() : setOpen((v) => !v))}
+      >
         {open ? p.hideItems : p.allItems}
         <ChevronRight size={18} aria-hidden="true" className={open ? styles.chevUp : undefined} />
       </button>

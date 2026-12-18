@@ -627,7 +627,7 @@ export const PATIENT_PRESETS: PatientPreset[] = [
     id: 'self-ad8-positive',
     labelTh: 'หญิง 68 ปี ตอบ AD8 เอง = 2 → แนะนำคลินิกความจำ',
     labelEn: 'Female, 68, own AD8 = 2 -> memory clinic suggested',
-    descriptionTh: 'เส้นทาง B: AD8 ตอบเอง ≥2 → ตรวจความจำเบื้องต้นภายใน 1 เดือน',
+    descriptionTh: 'เส้นทาง B: AD8 ตอบเอง ตั้งแต่ 2 ข้อขึ้นไป → ตรวจความจำเบื้องต้นภายใน 1 เดือน',
     descriptionEn: 'Path B: own AD8 >= 2 -> short memory check within 1 month',
     suggestedPathway: 'whole',
     suggestedTargetedModule: null,

@@ -9,6 +9,8 @@ import { HealthStatusPanel } from '../results/status/HealthStatusPanel';
 import { TIME_WINDOW_ORDER } from '../../types/screening';
 import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
+import { PackageDetail } from './PackageDetail';
+import { LineContact } from './LineContact';
 import { PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles } from './PlanParts';
 import { cardIcon, toneOf, usePick } from './planHelpers';
 import styles from './Plan.module.css';
@@ -47,6 +49,7 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   const pick = usePick();
   const p = t.results.plan;
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openPkg, setOpenPkg] = useState<string | null>(null);
 
   const allCards = useMemo(() => display.groups.flatMap((g) => g.cards), [display]);
   const models = useMemo(() => {
@@ -57,9 +60,10 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [openId]);
+  }, [openId, openPkg]);
 
   const open = openId ? models.get(openId) : undefined;
+  const openPackage = openPkg ? display.packages.find((x) => x.code === openPkg) : undefined;
   const healthStatus = useMemo(
     () => toHealthStatus(plan, data, { language, assessedAt: new Date(plan.generatedAt) }),
     [plan, data, language],
@@ -85,7 +89,9 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
     year: 'numeric',
   });
 
-  const main = open ? (
+  const main = openPackage ? (
+    <PackageDetail pkg={openPackage} onBack={() => setOpenPkg(null)} />
+  ) : open ? (
     <PlanDetail model={open} onBack={() => setOpenId(null)} />
   ) : (
     <>
@@ -127,10 +133,15 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
                 title={pick(card.title)}
                 when={TIME_WINDOW_LABELS[card.window][language]}
                 rows={card.rows}
-                onOpen={() => setOpenId(card.id)}
+                onOpen={() => {
+                  setOpenPkg(null);
+                  setOpenId(card.id);
+                }}
               />
             ))}
           </div>
+          {/* Services cannot be booked here yet: ask in LINE instead. */}
+          <LineContact />
         </section>
       )}
 
@@ -179,7 +190,10 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
                 <FileText size={20} aria-hidden="true" />
                 {p.purpose}
               </h2>
-              <button type="button" className={styles.purpose} onClick={() => setOpenId(certCard.id)}>
+              <button type="button" className={styles.purpose} onClick={() => {
+                  setOpenPkg(null);
+                  setOpenId(certCard.id);
+                }}>
                 <span className={styles.purposeIcon} aria-hidden="true">
                   {cardIcon('cert')}
                 </span>
@@ -204,7 +218,14 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
               </div>
               <div className={styles.pkgList}>
                 {display.packages.map((pkg) => (
-                  <PackageOverlapCard key={pkg.code} pkg={pkg} />
+                  <PackageOverlapCard
+                    key={pkg.code}
+                    pkg={pkg}
+                    onOpen={() => {
+                      setOpenId(null);
+                      setOpenPkg(pkg.code);
+                    }}
+                  />
                 ))}
               </div>
             </section>

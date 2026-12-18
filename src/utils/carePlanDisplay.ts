@@ -80,6 +80,10 @@ export interface PackageDisplay {
   moreExtras: boolean;
   /** Hospital programme that can be booked now (BOOKABLE_PACKAGE_IDS); false = not open yet. */
   bookable: boolean;
+  /** Package detail view: what it is for, every test, and the hospital leaflet. */
+  description?: Bi;
+  items: Bi[];
+  poster?: string;
 }
 
 /** Caregiver-side card about an older person (path A). Outside the plan's time windows (P3). */
@@ -509,6 +513,9 @@ export function buildCarePlanDisplay(
         extras: extras.slice(0, 6).map((c) => c.name),
         moreExtras: extras.length > 6,
         bookable: BOOKABLE_PACKAGE_IDS.includes(pkg.serviceId),
+        description: pkg.description,
+        items: pkg.detailItems ?? pkg.includes.map((c) => c.name),
+        poster: pkg.poster,
       });
     }
   }
