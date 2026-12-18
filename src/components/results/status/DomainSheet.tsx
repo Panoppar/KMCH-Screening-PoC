@@ -12,8 +12,6 @@ interface DomainSheetProps {
   onExpand: (index: number | null) => void;
   onNavigate: (id: string) => void;
   onClose: () => void;
-  /** Where "นัดผ่าน LINE" goes (hospital booking channel in LINE). */
-  bookingHref?: string;
 }
 
 /** Bottom sheet with one domain's detail. Navigates ‹ › through domains in wheel order. */
@@ -24,7 +22,6 @@ export function DomainSheet({
   onExpand,
   onNavigate,
   onClose,
-  bookingHref = '#',
 }: DomainSheetProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const index = Math.max(0, domains.findIndex((d) => d.id === selectedId));
@@ -111,9 +108,6 @@ export function DomainSheet({
           <div className={styles.serviceBox}>
             <Stethoscope size={22} strokeWidth={2} aria-hidden="true" className={styles.serviceIcon} />
             <span className={styles.serviceTitle}>{d.serviceTitle}</span>
-            <a className={styles.serviceLink} href={bookingHref}>
-              นัดผ่าน LINE
-            </a>
           </div>
         )}
 

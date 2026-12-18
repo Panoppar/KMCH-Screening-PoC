@@ -9,7 +9,8 @@ import { SCHEME_LABELS } from '../../../data/planItems';
 import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { StepId } from '../../../types/screening';
 import { PrimaryButton } from '../../kq';
-import { FAMILY_OPTIONS } from './HistoryStep';
+import { FAMILY_OPTIONS } from '../../../data/formOptionLabels';
+import { getLineUserId } from '../../../utils/lineUser';
 
 interface Row {
   label: string;
@@ -24,7 +25,7 @@ interface Row {
 export function ReviewStep() {
   const { language, t } = useLanguage();
   const { state, submitSuccess, goToStep } = useScreening();
-  const { submitScreening } = useData();
+  const { submitScreening, saveScreeningRecord } = useData();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const isTh = language === 'th';
@@ -38,6 +39,18 @@ export function ReviewStep() {
       barthelEligible: steps.includes('barthel-adl'),
     });
     submitSuccess(plan);
+    // Keep this screening in the person's history (linked by LINE user id).
+    if (state.pathway) {
+      await saveScreeningRecord({
+        id: `scr-${Date.now()}`,
+        lineUserId: getLineUserId(),
+        savedAt: new Date().toISOString(),
+        pathway: state.pathway,
+        targetedModule: state.targetedModule,
+        data: d,
+        carePlan: plan,
+      });
+    }
     setSubmitting(false);
     navigate('/results');
   }
@@ -124,6 +137,7 @@ export function ReviewStep() {
     vaccines: [{ label: isTh ? 'เคยได้รับ/เคยตรวจแล้ว' : 'Already done', value: list(vaccineDone) }],
     anthro: [
       { label: isTh ? 'น้ำหนัก / ส่วนสูง' : 'Weight / height', value: `${num(d.weightKg, isTh ? 'กก.' : 'kg')} / ${num(d.heightCm, isTh ? 'ซม.' : 'cm')}` },
+      { label: isTh ? 'รอบเอว' : 'Waist', value: num(d.waistCm == null ? null : Math.round((d.waistCm / 2.54) * 10) / 10, isTh ? 'นิ้ว' : 'in') },
       { label: isTh ? 'ความดันโลหิต' : 'Blood pressure', value: d.lastSbp != null && d.lastDbp != null ? `${d.lastSbp}/${d.lastDbp} mmHg` : dash },
       { label: isTh ? 'อัตราการเต้นของหัวใจ' : 'Heart rate', value: num(d.lastHr, isTh ? 'ครั้ง/นาที' : 'bpm') },
     ],
@@ -131,6 +145,9 @@ export function ReviewStep() {
       { label: isTh ? 'การสูบบุหรี่' : 'Smoking', value: d.smoking ? SMOKING_LABELS[d.smoking][language] : dash },
       ...(products.length ? [{ label: isTh ? 'ชนิดที่สูบ' : 'Type', value: products.join(', ') }] : []),
       { label: isTh ? 'ความถี่ในการดื่ม' : 'Drinking frequency', value: d.auditC[0] == null ? dash : (isTh ? freqTh : freqEn)[d.auditC[0]] },
+      ...(d.auditC[0] && d.auditC[1] != null
+        ? [{ label: isTh ? 'ดื่มต่อครั้ง' : 'Each time', value: ['1-2', '3-4', '5-6', '7-9', '10+'][d.auditC[1]] + (isTh ? ' ดื่ม' : ' drinks') }]
+        : []),
     ],
     'audit-full': [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.auditFull)}/7` }],
     st5: [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.st5)}/5` }],

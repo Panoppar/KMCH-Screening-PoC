@@ -26,6 +26,7 @@ import { TIME_WINDOW_ORDER } from '../types/screening';
 import { computeBmi } from './calculations';
 import { isFluRiskGroup } from './eligibility';
 import { recommendPackages } from './packageRecommendation';
+import { BOOKABLE_PACKAGE_IDS } from '../data/carePackages';
 
 export type CostKind = 'free' | 'free_program' | 'scheme' | 'price' | 'ask' | 'none';
 
@@ -77,6 +78,8 @@ export interface PackageDisplay {
   /** Up to six extra items; `moreExtras` = there are more (ฯลฯ). */
   extras: Bi[];
   moreExtras: boolean;
+  /** Hospital programme that can be booked now (BOOKABLE_PACKAGE_IDS); false = not open yet. */
+  bookable: boolean;
 }
 
 /** Caregiver-side card about an older person (path A). Outside the plan's time windows (P3). */
@@ -505,6 +508,7 @@ export function buildCarePlanDisplay(
         overlaps: overlaps.map((c) => c.name),
         extras: extras.slice(0, 6).map((c) => c.name),
         moreExtras: extras.length > 6,
+        bookable: BOOKABLE_PACKAGE_IDS.includes(pkg.serviceId),
       });
     }
   }

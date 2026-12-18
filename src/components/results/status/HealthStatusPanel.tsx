@@ -9,8 +9,6 @@ import styles from './HealthStatus.module.css';
 
 interface HealthStatusPanelProps {
   data: HealthStatusData;
-  /** Booking link in the hospital's LINE channel (we do not book appointments ourselves). */
-  bookingHref?: string;
   /** 280 on mobile, 340 on desktop. */
   wheelSize?: number;
 }
@@ -19,7 +17,7 @@ interface HealthStatusPanelProps {
  * "สถานะสุขภาพล่าสุด" block: wheel + counts + completeness + swipeable domain cards
  * + bottom sheet. Put the existing "บริการที่ควรได้รับ" list after this component.
  */
-export function HealthStatusPanel({ data, bookingHref, wheelSize = 280 }: HealthStatusPanelProps) {
+export function HealthStatusPanel({ data, wheelSize = 280 }: HealthStatusPanelProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -142,7 +140,6 @@ export function HealthStatusPanel({ data, bookingHref, wheelSize = 280 }: Health
           onExpand={setExpanded}
           onNavigate={(id) => open(id, null)}
           onClose={close}
-          bookingHref={bookingHref}
         />
       )}
     </section>

@@ -13,6 +13,7 @@ import { SERVICE_CATALOG } from '../data/serviceCatalog';
 import type { ServiceDefinition } from '../data/serviceCatalog';
 import { buildCarePlan } from '../utils/carePlanEngine';
 import type { CarePlan, ScreeningFormData } from '../types/screening';
+import { loadHistory, saveRecord, type ScreeningRecord } from '../utils/screeningHistory';
 
 const MOCK_LATENCY_MS = 220;
 
@@ -70,6 +71,15 @@ export function useData() {
       data: ScreeningFormData,
       flags: { auditFullAdministered: boolean; barthelEligible: boolean },
     ): Promise<CarePlan> => delay(buildCarePlan(data, flags)),
+
+    // TODO(api): GET /api/line-users/:lineUserId/screenings  (newest first)
+    fetchScreeningHistory: (lineUserId: string): Promise<ScreeningRecord[]> => delay(loadHistory(lineUserId)),
+
+    // TODO(api): POST /api/screenings  { lineUserId, pathway, targetedModule, formData, carePlan }
+    saveScreeningRecord: (record: ScreeningRecord): Promise<ScreeningRecord> => {
+      saveRecord(record);
+      return delay(record);
+    },
 
     // TODO(api): GET /api/patient-presets (dev/demo only - would not exist in production)
     fetchPatientPresets: () => delay(PATIENT_PRESETS),

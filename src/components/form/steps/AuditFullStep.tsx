@@ -2,7 +2,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { LevelLegend, LevelScale } from '../../kq';
-import type { StepPartProps } from '../../../utils/stepParts';
+import { AUDIT_PARTS, type StepPartProps } from '../../../utils/stepParts';
 
 const SCALE5_TH = ['ไม่เคย', 'น้อยกว่าเดือนละครั้ง', 'เดือนละครั้ง', 'สัปดาห์ละครั้ง', 'ทุกวันหรือเกือบทุกวัน'];
 const SCALE5_EN = ['Never', 'Less than monthly', 'Monthly', 'Weekly', 'Daily or almost daily'];
@@ -32,7 +32,7 @@ const ITEMS3_EN = [
   "10. Has a relative, friend, doctor, or health worker been concerned about your drinking or suggested you cut down",
 ];
 
-export const AUDIT_PARTS = [[0, 1, 2], [3, 4], [5, 6]];
+
 
 export function AuditFullStep({ part = 0 }: StepPartProps) {
   const { language } = useLanguage();

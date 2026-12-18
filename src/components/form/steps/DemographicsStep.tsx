@@ -11,7 +11,7 @@ import type { CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
 
-const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
+const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'self', 'unknown'];
 
 /**
  * Feature 3 demo: fields are hidden rather than just disabled when not
@@ -82,7 +82,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               onChange={(v) => updateField('personType', v)}
               options={[
                 { value: 'student', label: isTh ? 'นักศึกษา สจล.' : 'KMITL student', icon: <GraduationCap size={18} /> },
-                { value: 'staff', label: isTh ? 'บุคลากร สจล./รพ.' : 'KMITL/hospital staff', icon: <Stethoscope size={18} /> },
+                { value: 'staff', label: isTh ? 'บุคลากร สจล.' : 'KMITL staff', icon: <Stethoscope size={18} /> },
                 { value: 'general', label: isTh ? 'บุคคลทั่วไป' : 'General public', icon: <Users size={18} /> },
               ]}
             />

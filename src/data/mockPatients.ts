@@ -25,8 +25,29 @@ function ad8(yesCount: number): ScreeningFormData['ad8Self'] {
  * whole flow without blanks: the new questions (postal code, certificates,
  * older person in care, work details) default to a complete "no / none".
  */
-function preset(overrides: Partial<ScreeningFormData>): ScreeningFormData {
+/**
+ * Answers a real person must give before "Next" works (utils/requiredAnswers.ts)
+ * but that a sample profile does not care about get a neutral answer here, so a
+ * loaded sample can be stepped through. None of them changes any rule result.
+ */
+function fillRequired(d: ScreeningFormData): ScreeningFormData {
+  const smokes = d.smoking === 'current' || d.smoking === 'former';
+  const products = smokes && d.smokingProducts.length === 0 ? (['tobacco'] as ScreeningFormData['smokingProducts']) : d.smokingProducts;
+  const dmHt = d.chronicConditions.includes('diabetes') || d.chronicConditions.includes('hypertension');
   return {
+    ...d,
+    throughContract: d.throughContract ?? 'no',
+    pregnant: d.sex === 'female' ? (d.pregnant ?? 'no') : d.pregnant,
+    vaccineAffectingConditions: d.vaccineAffectingConditions.length ? d.vaccineAffectingConditions : ['none'],
+    familyHistory: d.familyHistory.length ? d.familyHistory : ['none'],
+    complications: dmHt && d.complications.length === 0 ? ['unknown'] : d.complications,
+    smokingProducts: products,
+    tobaccoTypes: products.includes('tobacco') && d.tobaccoTypes.length === 0 ? ['cigarette'] : d.tobaccoTypes,
+  };
+}
+
+function preset(overrides: Partial<ScreeningFormData>): ScreeningFormData {
+  return fillRequired({
     ...createDefaultFormData(),
     postalCode: '10520',
     coverageSchemes: ['unknown'],
@@ -41,7 +62,7 @@ function preset(overrides: Partial<ScreeningFormData>): ScreeningFormData {
       overrides.familyHistory ??
       (overrides.familyHxDiabetes === 'yes' ? ['diabetes'] : overrides.familyHxDiabetes === 'no' ? ['none'] : []),
     ...overrides,
-  };
+  });
 }
 
 /**
@@ -1229,7 +1250,7 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       sex: 'female',
       pregnant: 'no',
       personType: 'staff',
-      coverageSchemes: ['kmitl_group'],
+      coverageSchemes: ['csmbs'],
       chronicConditions: ['none'],
       vaccineAffectingConditions: ['none'],
       familyHxDiabetes: 'yes',

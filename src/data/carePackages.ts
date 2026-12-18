@@ -91,6 +91,14 @@ export interface CarePackage {
   includes: PackageContent[];
 }
 
+/**
+ * Packages a person can book now: the hospital's own health-check programmes
+ * (they have a price in the KMCH service sheet). Packages the team drafted are
+ * shown as "not open yet" and cannot be booked. Sub-services in the plan are
+ * recommendation cards only (no booking) for now.
+ */
+export const BOOKABLE_PACKAGE_IDS: readonly string[] = ['PKG-2039', 'PKG-4049', 'PKG-50UP'];
+
 const YEARLY: Bi = { th: 'ปีละ 1 ครั้ง', en: 'Once a year' };
 
 export const CARE_PACKAGES: CarePackage[] = [

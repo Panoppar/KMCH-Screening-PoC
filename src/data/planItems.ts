@@ -567,7 +567,6 @@ export const SCHEME_LABELS: Record<CoverageScheme, Bi> = {
   uc: { th: 'บัตรทอง (UC)', en: 'Universal Coverage (gold card)' },
   sss: { th: 'ประกันสังคม', en: 'Social Security' },
   csmbs: { th: 'ข้าราชการ/รัฐวิสาหกิจ', en: 'Civil servant / state enterprise' },
-  kmitl_group: { th: 'ประกันกลุ่ม สจล.', en: 'KMITL group insurance' },
   self: { th: 'จ่ายเอง', en: 'Self-pay' },
   unknown: { th: 'ยังไม่ทราบสิทธิ', en: 'Not sure' },
 };

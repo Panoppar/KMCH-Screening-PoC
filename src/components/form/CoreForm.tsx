@@ -149,7 +149,7 @@ export function CoreForm() {
       setPartState({ step: currentStepId, part: part - 1 });
     } else if (idx <= 1) {
       // Consent is collected on the start page, so the first question goes back to the map / start.
-      navigate(whole ? '/mission' : '/');
+      navigate(whole ? '/mission' : '/start');
     } else {
       const prev = steps[idx - 1];
       setPartState({ step: prev, part: partCount(prev, state.data) - 1 });
@@ -183,6 +183,13 @@ export function CoreForm() {
             <SegmentProgress total={total} current={pos} label={q.progressLabel} />
           </div>
 
+          {!isReview && missing.length > 0 && (
+            <p className={styles.missing} role="status">
+              {language === 'th' ? 'กรุณาตอบข้อที่มี * ให้ครบ: ' : 'Please answer the questions marked *: '}
+              {missing.join(' · ')}
+            </p>
+          )}
+
           <div key={`${currentStepId}-${part}`} className={clsx(styles.card, calm && styles.calmIn)}>
             {currentStepId && <DynamicStepRenderer stepId={currentStepId} part={part} />}
           </div>
@@ -191,12 +198,6 @@ export function CoreForm() {
 
           {!isReview && (
             <div className={styles.actions}>
-              {missing.length > 0 && (
-                <p className={styles.missing} role="status">
-                  {language === 'th' ? 'กรุณาตอบข้อที่มี * ให้ครบ: ' : 'Please answer the questions marked *: '}
-                  {missing.join(' · ')}
-                </p>
-              )}
               {!isConsent && (
                 <SecondaryButton onClick={back}>
                   <ArrowLeft size={18} aria-hidden="true" /> {t.common.back}

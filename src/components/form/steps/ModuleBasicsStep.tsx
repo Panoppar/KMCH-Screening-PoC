@@ -9,7 +9,7 @@ import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import { FormNumber } from '../../common/FormNumber';
 
-const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
+const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'self', 'unknown'];
 
 /**
  * Short "basics" step for a stand-alone module test (Targeted pathway): only what

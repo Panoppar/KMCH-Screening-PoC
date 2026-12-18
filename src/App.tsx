@@ -11,6 +11,8 @@ import { ModuleStartPage } from './pages/ModuleStartPage';
 import { MissionPage } from './pages/MissionPage';
 import { WaitingPage } from './pages/FinishPages';
 import { KqGalleryPage } from './pages/KqGalleryPage';
+import { HistoryHomePage } from './pages/HistoryHomePage';
+import { HistoryDetailPage } from './pages/HistoryDetailPage';
 
 export default function App() {
   return (
@@ -20,7 +22,10 @@ export default function App() {
           <NavBar />
           <main className="main-content">
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              {/* Entry: screening history (by LINE user) + "start a screening" -> consent page */}
+              <Route path="/" element={<HistoryHomePage />} />
+              <Route path="/history/:id" element={<HistoryDetailPage />} />
+              <Route path="/start" element={<HomePage />} />
               <Route path="/mission" element={<MissionPage />} />
               <Route path="/screening" element={<ScreeningPage />} />
               <Route path="/module/:moduleId" element={<ModuleStartPage />} />

@@ -943,3 +943,14 @@
 .chevUp {
   transform: rotate(90deg);
 }
+
+/* Team-drafted package: shown for information, not bookable yet. */
+.pkgClosed {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--kq-radius-sm);
+  background: var(--kq-gray-50);
+  color: var(--kq-gray-600);
+  font-size: var(--kq-text-small);
+  text-align: center;
+}

@@ -17,6 +17,16 @@ export const STEP_PARTS: Partial<Record<StepId, number>> = {
   'occ-risk': 3,
 };
 
+/** Which items each page of the item-by-item scales shows (shared by the steps and requiredAnswers). */
+export const AUDIT_PARTS = [[0, 1, 2], [3, 4], [5, 6]];
+export const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+/** AD8 item ranges [from, to) per page. */
+export const AD8_PARTS: Array<[number, number]> = [
+  [0, 3],
+  [3, 6],
+  [6, 8],
+];
+
 export interface StepPartProps {
   /** Zero-based part to render. */
   part?: number;

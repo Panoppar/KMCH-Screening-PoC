@@ -88,12 +88,15 @@ export function buildPatientSummary(plan: CarePlan, data: ScreeningFormData): Su
         : b('สูงกว่าเป้าหมายการรักษาค่อนข้างมาก ควรพบแพทย์เพื่อปรับการรักษา', 'Well above your treatment target – see a doctor to adjust treatment'),
     },
   };
-  rows.push({
-    key: 'glucose',
-    title: b('ระดับน้ำตาลในเลือด', 'Blood sugar'),
-    reading: glucoseReading,
-    ...glucose[s.glucose],
-  });
+  // Blood sugar is not asked in the form; the row appears only once a station or MedHIS value exists.
+  if (s.glucose !== 'not_assessed') {
+    rows.push({
+      key: 'glucose',
+      title: b('ระดับน้ำตาลในเลือด', 'Blood sugar'),
+      reading: glucoseReading,
+      ...glucose[s.glucose],
+    });
+  }
 
   // ---- blood pressure ----
   const bpReading = s.sbp != null && s.dbp != null ? `${s.sbp}/${s.dbp} mmHg` : undefined;

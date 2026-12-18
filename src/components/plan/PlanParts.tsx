@@ -112,14 +112,13 @@ export interface PlanCardProps {
   onOpen: () => void;
 }
 
-/** Card body is a real button (opens the detail view); the booking footer sits
- * outside it so "จองเลย" doesn't also trigger navigation. Place, cost wording
- * and reasons are in the detail view. */
+/** Card body is a real button (opens the detail view). Services in the plan are
+ * recommendations only: they cannot be booked here yet (only hospital health-check
+ * packages can). Place, cost wording and reasons are in the detail view. */
 export function PlanCard({ icon, tone, title, rows, when, onOpen }: PlanCardProps) {
   const { t } = useLanguage();
   const cost = useCardCost(rows);
   const primary = rows[0];
-  const [booked, setBooked] = useState(false);
   const p = t.results.plan;
   const fastest = primary ? p.fastestTime[primary.availability] : undefined;
   return (
@@ -159,15 +158,6 @@ export function PlanCard({ icon, tone, title, rows, when, onOpen }: PlanCardProp
             <Hourglass size={13} aria-hidden="true" />
             {p.fastestLabel}: {fastest}
           </span>
-          <button
-            type="button"
-            className={clsx(styles.bookBtn, booked && styles.bookBtnDone)}
-            disabled={booked}
-            onClick={() => setBooked(true)}
-          >
-            {booked ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
-            {booked ? p.booked : p.bookNow}
-          </button>
         </div>
       )}
     </div>
@@ -268,15 +258,19 @@ export function PackageOverlapCard({ pkg }: { pkg: PackageDisplay }) {
         )}
       </div>
 
-      <button
-        type="button"
-        className={clsx(styles.bookBtn, styles.pkgBook, booked && styles.bookBtnDone)}
-        disabled={booked}
-        onClick={() => setBooked(true)}
-      >
-        {booked ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
-        {booked ? p.booked : p.bookNow}
-      </button>
+      {pkg.bookable ? (
+        <button
+          type="button"
+          className={clsx(styles.bookBtn, styles.pkgBook, booked && styles.bookBtnDone)}
+          disabled={booked}
+          onClick={() => setBooked(true)}
+        >
+          {booked ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
+          {booked ? p.booked : p.bookNow}
+        </button>
+      ) : (
+        <p className={styles.pkgClosed}>{language === 'th' ? 'ยังไม่เปิดให้บริการ' : 'Not open for booking yet'}</p>
+      )}
 
       <button type="button" className={styles.detailBtn} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {open ? p.hideItems : p.allItems}

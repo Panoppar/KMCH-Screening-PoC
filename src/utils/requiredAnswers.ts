@@ -1,8 +1,5 @@
 import type { ScreeningFormData, StepId } from '../types/screening';
-import { hasDmHtFollowup, historyPartSlugs } from './stepParts';
-import { AUDIT_PARTS } from '../components/form/steps/AuditFullStep';
-import { BARTHEL_PARTS } from '../components/form/steps/BarthelAdlStep';
-import { AD8_PARTS } from '../components/form/steps/Ad8SelfStep';
+import { AD8_PARTS, AUDIT_PARTS, BARTHEL_PARTS, hasDmHtFollowup, historyPartSlugs } from './stepParts';
 
 type Lang = 'th' | 'en';
 type Miss = [th: string, en: string];
@@ -61,7 +58,7 @@ export function missingAnswers(
         if (d.chronicConditions.includes('other'))
           need(!blank(d.chronicOtherText), 'ระบุว่าโรคอื่น ๆ คือโรคอะไร', 'Name the other condition');
       } else if (slug === 'vaccineConditions') {
-        need(d.vaccineAffectingConditions.length > 0, 'ภาวะที่มีผลต่อวัคซีน (ถ้าไม่มี เลือก "ไม่มี")', 'Conditions affecting vaccines (choose "None" if none)');
+        need(d.vaccineAffectingConditions.length > 0, 'ความเสี่ยงที่มีผลต่อการแนะนำวัคซีน (ถ้าไม่มี เลือก "ไม่มี")', 'Risks affecting vaccine advice (choose "None" if none)');
       } else if (slug === 'dmHt') {
         need(d.onDmHtMed != null, 'การกินยาเบาหวาน/ความดัน', 'Diabetes/BP medicine');
         need(d.dmHtFollowup6m != null, 'การพบแพทย์ตามนัด', 'Doctor follow-up');
@@ -94,8 +91,7 @@ export function missingAnswers(
       } else if (part === 1) {
         need(d.auditC[0] != null, 'ข้อ 1 ดื่มบ่อยแค่ไหน', 'Q1 how often');
         if (d.auditC[0] != null && d.auditC[0] !== 0) {
-          need(d.auditC[1] != null, 'ข้อ 2 ดื่มกี่ดื่มมาตรฐาน', 'Q2 how many drinks');
-          need(d.auditC[2] != null, 'ข้อ 3 ดื่ม 6 ดื่มขึ้นไป', 'Q3 six or more');
+          need(d.auditC[1] != null, 'ข้อ 2 ดื่ม 1 ครั้งประมาณเท่าไร', 'Q2 how much each time');
         }
       }
       break;

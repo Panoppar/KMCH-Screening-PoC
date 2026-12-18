@@ -116,7 +116,7 @@ export const translations = {
         // array, since the 'dmHt' page only exists for some people.
         historyPartTitles: {
           chronic: 'โรคประจำตัว',
-          vaccineConditions: 'ภาวะที่มีผลต่อวัคซีน',
+          vaccineConditions: 'ความเสี่ยงที่มีผลต่อการแนะนำวัคซีน',
           dmHt: 'การดูแลเบาหวาน/ความดัน',
           family: 'ครอบครัวและการใช้บริการ',
         } as Record<string, string>,
@@ -354,7 +354,7 @@ export const translations = {
         } as Record<string, string[]>,
         historyPartTitles: {
           chronic: 'Chronic conditions',
-          vaccineConditions: 'Conditions affecting vaccines',
+          vaccineConditions: 'Risks affecting vaccine advice',
           dmHt: 'Diabetes/hypertension follow-up',
           family: 'Family and care use',
         } as Record<string, string>,

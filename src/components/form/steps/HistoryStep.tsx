@@ -1,7 +1,7 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { hasDmHtFollowup, historyPartSlugs, type StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
-import { CHRONIC_LABELS } from '../../../data/formOptionLabels';
+import { CHRONIC_LABELS, FAMILY_OPTIONS } from '../../../data/formOptionLabels';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
@@ -21,18 +21,6 @@ const CHRONIC_KEYS: ChronicGroup[] = [
   'copd_asthma',
   'cancer',
   'other',
-];
-
-export const FAMILY_OPTIONS: Array<{ value: FamilyCondition; th: string; en: string }> = [
-  { value: 'none', th: 'ไม่มีโรคประจำตัว', en: 'No conditions' },
-  { value: 'diabetes', th: 'เบาหวาน', en: 'Diabetes' },
-  { value: 'hypertension', th: 'ความดันโลหิตสูง', en: 'High blood pressure' },
-  { value: 'heart', th: 'โรคหัวใจ', en: 'Heart disease' },
-  { value: 'cancer', th: 'มะเร็ง', en: 'Cancer' },
-  { value: 'thalassemia', th: 'ธาลัสซีเมีย / พาหะธาลัสซีเมีย', en: 'Thalassemia / thalassemia carrier' },
-  { value: 'g6pd', th: 'ภาวะพร่องเอนไซม์ G6PD (จี-ซิกส์-พีดี)', en: 'G6PD deficiency' },
-  { value: 'color_blind', th: 'ตาบอดสี', en: 'Colour blindness' },
-  { value: 'other', th: 'อื่น ๆ', en: 'Other' },
 ];
 
 export function HistoryStep({ part = 0 }: StepPartProps) {
@@ -82,7 +70,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
 
       {slug === 'vaccineConditions' && (
         <FormField required
-          label={isTh ? 'มีภาวะต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these? (affects vaccine advice)'}
+          label={isTh ? 'มีความเสี่ยงต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these risks? (affects vaccine advice)'}
         >
           <CheckboxGroup
             vertical

@@ -5,7 +5,6 @@ import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { Button } from '../../common/Button';
 import { FormNumber } from '../../common/FormNumber';
-import { Alert } from '../../common/Alert';
 import type { ChildInCare, ElderInCare } from '../../../types/screening';
 
 /** Children (0-14) and older people (60+) the person looks after - asked together on one page,
@@ -57,11 +56,6 @@ export function DependentsFields() {
 
   return (
     <>
-          <Alert variant="info" title={isTh ? 'ส่วนนี้ถามเรื่องคนที่ท่านดูแล ไม่ใช่ตัวท่าน' : 'This part is about people in your care, not you'}>
-            {isTh
-              ? 'คำถามเรื่องตัวท่านจบแล้ว ต่อไปนี้ถามแค่ว่าท่านดูแลเด็ก (0-14 ปี) หรือผู้สูงอายุ (60 ปีขึ้นไป) กี่คน อายุเท่าไร ใช้แจ้งข่าวบริการที่เกี่ยวข้องเท่านั้น ไม่มีคำถามสุขภาพแทนผู้อื่น ถ้าไม่ได้ดูแลใคร ตอบ "ไม่มี" ทั้ง 2 ข้อ'
-              : 'The questions about you are done. Next we only ask how many children (0-14) or older people (60+) you look after and their ages, to tell you about related services. Nobody answers health questions for anyone else. If you look after no one, answer "No" to both.'}
-          </Alert>
           <FormField label={isTh ? 'มีเด็กอายุ 0-14 ปีที่ท่านดูแลหรือไม่' : 'Do you care for any children aged 0-14?'}>
             <RadioGroup
               name="hasChildren"

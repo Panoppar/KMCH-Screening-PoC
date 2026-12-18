@@ -54,8 +54,11 @@
 
 .answer {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
   min-height: var(--kq-tap-min);
   border: 2px solid var(--kq-border);
   border-radius: var(--kq-radius-sm);
@@ -107,4 +110,15 @@
   font-family: var(--kq-font-display);
   font-weight: 700;
   color: var(--kq-ink);
+}
+
+.answerIcon {
+  display: inline-flex;
+}
+
+.answerText {
+  font-size: var(--kq-text-micro);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
 }

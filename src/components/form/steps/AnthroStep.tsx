@@ -39,12 +39,17 @@ export function AnthroStep({ part = 0 }: StepPartProps) {
             startAt={165}
             ruler
           />
+          {/* Asked in inches (how people know their waist); stored in cm for the rules. */}
           <FormNumber
             label={isTh ? 'รอบเอว ถ้าทราบ' : 'Waist, if known'}
-            unit={isTh ? 'ซม.' : 'cm'}
-            value={d.waistCm}
-            onChange={(v) => updateField('waistCm', v)}
-            startAt={80}
+            unit={isTh ? 'นิ้ว' : 'in'}
+            value={d.waistCm == null ? null : Math.round((d.waistCm / 2.54) * 10) / 10}
+            onChange={(v) => updateField('waistCm', v == null ? null : Math.round(v * 2.54 * 10) / 10)}
+            min={15}
+            max={80}
+            step={0.5}
+            decimals={1}
+            startAt={32}
             hint={
               isTh
                 ? 'ไม่บังคับ · เป็นข้อมูลประกอบ เจ้าหน้าที่จะวัดรอบเอวจริงเมื่อมาโรงพยาบาลหรือจุดออกหน่วย'

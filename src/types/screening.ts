@@ -40,7 +40,7 @@ export type FamilyCondition =
 
 export type PersonType = 'student' | 'staff' | 'general';
 /** Treatment scheme (สิทธิการรักษา) - only used to explain costs, never in clinical rules. */
-export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'kmitl_group' | 'self' | 'unknown';
+export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'self' | 'unknown';
 export type HelpWhenSick = 'always' | 'sometimes' | 'none';
 export type SelfcareAbility = 'none_needed' | 'can' | 'cannot';
 export type SmokingProduct = 'ecig' | 'tobacco';

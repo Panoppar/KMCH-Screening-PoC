@@ -3,12 +3,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 0 24px;
+  gap: clamp(4px, 1.5vw, 8px);
+  min-height: var(--kq-btn-h);
+  padding: 0 var(--kq-btn-pad-x);
   border-radius: var(--kq-radius-lg);
   font-family: var(--kq-font-display);
-  font-size: 1.1875rem;
+  font-size: var(--kq-btn-font);
   font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
@@ -46,8 +46,8 @@
   background: var(--kq-white);
   color: var(--kq-ink);
   font-family: var(--kq-font-body);
-  font-size: 0.9375rem;
-  min-height: 50px;
+  font-size: var(--kq-btn-font-sm);
+  min-height: var(--kq-btn-h-sm);
 }
 
 .secondary:hover:not(:disabled) {

@@ -3,7 +3,7 @@ import { InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import type { StepPartProps } from '../../../utils/stepParts';
+import { BARTHEL_PARTS, type StepPartProps } from '../../../utils/stepParts';
 
 interface BarthelOption {
   score: number;
@@ -109,7 +109,7 @@ const BARTHEL_ITEMS: BarthelItemDef[] = [
   },
 ];
 
-export const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+
 
 export function BarthelAdlStep({ part = 0 }: StepPartProps) {
   const { language, t } = useLanguage();

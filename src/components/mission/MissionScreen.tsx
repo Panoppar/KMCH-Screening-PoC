@@ -50,7 +50,7 @@ export function MissionScreen() {
     <ScreenShell>
       <TopBar
         backLabel={t.common.back}
-        onBack={() => navigate('/')}
+        onBack={() => navigate('/start')}
         stage={<StageChip icon={<Map size={18} />}>{m.title}</StageChip>}
       />
 

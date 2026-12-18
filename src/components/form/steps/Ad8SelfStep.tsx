@@ -2,13 +2,9 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { InfoRow } from '../../kq';
 import { Ad8Questions } from './Ad8Questions';
-import type { StepPartProps } from '../../../utils/stepParts';
+import { AD8_PARTS, type StepPartProps } from '../../../utils/stepParts';
 
-export const AD8_PARTS: Array<[number, number]> = [
-  [0, 3],
-  [3, 6],
-  [6, 8],
-];
+
 
 /**
  * The person's own AD8, asked only when they report a memory concern, and
