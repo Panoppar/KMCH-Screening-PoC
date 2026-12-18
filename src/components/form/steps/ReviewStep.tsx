@@ -9,6 +9,7 @@ import { SCHEME_LABELS } from '../../../data/planItems';
 import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { StepId } from '../../../types/screening';
 import { PrimaryButton } from '../../kq';
+import { FAMILY_OPTIONS } from './HistoryStep';
 
 interface Row {
   label: string;
@@ -89,6 +90,18 @@ export function ReviewStep() {
       {
         label: isTh ? 'โรคประจำตัว อาการ หรือภาวะ' : 'Conditions',
         value: list(d.chronicConditions.filter((c) => c !== 'none').map((c) => CHRONIC_LABELS[c][language])),
+      },
+      {
+        label: isTh ? 'โรคในครอบครัวโดยตรง' : 'Direct family history',
+        value: list(
+          d.familyHistory
+            .filter((c) => c !== 'none')
+            .map((c) =>
+              c === 'other' && d.familyHistoryOther.trim()
+                ? d.familyHistoryOther.trim()
+                : FAMILY_OPTIONS.find((o) => o.value === c)![isTh ? 'th' : 'en'],
+            ),
+        ),
       },
       { label: isTh ? 'ธาลัสซีเมีย' : 'Thalassemia', value: d.vaccineAffectingConditions.includes('thalassemia') ? t.common.yes : none },
       { label: isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications', value: num(d.medCount, isTh ? 'รายการ' : 'items') },

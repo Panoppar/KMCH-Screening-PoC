@@ -69,7 +69,9 @@ export function missingAnswers(
         if (d.complications.some((c) => c !== 'unknown' && c !== 'none'))
           need(d.complicationNewThisMonth != null, 'เพิ่งทราบโรคแทรกซ้อนหรือไม่', 'Newly found complication');
       } else if (slug === 'family') {
-        need(d.familyHxDiabetes != null, 'เบาหวานในครอบครัว', 'Diabetes in the family');
+        need(d.familyHistory.length > 0, 'โรคในครอบครัว (ถ้าไม่มี เลือก "ไม่มีโรคประจำตัว")', 'Family history (choose "No conditions" if none)');
+        if (d.familyHistory.includes('other'))
+          need(!blank(d.familyHistoryOther), 'ระบุโรคอื่น ๆ ในครอบครัว', 'Name the other family condition');
       }
       break;
     }

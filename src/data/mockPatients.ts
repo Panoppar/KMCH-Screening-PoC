@@ -36,6 +36,10 @@ function preset(overrides: Partial<ScreeningFormData>): ScreeningFormData {
     occWorkSetting: null,
     // Demo records stand for staff-measured screenings (sheet ค), so their readings are scored.
     measurementSource: 'station',
+    // Family history list follows the diabetes answer unless a profile gives its own.
+    familyHistory:
+      overrides.familyHistory ??
+      (overrides.familyHxDiabetes === 'yes' ? ['diabetes'] : overrides.familyHxDiabetes === 'no' ? ['none'] : []),
     ...overrides,
   };
 }

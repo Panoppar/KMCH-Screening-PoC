@@ -26,6 +26,18 @@ export type Sex = 'male' | 'female';
 export type YesNo = 'yes' | 'no';
 export type YesNoUnknown = 'yes' | 'no' | 'unknown';
 
+/** Conditions in parents or siblings (direct family). 'none' is exclusive. */
+export type FamilyCondition =
+  | 'none'
+  | 'diabetes'
+  | 'hypertension'
+  | 'heart'
+  | 'cancer'
+  | 'thalassemia'
+  | 'g6pd'
+  | 'color_blind'
+  | 'other';
+
 export type PersonType = 'student' | 'staff' | 'general';
 /** Treatment scheme (สิทธิการรักษา) - only used to explain costs, never in clinical rules. */
 export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'kmitl_group' | 'self' | 'unknown';
@@ -201,6 +213,10 @@ export interface ScreeningFormData {
   dmHtFollowup6m: YesNo | null;
   complications: Complication[];
   complicationNewThisMonth: YesNo | null;
+  /** Direct family (parents, siblings) history, multi-select. */
+  familyHistory: FamilyCondition[];
+  familyHistoryOther: string;
+  /** Kept in step with familyHistory (diabetes chosen = yes, any other answer = no); used by Thai DRS. */
   familyHxDiabetes: YesNoUnknown | null;
   medCount: number | null;
   admit12m: number | null;

@@ -27,6 +27,8 @@ export function createDefaultFormData(): ScreeningFormData {
     dmHtFollowup6m: null,
     complications: [],
     complicationNewThisMonth: null,
+    familyHistory: [],
+    familyHistoryOther: '',
     familyHxDiabetes: null,
     medCount: null,
     admit12m: 0,

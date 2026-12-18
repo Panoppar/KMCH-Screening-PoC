@@ -6,7 +6,7 @@ import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
-import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../../../types/screening';
+import type { ChronicGroup, Complication, FamilyCondition, VaccineAffectingCondition } from '../../../types/screening';
 import { Counter } from '../../kq/Counter';
 import { BedDouble, Bean, Brain, Eye, Footprints, Heart, Pill, Siren } from 'lucide-react';
 import { BodyMap } from '../../kq';
@@ -21,6 +21,18 @@ const CHRONIC_KEYS: ChronicGroup[] = [
   'copd_asthma',
   'cancer',
   'other',
+];
+
+export const FAMILY_OPTIONS: Array<{ value: FamilyCondition; th: string; en: string }> = [
+  { value: 'none', th: 'ไม่มีโรคประจำตัว', en: 'No conditions' },
+  { value: 'diabetes', th: 'เบาหวาน', en: 'Diabetes' },
+  { value: 'hypertension', th: 'ความดันโลหิตสูง', en: 'High blood pressure' },
+  { value: 'heart', th: 'โรคหัวใจ', en: 'Heart disease' },
+  { value: 'cancer', th: 'มะเร็ง', en: 'Cancer' },
+  { value: 'thalassemia', th: 'ธาลัสซีเมีย / พาหะธาลัสซีเมีย', en: 'Thalassemia / thalassemia carrier' },
+  { value: 'g6pd', th: 'ภาวะพร่องเอนไซม์ G6PD (จี-ซิกส์-พีดี)', en: 'G6PD deficiency' },
+  { value: 'color_blind', th: 'ตาบอดสี', en: 'Colour blindness' },
+  { value: 'other', th: 'อื่น ๆ', en: 'Other' },
 ];
 
 export function HistoryStep({ part = 0 }: StepPartProps) {
@@ -158,18 +170,37 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
 
       {slug === 'family' && (
         <>
-          <FormField required label={isTh ? 'พ่อ แม่ พี่ หรือน้อง เป็นเบาหวานหรือไม่' : 'Parent or sibling with diabetes?'}>
-            <RadioGroup
-              name="familyHxDiabetes"
-              value={d.familyHxDiabetes}
-              onChange={(v) => updateField('familyHxDiabetes', v)}
-              options={[
-                { value: 'no', label: t.common.no },
-                { value: 'yes', label: t.common.yes },
-                { value: 'unknown', label: t.common.unknown },
-              ]}
+          <FormField
+            required
+            label={
+              isTh
+                ? 'ประวัติโรคของครอบครัวโดยตรง (พ่อ แม่ พี่ น้อง) เลือกได้หลายข้อ'
+                : 'Conditions in your direct family (parents, siblings) - select all that apply'
+            }
+          >
+            <CheckboxGroup
+              vertical
+              value={d.familyHistory}
+              onChange={(v: FamilyCondition[]) => {
+                const next = withExclusiveNone<FamilyCondition>(d.familyHistory, v, 'none');
+                updateField('familyHistory', next);
+                // Thai DRS reads the diabetes answer from here.
+                updateField('familyHxDiabetes', next.includes('diabetes') ? 'yes' : next.length ? 'no' : null);
+                if (!next.includes('other')) updateField('familyHistoryOther', '');
+              }}
+              options={FAMILY_OPTIONS.map((o) => ({ value: o.value, label: isTh ? o.th : o.en }))}
             />
           </FormField>
+          {d.familyHistory.includes('other') && (
+            <FormField required label={isTh ? 'โรคอื่น ๆ ในครอบครัวคือโรคอะไร' : 'Which other condition in the family?'}>
+              <input
+                type="text"
+                className="text-input"
+                value={d.familyHistoryOther}
+                onChange={(e) => updateField('familyHistoryOther', e.target.value)}
+              />
+            </FormField>
+          )}
 
           <div className="field-group stack">
             <Counter
