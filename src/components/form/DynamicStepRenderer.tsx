@@ -16,7 +16,6 @@ import { OccRiskStep } from './steps/OccRiskStep';
 import { DependentsFields } from './shared/DependentsFields';
 import { ReviewStep } from './steps/ReviewStep';
 import { ModuleBasicsStep } from './steps/ModuleBasicsStep';
-import { Mood2QStep } from './steps/Mood2QStep';
 
 /**
  * Maps the current StepId (from the dynamic `requiredSteps` array) to its
@@ -58,8 +57,6 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <DependentsFields />;
     case 'module-basics':
       return <ModuleBasicsStep />;
-    case 'mood-2q':
-      return <Mood2QStep />;
     case 'review':
       return <ReviewStep />;
     default:

@@ -157,7 +157,6 @@ export type StepId =
   | 'elder-check'
   | 'dependents'
   | 'module-basics'
-  | 'mood-2q'
   | 'vaccines'
   | 'anthro'
   | 'lifestyle'
@@ -264,8 +263,6 @@ export interface ScreeningFormData {
   /** AUDIT-C, 3 items, each 0-4 (sheet ก ข้อ 7.2 #1-3). */
   auditC: [number | null, number | null, number | null];
 
-  // --- Mood 2Q (sheet ก §8) ---
-  mood2Q: [YesNo | null, YesNo | null];
 
   // --- Triage gates that decide which extra sheets are handed out (sheet ก §9) ---
   adlGateAnswer: YesNo | null; // 9.1

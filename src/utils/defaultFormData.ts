@@ -56,7 +56,6 @@ export function createDefaultFormData(): ScreeningFormData {
     tobaccoTypes: [],
     auditC: [null, null, null],
 
-    mood2Q: [null, null],
 
     adlGateAnswer: null,
     memoryGateAnswer: null,

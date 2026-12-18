@@ -182,17 +182,15 @@ function classifyAuditZone(data: ScreeningFormData, gateTriggered: boolean): { z
 type C9Level = 'L0' | 'L1' | 'L2' | 'not_assessed';
 
 /**
- * C9 mental health: ST-5 + 2Q (9Q / 8Q are no longer asked in the system).
- *  - L2: 2Q positive, or ST-5 >= 8 (high / highest stress) -> recommend a counselor
- *  - L1: ST-5 5-7 (moderate) with 2Q negative -> stress-management advice
- *  - L0: ST-5 0-4 with 2Q negative -> no recommendation yet (never shown as "normal")
+ * C9 mental health: ST-5 only (2Q / 9Q / 8Q are no longer asked in the system).
+ *  - L2: ST-5 >= 8 (high / highest stress) -> recommend a counselor
+ *  - L1: ST-5 5-7 (moderate) -> stress-management advice and a re-check
+ *  - L0: ST-5 0-4 -> no recommendation yet (never shown as "normal")
  * [P] action and timing proposed by the team, to be confirmed by the hospital.
  */
 function classifyC9(data: ScreeningFormData): { level: C9Level } {
-  const moodPositive = data.mood2Q.some((a) => a === 'yes');
-  if (moodPositive) return { level: 'L2' };
   const { total, allAnswered } = computeSt5Total(data.st5);
-  if (!allAnswered || data.mood2Q.some((a) => a == null)) return { level: 'not_assessed' };
+  if (!allAnswered) return { level: 'not_assessed' };
   if (total > ST5_BANDS.moderateMax) return { level: 'L2' };
   if (total > ST5_BANDS.lowMax) return { level: 'L1' };
   return { level: 'L0' };
@@ -620,7 +618,7 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
   }
 
   // ---- C9 mental health ----
-  // ST-5 + 2Q; the counselor does any further assessment (9Q / 8Q) themselves.
+  // ST-5 only; the counselor does any further assessment themselves.
   if (c9.level === 'L1') {
     addRule('CR-C9-1', 'U1', { th: 'ประเมินซ้ำใน 3-6 เดือน', en: 'Re-check in 3-6 months' }, 'mental');
   } else if (c9.level === 'L2') {

@@ -116,10 +116,6 @@ export function ReviewStep() {
       { label: isTh ? 'ความถี่ในการดื่ม' : 'Drinking frequency', value: d.auditC[0] == null ? dash : (isTh ? freqTh : freqEn)[d.auditC[0]] },
     ],
     'audit-full': [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.auditFull)}/7` }],
-    'mood-2q': [
-      { label: isTh ? 'รู้สึกหดหู่ เศร้า ท้อแท้' : 'Feeling down', value: yn(d.mood2Q[0]) },
-      { label: isTh ? 'เบื่อ ทำอะไรไม่เพลิดเพลิน' : 'Little interest', value: yn(d.mood2Q[1]) },
-    ],
     st5: [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.st5)}/5` }],
     'triage-gates': [
       { label: isTh ? 'ต้องมีคนช่วยกิจวัตร' : 'Needs help with daily tasks', value: yn(d.adlGateAnswer) },

@@ -5,8 +5,8 @@ import { RadioGroup } from '../../common/RadioGroup';
 import { Alert } from '../../common/Alert';
 
 /**
- * Sheet ก §9: the three triage "gates" (the 2Q mood questions are the
- * 'st5' and 'mood-2q' steps just before this one) that
+ * Sheet ก §9: the triage "gates" (the ST-5 stress questions are the 'st5'
+ * step just before this one) that
  * decide whether the ADL / memory modules get added.
  * This step intentionally surfaces the trigger feedback to the user so the
  * dynamic step list isn't a silent surprise later in the flow.

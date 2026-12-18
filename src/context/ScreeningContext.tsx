@@ -69,8 +69,8 @@ function reducer(state: FullState, action: Action): FullState {
       // changes - this is the "real-time field changes -> requiredSteps"
       // behavior the state machine is built around.
       const requiredSteps = computeRequiredSteps(data, state.pathway, state.targetedModule);
-      // A Targeted session that just turned up a real risk signal (e.g. 2Q
-      // positive) escalates to the full Whole Health flow (computeRequiredSteps
+      // A Targeted session that just turned up a real risk signal (e.g. high
+      // stress) escalates to the full Whole Health flow (computeRequiredSteps
       // already expanded requiredSteps above); flip pathway too so the final
       // result is the complete care plan, not filtered to the original module.
       const escalated = state.pathway === 'targeted' && hasRiskSignal(data);

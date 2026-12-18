@@ -6,7 +6,7 @@ import { computeAuditCTotal, computeSt5Total } from './calculations';
  * Feature 4.1 "Mandatory Trigger Enforcement" + stand-alone module tests.
  *
  * Whole Health: every CORE_STEP, then the extra sheets whose gates fire
- * (AUDIT-C -> full AUDIT right after lifestyle; ST-5 and 2Q as the mental-health
+ * (AUDIT-C -> full AUDIT right after lifestyle; ST-5 as the mental-health
  * questions, then the gates -> Barthel / AD8 / occupational sheet). Questions
  * about other people come last: the "people in your care" page after all core
  * questions about the person, and the elder page (only when they care for
@@ -41,9 +41,9 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
   const steps: StepId[] = [];
   for (const step of CORE_STEPS) {
     if (step === 'triage-gates') {
-      // Mental health: ST-5 then 2Q. No 9Q / 8Q in the system any more - a
+      // Mental health: ST-5 only (no 2Q / 9Q / 8Q in the system) - a
       // counselor follows up when the result recommends it.
-      steps.push('st5', 'mood-2q');
+      steps.push('st5');
     }
     steps.push(step);
     if (step === 'lifestyle' && auditGate(data)) steps.push('audit-full');
@@ -67,7 +67,6 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
  */
 export function hasRiskSignal(data: ScreeningFormData): boolean {
   return (
-    moodPositive(data) ||
     stressHigh(data) ||
     auditGate(data) ||
     data.adlGateAnswer === 'yes' ||
@@ -80,10 +79,6 @@ export function hasRiskSignal(data: ScreeningFormData): boolean {
 function stressHigh(data: ScreeningFormData): boolean {
   const { total, allAnswered } = computeSt5Total(data.st5);
   return allAnswered && total > ST5_BANDS.moderateMax;
-}
-
-function moodPositive(data: ScreeningFormData): boolean {
-  return data.mood2Q.some((a) => a === 'yes');
 }
 
 function auditGate(data: ScreeningFormData): boolean {
@@ -110,7 +105,7 @@ function careGate(data: ScreeningFormData): boolean {
 export function moduleSteps(data: ScreeningFormData, module: TargetedModule): StepId[] {
   switch (module) {
     case 'mental':
-      return ['st5', 'mood-2q'];
+      return ['st5'];
     case 'memory':
       // Path B (own AD8) first, from age 60 or when the basics step reports a memory
       // concern; path A (caregiver answers for an older person) last, for everyone.

@@ -14,7 +14,7 @@ export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
   {
     id: 3,
     // 'dependents' and 'elder-check' are about other people, so they close the stage.
-    steps: ['lifestyle', 'audit-full', 'st5', 'mood-2q', 'triage-gates', 'occ-risk', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self', 'elder-check'],
+    steps: ['lifestyle', 'audit-full', 'st5', 'triage-gates', 'occ-risk', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self', 'elder-check'],
   },
 ];
 
