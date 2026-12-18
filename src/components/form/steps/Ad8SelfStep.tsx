@@ -11,8 +11,8 @@ const AD8_PARTS: Array<[number, number]> = [
 ];
 
 /**
- * Cognitive module path B (K2): a person aged 60+ answers the AD8 about
- * themselves. Self >= 2 -> recommend the memory clinic; below that is "no
+ * The person's own AD8, asked only when they report a memory concern, and
+ * answered by them only (no proxy answers). Self >= 2 -> recommend the memory clinic; below that is "no
  * recommendation yet", never "normal" (G5).
  */
 export function Ad8SelfStep({ part = 0 }: StepPartProps) {
@@ -25,8 +25,8 @@ export function Ad8SelfStep({ part = 0 }: StepPartProps) {
       {part === 0 && (
         <InfoRow title={isTh ? 'เรื่องของตัวท่านเอง · ตอบจากความรู้สึกของท่าน' : 'About you · answer for yourself'} label={isTh ? 'ข้อมูลเพิ่มเติม' : 'More information'}>
           {isTh
-            ? 'หากมีญาติหรือผู้ดูแลที่ใกล้ชิด ให้เขาช่วยตอบแทนได้ที่จุดคัดกรอง ผลนี้ใช้เพื่อนัดตรวจความจำกับเจ้าหน้าที่ ไม่ใช่การวินิจฉัย'
-            : 'A close relative can also answer at the screening point. The result only helps schedule a memory check with staff; it is not a diagnosis.'}
+            ? 'ตอบเองเท่านั้น ไม่ให้ผู้อื่นตอบแทน ผลนี้ใช้แนะนำการตรวจความจำ ไม่ใช่การวินิจฉัย'
+            : 'Answer it yourself only - nobody answers for you. The result only suggests a memory check; it is not a diagnosis.'}
         </InfoRow>
       )}
       <Ad8Questions

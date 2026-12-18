@@ -129,17 +129,6 @@ export function FilteredRecommendations({ plan, data, pathway, targetedModule }:
               <tbody>
                 <tr><th>{isTh ? 'ระดับ C7' : 'C7 level'}</th><td>{plan.cognitive.level}</td></tr>
                 <tr><th>AD8 ({isTh ? 'ตอบเอง, ตัดที่ ≥2' : 'self, cut-off ≥2'})</th><td>{plan.cognitive.ad8Self ?? '—'}</td></tr>
-                <tr><th>AD8 ({isTh ? 'ญาติตอบ, ตัดที่ ≥3' : 'informant, cut-off ≥3'})</th><td>{plan.cognitive.ad8Informant ?? '—'}</td></tr>
-                <tr>
-                  <th>{isTh ? 'ผู้สูงอายุที่ผู้ดูแลประเมินแทน (เส้นทาง A)' : 'Older people assessed by carer (path A)'}</th>
-                  <td>
-                    {plan.elder.length === 0
-                      ? '—'
-                      : isTh
-                        ? `${plan.elder.length} รอบ — ไม่เก็บคะแนนหรือตัวตนรายบุคคล (เก็บเฉพาะยอดรวม)`
-                        : `${plan.elder.length} round(s) – no scores or identity kept (totals only)`}
-                  </td>
-                </tr>
               </tbody>
             </table>
           </div>

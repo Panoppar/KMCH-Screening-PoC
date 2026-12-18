@@ -98,7 +98,12 @@ export function ReviewStep() {
         label: isTh ? 'เด็ก 0-14 ปีที่ดูแล' : 'Children 0-14 in care',
         value: d.childrenInCare.length ? `${d.childrenInCare.length} ${isTh ? 'คน' : ''}`.trim() : none,
       },
-      { label: isTh ? 'ผู้สูงอายุที่ดูแล' : 'Older person in care', value: yn(d.elderInCare) },
+      {
+        label: isTh ? 'ผู้สูงอายุ 60+ ที่ดูแล' : 'Older people 60+ in care',
+        value: d.eldersInCare.length
+          ? `${d.eldersInCare.length} ${isTh ? 'คน' : ''} (${d.eldersInCare.map((e) => e.ageYears ?? '-').join(', ')} ${isTh ? 'ปี' : 'yrs'})`
+          : d.elderInCare === 'no' ? none : dash,
+      },
     ],
     caregiver: [
       { label: isTh ? 'มีคนช่วยดูแลเมื่อเจ็บป่วย' : 'Help when unwell', value: d.helpWhenSick ? HELP_LABELS[d.helpWhenSick] : dash },

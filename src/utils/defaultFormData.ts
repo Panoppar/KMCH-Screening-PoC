@@ -64,7 +64,6 @@ export function createDefaultFormData(): ScreeningFormData {
     st5: new Array(5).fill(-1),
     auditFull: new Array(7).fill(-1),
 
-    barthelRespondent: null,
     barthelItems: new Array(10).fill(-1),
 
     occJobTitle: '',
@@ -80,9 +79,7 @@ export function createDefaultFormData(): ScreeningFormData {
 
 
     elderInCare: null,
-    elderSessions: [],
+    eldersInCare: [],
     ad8Self: new Array(8).fill(null),
-    ad8InformantRelation: null,
-    ad8Informant: new Array(8).fill(null),
   };
 }

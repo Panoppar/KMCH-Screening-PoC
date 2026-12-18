@@ -10,7 +10,6 @@ import { TriageGatesStep } from './steps/TriageGatesStep';
 import { St5Step } from './steps/St5Step';
 import { AuditFullStep } from './steps/AuditFullStep';
 import { BarthelAdlStep } from './steps/BarthelAdlStep';
-import { ElderCheckStep } from './steps/ElderCheckStep';
 import { Ad8SelfStep } from './steps/Ad8SelfStep';
 import { OccRiskStep } from './steps/OccRiskStep';
 import { DependentsFields } from './shared/DependentsFields';
@@ -33,8 +32,6 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <HistoryStep part={part} />;
     case 'caregiver':
       return <CaregiverStep />;
-    case 'elder-check':
-      return <ElderCheckStep />;
     case 'vaccines':
       return <VaccinesStep part={part} />;
     case 'anthro':

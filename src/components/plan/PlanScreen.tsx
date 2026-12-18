@@ -52,20 +52,8 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   const models = useMemo(() => {
     const map = new Map<string, DetailModel>();
     allCards.forEach((c) => map.set(c.id, toModel(c)));
-    display.elder.forEach((e) =>
-      map.set(`elder-${e.id}`, {
-        id: `elder-${e.id}`,
-        icon: cardIcon('memory'),
-        tone: 'soon',
-        title: e.title,
-        reasons: e.reasons,
-        rows: e.rows,
-        notes: e.notes,
-        window: e.kind === 'memory_check' ? 'U2' : undefined,
-      }),
-    );
     return map;
-  }, [allCards, display.elder]);
+  }, [allCards]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -146,23 +134,6 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
         </section>
       )}
 
-      {display.elder.length > 0 && (
-        <section className={styles.group} aria-label={p.elder}>
-          <h2 className={styles.plainHead}>{p.elder}</h2>
-          <div className={styles.cards}>
-            {display.elder.map((e) => (
-              <PlanCard
-                key={e.id}
-                icon={cardIcon('memory')}
-                tone="soon"
-                title={pick(e.title)}
-                rows={e.rows}
-                onOpen={() => setOpenId(`elder-${e.id}`)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
 
       {display.advice.length > 0 && (
         <section className={styles.group} aria-label={p.tips}>

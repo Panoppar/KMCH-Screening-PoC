@@ -519,17 +519,6 @@ export const PLAN_ITEMS: Record<string, PlanItemDef> = Object.fromEntries([
     sensitive: true,
     schemeCovered: { schemes: PUBLIC_SCHEMES },
   }),
-  /** Card for the caregiver, about the older person (cognitive module path A). Not part of the plan items. */
-  def({
-    key: 'elder_memory_check',
-    sv: 'SV9',
-    card: 'memory',
-    name: { th: 'พาผู้สูงอายุที่คุณดูแลไปตรวจความจำ', en: 'Take the older person you care for for a memory check' },
-    availability: 'available',
-    serviceIds: ['CLN-15'],
-    where: { th: 'คลินิกความจำเสื่อม KMCH หรือจุดออกหน่วยใกล้บ้าน — ควรไปพร้อมผู้ดูแล', en: 'KMCH Memory Clinic or a community outreach point – please go together' },
-    sensitive: true,
-  }),
   def({
     key: 'caregiver_info',
     sv: 'SV1',

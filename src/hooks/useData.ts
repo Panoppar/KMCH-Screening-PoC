@@ -40,7 +40,7 @@ function seedRedFlagQueue(): RedFlagQueueEntry[] {
   return PATIENT_PRESETS.map((p) => {
     const plan = buildCarePlan(p.data, {
       auditFullAdministered: true,
-      barthelEligible: (p.data.ageYears ?? 0) >= 60 || p.data.adlGateAnswer === 'yes',
+      barthelEligible: p.data.adlGateAnswer === 'yes',
     });
     return {
       id: p.id,

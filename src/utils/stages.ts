@@ -13,8 +13,7 @@ export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
   // Follow-up sheets sit inside stage 3, right after the question that triggers them.
   {
     id: 3,
-    // 'dependents' and 'elder-check' are about other people, so they close the stage.
-    steps: ['lifestyle', 'audit-full', 'st5', 'triage-gates', 'occ-risk', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self', 'elder-check'],
+    steps: ['lifestyle', 'audit-full', 'st5', 'triage-gates', 'occ-risk', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self'],
   },
 ];
 

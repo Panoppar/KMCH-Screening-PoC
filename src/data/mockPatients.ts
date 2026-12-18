@@ -114,12 +114,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastFastingAtLeast8h: 'yes',
       lastSbp: 162,
       lastDbp: 96,
-      barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2], // total 20
       // Memory screening as in the IOC vignette: a child's AD8 (AD8 only, 1 Nov 2569).
-      ad8Self: ad8(1),
-      ad8InformantRelation: 'child',
-      ad8Informant: ad8(4),
       coverageSchemes: ['uc'],
       // IOC vignette: never had pneumonia / shingles vaccine or bowel-cancer screening.
       vaccineHistory: [
@@ -157,7 +153,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'yes',
       memoryGateAnswer: 'unsure',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'relative',
       barthelItems: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1], // total 2, bed-bound
       // Could not answer the AD8 herself and no relative answered -> AD8 not assessed yet.
     }),
@@ -362,12 +357,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'yes',
       memoryGateAnswer: 'no',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'relative',
       barthelItems: [0, 0, 1, 0, 1, 0, 0, 0, 1, 1], // total 4, bed-bound
       // Case T-COG-6: the daughter's AD8 is 3 -> L1, recommend the memory clinic.
-      ad8Self: ad8(1),
-      ad8InformantRelation: 'child',
-      ad8Informant: ad8(3),
     }),
   },
   {
@@ -403,10 +394,8 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastFastingAtLeast8h: 'yes',
       lastSbp: 132,
       lastDbp: 84,
-      barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2], // total 20, social
       // Memory screening reassuring: AD8 self 0 -> C7 L0 (no recommendation yet).
-      ad8Self: ad8(0),
     }),
   },
   {
@@ -574,10 +563,10 @@ export const PATIENT_PRESETS: PatientPreset[] = [
   },
   {
     id: 'caregiver-elder-positive',
-    labelTh: 'หญิง 35 ปี ดูแลแม่ 72 ปี (ตอบ AD8 แทน)',
-    labelEn: 'Female, 35, caring for her 72-year-old mother (answers AD8 for her)',
-    descriptionTh: 'เส้นทาง A: AD8 แทนผู้สูงอายุ = 4 → การ์ดพาไปตรวจความจำ (ไม่เก็บคะแนนรายบุคคล)',
-    descriptionEn: 'Path A: carer AD8 = 4 -> card to take her mother for a memory check (no per-person score kept)',
+    labelTh: 'หญิง 35 ปี ดูแลแม่ 72 ปี',
+    labelEn: 'Female, 35, caring for her 72-year-old mother',
+    descriptionTh: 'มีผู้สูงอายุในความดูแล 1 คน → เก็บไว้ใช้โปรโมท + เกร็ดการดูแลผู้สูงอายุ (ไม่มีคำถามแทนผู้อื่น)',
+    descriptionEn: 'One older person in her care -> kept for promotion + carer tips (no questions answered for anyone else)',
     suggestedPathway: 'whole',
     suggestedTargetedModule: null,
     data: preset({
@@ -606,17 +595,7 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastSbp: 114,
       lastDbp: 74,
       elderInCare: 'yes',
-      elderSessions: [
-        {
-          id: 'demo-elder-1',
-          ageYears: 72,
-          relation: 'child',
-          contactFreq: 'daily',
-          knownYears: 'gt5',
-          aware: 'yes',
-          ad8: ad8(4),
-        },
-      ],
+      eldersInCare: [{ id: 'demo-elder-1', ageYears: 72 }],
     }),
   },
   {
@@ -649,7 +628,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'no',
       memoryGateAnswer: 'yes',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2],
       lastFbs: 92,
       lastFastingAtLeast8h: 'yes',
@@ -943,7 +921,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastFastingAtLeast8h: 'yes',
       lastSbp: 126,
       lastDbp: 80,
-      ad8Self: ad8(0),
       vaccineHistory: [
         { key: 'cervical_cancer', status: 'done' },
         { key: 'fit_colon', status: 'never' },
@@ -982,13 +959,11 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'no',
       memoryGateAnswer: 'no',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2],
       lastFbs: 97,
       lastFastingAtLeast8h: 'yes',
       lastSbp: 148,
       lastDbp: 92,
-      ad8Self: ad8(0),
     }),
   },
   {
@@ -1023,15 +998,12 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'yes',
       memoryGateAnswer: 'yes',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'relative',
       barthelItems: [1, 1, 1, 1, 2, 1, 1, 1, 0, 0], // total 9, home-bound
       lastFbs: 101,
       lastFastingAtLeast8h: 'yes',
       lastSbp: 150,
       lastDbp: 94,
       ad8Self: ad8(3),
-      ad8InformantRelation: 'child',
-      ad8Informant: ad8(5),
     }),
   },
   {
@@ -1063,7 +1035,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'no',
       memoryGateAnswer: 'unsure',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2],
       lastFbs: 93,
       lastFastingAtLeast8h: 'yes',
@@ -1102,7 +1073,6 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       adlGateAnswer: 'no',
       memoryGateAnswer: 'yes',
       workGateAnswer: 'not_working',
-      barthelRespondent: 'self',
       barthelItems: [2, 1, 3, 2, 3, 2, 2, 1, 2, 2],
       lastFbs: 98,
       lastFastingAtLeast8h: 'yes',
@@ -1113,10 +1083,10 @@ export const PATIENT_PRESETS: PatientPreset[] = [
   },
   {
     id: 'caregiver-elder-low-score',
-    labelTh: 'ชาย 41 ปี ดูแลพ่อ 67 ปี (AD8 = 2, พบกันน้อย)',
-    labelEn: 'Male, 41, caring for his 67-year-old father (AD8 = 2, rare contact)',
-    descriptionTh: 'เส้นทาง A คะแนนไม่ถึงเกณฑ์ → ไม่มีการ์ดตรวจความจำ มีเกร็ดผู้ดูแล + เตือนว่าผลอาจคลาดเคลื่อน',
-    descriptionEn: 'Path A below cut-off -> no memory-check card, carer tips + a note that the result may be less accurate',
+    labelTh: 'ชาย 41 ปี ดูแลพ่อ 67 ปี และยาย 88 ปี',
+    labelEn: 'Male, 41, caring for his father (67) and grandmother (88)',
+    descriptionTh: 'มีผู้สูงอายุในความดูแล 2 คน → เก็บจำนวนและอายุไว้ใช้โปรโมทเท่านั้น',
+    descriptionEn: 'Two older people in his care -> count and ages kept for promotion only',
     suggestedPathway: 'whole',
     suggestedTargetedModule: null,
     data: preset({
@@ -1144,16 +1114,9 @@ export const PATIENT_PRESETS: PatientPreset[] = [
       lastSbp: 118,
       lastDbp: 76,
       elderInCare: 'yes',
-      elderSessions: [
-        {
-          id: 'demo-elder-2',
-          ageYears: 67,
-          relation: 'child',
-          contactFreq: 'less_weekly',
-          knownYears: 'gt5',
-          aware: 'yes',
-          ad8: ad8(2),
-        },
+      eldersInCare: [
+        { id: 'demo-elder-2', ageYears: 67 },
+        { id: 'demo-elder-3', ageYears: 88 },
       ],
     }),
   },

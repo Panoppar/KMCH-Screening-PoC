@@ -97,31 +97,17 @@ export type OccPhysical = 'noise' | 'heat' | 'vibration' | 'cold';
 /** AD8 answer: change from before because of thinking / memory, no change, or unsure. */
 export type Ad8Response = 'yes_change' | 'no_change' | 'na_dont_know';
 
-export type ElderRelation = 'spouse' | 'child' | 'other_relative' | 'paid_carer' | 'other';
-export type ContactFrequency = 'daily' | 'several_weekly' | 'weekly' | 'less_weekly';
-export type KnownYears = 'lt1' | '1_5' | 'gt5';
-
-/**
- * One caregiver-answered AD8 round about an older person who is not
- * registered (cognitive module path A, agreement K5). It lives only in the
- * browser while the form is open: the result is turned into a recommendation
- * and these answers are discarded on submit.
- */
-export interface ElderSession {
-  id: string;
-  ageYears: number | null;
-  relation: ElderRelation | null;
-  contactFreq: ContactFrequency | null;
-  knownYears: KnownYears | null;
-  aware: YesNo | null;
-  ad8: Array<Ad8Response | null>; // length 8
-}
-
 export type OccHazardCategory = 'none' | 'chemical' | 'biological' | 'radiation' | 'physical' | 'other_env';
 
 export type EmployerRiskLevel = 'acceptable' | 'low' | 'medium' | 'high' | 'very_high' | 'unknown';
 
 export interface ChildInCare {
+  id: string;
+  ageYears: number | null;
+}
+
+/** An older person (60+) the respondent looks after: kept for promotion only, never assessed by proxy. */
+export interface ElderInCare {
   id: string;
   ageYears: number | null;
 }
@@ -154,7 +140,6 @@ export type StepId =
   | 'demographics'
   | 'history'
   | 'caregiver'
-  | 'elder-check'
   | 'dependents'
   | 'module-basics'
   | 'vaccines'
@@ -276,7 +261,6 @@ export interface ScreeningFormData {
   auditFull: number[]; // length 7, -1 = unanswered
 
   // --- ข3: Barthel ADL, 10 items ---
-  barthelRespondent: 'self' | 'relative' | null;
   barthelItems: number[]; // length 10, -1 = unanswered, scored per item's own max
 
   // --- ข4: occupational risk factors ---
@@ -292,15 +276,11 @@ export interface ScreeningFormData {
   occPhysical: OccPhysical[];
 
   // --- Cognitive module (Cognitive Screening Spec v1.0) ---
-  /** E1: looks after / is close to someone aged 60+. */
+  /** Looks after someone aged 60+ (promotion only - nobody answers for them). */
   elderInCare: YesNo | null;
-  /** Path A rounds; cleared on submit (K5). */
-  elderSessions: ElderSession[];
-  /** Path B: the person's own AD8 (age 60+ or memory concern), cut-off >= 2. */
+  eldersInCare: ElderInCare[];
+  /** The person's own AD8, only when they report a memory concern; cut-off >= 2. */
   ad8Self: Array<Ad8Response | null>;
-  /** Path D: AD8 answered by a relative who came along, cut-off >= 3. */
-  ad8InformantRelation: ElderRelation | null;
-  ad8Informant: Array<Ad8Response | null>;
 }
 
 export interface OnboardingState {
@@ -372,20 +352,10 @@ export interface CarePlanItem {
   param?: number;
 }
 
-export type ElderRecommendation = 'memory_check' | 'none' | 'incomplete' | 'blocked';
-
-export interface ElderOutcome {
-  id: string;
-  recommendation: ElderRecommendation;
-  /** Contact less than weekly: the result may be less accurate (6.2 step 3c). */
-  infrequentContact: boolean;
-}
-
 /** Staff view of the person's own cognitive screening (paths B-E). */
 export interface CognitiveSummary {
   level: 'not_eligible' | 'not_assessed' | 'L0' | 'L1';
   ad8Self: number | null;
-  ad8Informant: number | null;
 }
 
 /** Raw colour/level of each component, kept so the patient wording can be specific. */
@@ -429,8 +399,6 @@ export interface CarePlan {
   items: CarePlanItem[];
   signals: PlanSignals;
   cognitive: CognitiveSummary;
-  /** Caregiver-side outcomes of path A (no scores, no identity - K5). */
-  elder: ElderOutcome[];
   c1Status: 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
   /** Values the person typed in the portal; context for staff only, never scored. */
   selfReported: SelfReportedReadings | null;

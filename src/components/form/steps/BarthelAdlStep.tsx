@@ -125,20 +125,6 @@ export function BarthelAdlStep({ part = 0 }: StepPartProps) {
 
   return (
     <div>
-      {part === 0 && (
-      <FormField label={isTh ? 'ผู้ตอบ' : 'Respondent'}>
-        <RadioGroup
-          name="barthelRespondent"
-          value={d.barthelRespondent}
-          onChange={(v) => updateField('barthelRespondent', v)}
-          options={[
-            { value: 'self', label: isTh ? 'ผู้รับบริการ' : 'Patient' },
-            { value: 'relative', label: isTh ? 'ญาติ/ผู้ดูแล' : 'Relative/caregiver' },
-          ]}
-        />
-      </FormField>
-      )}
-
       {BARTHEL_ITEMS.map((item, i) => BARTHEL_PARTS[part].includes(i) && (
         <FormField key={i} label={isTh ? item.th : item.en}>
           <RadioGroup

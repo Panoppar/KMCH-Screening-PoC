@@ -111,11 +111,6 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('คำตอบแบบสอบถามความจำแนะนำให้ผู้เชี่ยวชาญดูละเอียดอีกครั้ง', 'Your memory questionnaire suggests a specialist should take a closer look'),
     sensitive: true,
   },
-  'CR-ELDER-1': {
-    action: t('ลองชวนผู้สูงอายุที่คุณดูแลไปตรวจความจำ', 'Consider inviting the older person you care for to a memory check'),
-    reason: t('คำตอบของคุณพบการเปลี่ยนแปลงที่ควรให้แพทย์ประเมิน', 'Your answers show changes that a doctor should assess'),
-    sensitive: true,
-  },
   'CR-ELDER-2': {
     action: t('เกร็ดการดูแลผู้สูงอายุ', 'Tips for caring for an older person'),
     reason: t('สำหรับผู้ที่ดูแลหรือใกล้ชิดผู้สูงอายุ', 'For people who care for or are close to an older person'),

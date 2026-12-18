@@ -41,7 +41,7 @@ import {
   computeThaiDrs,
   computeWaistHeightRatio,
 } from './calculations';
-import { assessCognition, elderOutcome } from './cognitive';
+import { assessCognition } from './cognitive';
 import { isFluRiskGroup } from './eligibility';
 import { wfhZone, wfhHeightOutsideTable } from '../data/weightForHeightTh2564';
 
@@ -609,7 +609,6 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
   if (c7Level === 'L1') addRule('CR-C7-1', 'U2', NONE, 'adl');
 
   // ---- Caregiver side (path A): outcomes only, never scores or identity (K5) ----
-  const elder = data.elderSessions.map(elderOutcome);
   if (data.elderInCare === 'yes') addRule('CR-ELDER-2', 'U0', NONE, 'other');
 
   // ---- C8 nursing need: assessed by clinician only ----
@@ -936,7 +935,6 @@ export function buildCarePlan(input: ScreeningFormData, flags: EngineInputFlags)
     items,
     signals,
     cognitive: cognition.summary,
-    elder,
     c1Status,
     selfReported: selfReportedReadings(input),
     generatedAt: new Date().toISOString(),

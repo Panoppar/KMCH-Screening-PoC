@@ -33,5 +33,4 @@ export const AD8_OPTIONS: Array<{ value: Ad8Response; label: Bi }> = [
 ];
 
 /** Cut-offs (spec §2.1): relative / carer answering vs the person answering about themselves. */
-export const AD8_CUTOFF_INFORMANT = 3;
 export const AD8_CUTOFF_SELF = 2;
