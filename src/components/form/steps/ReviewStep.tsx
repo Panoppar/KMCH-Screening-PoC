@@ -74,7 +74,7 @@ export function ReviewStep() {
       { label: t.fields.age, value: num(d.ageYears, isTh ? 'ปี' : 'yrs') },
       { label: t.fields.sex, value: d.sex ? SEX_LABELS[d.sex][language] : dash },
       { label: t.fields.educationLevel, value: EDUCATION_OPTIONS.find((o) => o.value === d.educationLevel)?.label[language] ?? dash },
-      { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageScheme ? SCHEME_LABELS[d.coverageScheme][language] : dash },
+      { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageSchemes.length ? d.coverageSchemes.map((s) => SCHEME_LABELS[s][language]).join(', ') : dash },
       {
         // throughContract='yes' means "via employer" - the question is framed as
         // "came in on your own?", so the displayed answer is the inverse.

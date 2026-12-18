@@ -5,6 +5,8 @@ import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { AreaFields } from '../shared/AreaFields';
+import { CheckboxGroup } from '../../common/CheckboxGroup';
+import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import { SCHEME_LABELS } from '../../../data/planItems';
 import type { CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
@@ -102,14 +104,13 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
       {part === 1 && (
         <>
           <FormField
-            label={isTh ? 'สิทธิการรักษาของท่าน' : 'Your health coverage'}
+            label={isTh ? 'สิทธิการรักษาของท่าน (เลือกได้มากกว่า 1)' : 'Your health coverage (choose all that apply)'}
             hint={isTh ? 'ใช้บอกค่าใช้จ่ายในแผนดูแลสุขภาพเท่านั้น ไม่มีผลต่อการประเมินความเสี่ยง' : 'Used only to explain costs in your plan; it does not change your risk assessment'}
           >
-            <RadioGroup
-              name="coverageScheme"
+            <CheckboxGroup
               vertical
-              value={d.coverageScheme}
-              onChange={(v) => updateField('coverageScheme', v)}
+              value={d.coverageSchemes}
+              onChange={(v) => updateField('coverageSchemes', withExclusiveNone(d.coverageSchemes, v, 'unknown'))}
               options={SCHEME_KEYS.map((key) => ({
                 value: key,
                 label: key === 'unknown' ? (isTh ? 'ไม่ทราบ / ไม่แน่ใจ' : 'Not sure') : SCHEME_LABELS[key][language],

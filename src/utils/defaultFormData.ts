@@ -11,7 +11,7 @@ export function createDefaultFormData(): ScreeningFormData {
     gestationalWeeks: null,
     educationLevel: null,
     personType: null,
-    coverageScheme: null,
+    coverageSchemes: [],
     throughContract: null,
     employerName: '',
     occupation: '',

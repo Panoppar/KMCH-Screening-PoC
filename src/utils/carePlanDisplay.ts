@@ -252,15 +252,17 @@ function resolveCost(
   }
 
   // 2-3. Treatment scheme
-  const scheme = ctx.data.coverageScheme;
-  const covered =
-    def.schemeCovered &&
-    scheme != null &&
-    def.schemeCovered.schemes.includes(scheme) &&
-    (!def.schemeCovered.onlyIfChronic || ctx.hasChronic);
-  if (covered && scheme) {
-    const name = SCHEME_LABELS[scheme];
-    if (KMCH_IS_PROVIDER[scheme]) {
+  // A person can hold several schemes; every one that covers this item is named,
+  // and which one to use is settled at registration, not by the system.
+  const coveringSchemes = def.schemeCovered && (!def.schemeCovered.onlyIfChronic || ctx.hasChronic)
+    ? ctx.data.coverageSchemes.filter((s) => def.schemeCovered!.schemes.includes(s))
+    : [];
+  if (coveringSchemes.length) {
+    const name = {
+      th: coveringSchemes.map((s) => SCHEME_LABELS[s].th).join(' / '),
+      en: coveringSchemes.map((s) => SCHEME_LABELS[s].en).join(' / '),
+    };
+    if (coveringSchemes.length === 1 && KMCH_IS_PROVIDER[coveringSchemes[0]]) {
       return { cost: { th: `ใช้สิทธิ ${name.th} ได้`, en: `Covered by ${name.en}` }, kind: 'scheme', price };
     }
     return {

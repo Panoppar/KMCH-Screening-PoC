@@ -213,7 +213,8 @@ export interface ScreeningFormData {
   gestationalWeeks: number | null;
   educationLevel: EducationLevel | null;
   personType: PersonType | null;
-  coverageScheme: CoverageScheme | null;
+  /** Every scheme the person holds (they can have more than one); 'unknown' is exclusive. */
+  coverageSchemes: CoverageScheme[];
   throughContract: YesNo | null;
   employerName: string;
   occupation: string;
