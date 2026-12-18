@@ -174,7 +174,6 @@ export const CORE_STEPS: StepId[] = [
   'consent',
   'demographics',
   'history',
-  'caregiver',
   'vaccines',
   'anthro',
   'lifestyle',

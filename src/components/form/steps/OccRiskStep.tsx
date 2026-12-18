@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
@@ -64,6 +65,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
   const isTh = language === 'th';
   const hasChemical = d.occHazards.includes('chemical');
   const hasPhysical = d.occHazards.includes('physical');
+  const [askedInTriage] = useState(() => d.occHazards.some((h) => h !== 'none'));
 
   return (
     <div>
@@ -126,6 +128,9 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
 
       {part === 1 && (
         <>
+          {/* Already answered in triage 9.3; asked here only when that was skipped
+              (e.g. sent here because they came through an employer contract). */}
+          {!askedInTriage && (
           <FormField label={isTh ? 'ในงานปัจจุบัน ท่านสัมผัสสิ่งต่อไปนี้เป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly encounter any of these at work? (select all)'}>
             <CheckboxGroup
               vertical
@@ -134,6 +139,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
               options={HAZARD_KEYS.map((key) => ({ value: key, label: OCC_HAZARD_LABELS[key][language] }))}
             />
           </FormField>
+          )}
 
           {hasChemical && (
             <FormField

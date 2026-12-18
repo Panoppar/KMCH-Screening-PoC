@@ -48,6 +48,9 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
     if (step === 'lifestyle' && auditGate(data)) steps.push('audit-full');
   }
   if (adlGate(data)) steps.push('barthel-adl');
+  // Caregiver / home self-care (C4, C6) only matter for someone who may need care
+  // (IOC agreement 9), so they are asked after Barthel instead of to everyone.
+  if (careGate(data)) steps.push('caregiver');
   if (memoryGate(data)) steps.push('ad8-self');
   if (occGate(data)) steps.push('occ-risk');
   // About the older person in their care, not the person - kept last.
@@ -92,6 +95,11 @@ function memoryGate(data: ScreeningFormData): boolean {
   return (data.ageYears != null && data.ageYears >= 60) || concern;
 }
 
+/** Who the caregiver / self-care questions apply to - mirrors `needsCare` in the care plan engine. */
+function careGate(data: ScreeningFormData): boolean {
+  return adlGate(data) || data.chronicConditions.some((c) => c !== 'none');
+}
+
 function occGate(data: ScreeningFormData): boolean {
   return data.workGateAnswer === 'exposed' || data.throughContract === 'yes';
 }
@@ -110,7 +118,7 @@ export function moduleSteps(data: ScreeningFormData, module: TargetedModule): St
       return auditGate(data) ? ['lifestyle', 'audit-full'] : ['lifestyle'];
     case 'adl':
       // The person chose this module, so Barthel is always asked.
-      return ['caregiver', 'barthel-adl'];
+      return ['barthel-adl', 'caregiver'];
     case 'occupational':
       return ['occ-risk'];
     case 'vaccines':

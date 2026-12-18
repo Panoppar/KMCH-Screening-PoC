@@ -7,6 +7,12 @@ import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import type { SelfcareTask } from '../../../types/screening';
 
+/**
+ * C4 caregiver and C6 home self-care. Only shown to someone who may need care
+ * (60+, a chronic condition, or needing help with daily tasks - see careGate in
+ * requiredSteps). "Lives alone" is no longer asked: no rule uses it on its own
+ * (IOC agreement 9).
+ */
 export function CaregiverStep() {
   const { language } = useLanguage();
   const { state, updateField } = useScreening();
@@ -26,18 +32,6 @@ export function CaregiverStep() {
 
   return (
     <div>
-      <FormField label={isTh ? 'ท่านอยู่คนเดียวหรือไม่' : 'Do you live alone?'}>
-        <RadioGroup
-          name="liveAlone"
-          value={d.liveAlone}
-          onChange={(v) => updateField('liveAlone', v)}
-          options={[
-            { value: 'no', label: isTh ? 'ไม่ใช่ อยู่กับครอบครัว/ผู้อื่น' : 'No, I live with others' },
-            { value: 'yes', label: isTh ? 'ใช่ อยู่คนเดียว' : 'Yes, I live alone' },
-          ]}
-        />
-      </FormField>
-
       <FormField
         label={
           isTh

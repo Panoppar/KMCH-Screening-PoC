@@ -6,7 +6,7 @@ import { useScreening } from '../../../context/ScreeningContext';
 import { useData } from '../../../hooks/useData';
 import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
 import { SCHEME_LABELS } from '../../../data/planItems';
-import { VACCINE_LABELS } from '../../../data/careRuleTables';
+import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { StepId } from '../../../types/screening';
 import { HotlineCard, PrimaryButton } from '../../kq';
 
@@ -62,6 +62,11 @@ export function ReviewStep() {
   ];
   const freqTh = ['ไม่เคยดื่ม', 'เดือนละครั้งหรือน้อยกว่า', '2-4 ครั้ง/เดือน', '2-3 ครั้ง/สัปดาห์', '4 ครั้งขึ้นไป/สัปดาห์'];
   const freqEn = ['Never', 'Monthly or less', '2-4 times/month', '2-3 times/week', '4+ times/week'];
+  const HELP_LABELS: Record<string, string> = {
+    always: isTh ? 'มีเป็นประจำ' : 'Regularly',
+    sometimes: isTh ? 'มีบางเวลา' : 'Sometimes',
+    none: isTh ? 'ไม่มี' : 'No one',
+  };
   const workGate: Record<string, string> = {
     not_working: isTh ? 'ไม่ได้ทำงาน' : 'Not working',
     no_exposure: isTh ? 'ทำงาน แต่ไม่สัมผัส' : 'Working, no exposure',
@@ -97,7 +102,7 @@ export function ReviewStep() {
       { label: isTh ? 'ผู้สูงอายุที่ดูแล' : 'Older person in care', value: yn(d.elderInCare) },
     ],
     caregiver: [
-      { label: isTh ? 'อยู่คนเดียว' : 'Lives alone', value: yn(d.liveAlone) },
+      { label: isTh ? 'มีคนช่วยดูแลเมื่อเจ็บป่วย' : 'Help when unwell', value: d.helpWhenSick ? HELP_LABELS[d.helpWhenSick] : dash },
     ],
     vaccines: [{ label: isTh ? 'เคยได้รับ/เคยตรวจแล้ว' : 'Already done', value: list(vaccineDone) }],
     anthro: [
@@ -120,7 +125,13 @@ export function ReviewStep() {
     'triage-gates': [
       { label: isTh ? 'ต้องมีคนช่วยกิจวัตร' : 'Needs help with daily tasks', value: yn(d.adlGateAnswer) },
       { label: isTh ? 'ความจำแย่ลง' : 'Memory getting worse', value: yn(d.memoryGateAnswer) },
-      { label: isTh ? 'สัมผัสสิ่งเสี่ยงจากงาน' : 'Work exposure', value: d.workGateAnswer ? workGate[d.workGateAnswer] : dash },
+      {
+        label: isTh ? 'สิ่งที่เจอในงาน' : 'Work exposure',
+        value:
+          d.workGateAnswer === 'exposed' && d.occHazards.some((h) => h !== 'none')
+            ? list(d.occHazards.filter((h) => h !== 'none').map((h) => OCC_HAZARD_LABELS[h][language]))
+            : d.workGateAnswer ? workGate[d.workGateAnswer] : dash,
+      },
     ],
     'barthel-adl': [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.barthelItems)}/10` }],
   };
