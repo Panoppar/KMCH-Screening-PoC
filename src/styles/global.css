@@ -666,8 +666,7 @@ textarea:focus {
   }
   .navbar-nav {
     gap: 0.4rem;
-    flex-wrap: wrap; /* very small phones: the toggles drop to a second row instead of overflowing */
-    min-width: 0;
+    flex-wrap: nowrap;
   }
   .navbar .option-group {
     flex-wrap: nowrap;
@@ -691,6 +690,14 @@ textarea:focus {
   }
   h2 {
     font-size: 1.2rem;
+  }
+}
+
+/* Very small phones: the toggles drop to a second row instead of overflowing */
+@media (max-width: 374px) {
+  .navbar-nav {
+    flex-wrap: wrap;
+    min-width: 0;
   }
 }
 
