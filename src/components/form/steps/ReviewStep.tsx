@@ -113,7 +113,6 @@ export function ReviewStep() {
       { label: isTh ? 'น้ำหนัก / ส่วนสูง' : 'Weight / height', value: `${num(d.weightKg, isTh ? 'กก.' : 'kg')} / ${num(d.heightCm, isTh ? 'ซม.' : 'cm')}` },
       { label: isTh ? 'ความดันโลหิต' : 'Blood pressure', value: d.lastSbp != null && d.lastDbp != null ? `${d.lastSbp}/${d.lastDbp} mmHg` : dash },
       { label: isTh ? 'อัตราการเต้นของหัวใจ' : 'Heart rate', value: num(d.lastHr, isTh ? 'ครั้ง/นาที' : 'bpm') },
-      { label: isTh ? 'น้ำตาลหลังอดอาหาร' : 'Fasting blood sugar', value: num(d.lastFbs, 'mg/dL') },
     ],
     lifestyle: [
       { label: isTh ? 'การสูบบุหรี่' : 'Smoking', value: d.smoking ? SMOKING_LABELS[d.smoking][language] : dash },

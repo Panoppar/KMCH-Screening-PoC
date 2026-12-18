@@ -9,7 +9,7 @@ import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from './vaccineEligibil
 export const STEP_PARTS: Partial<Record<StepId, number>> = {
   demographics: 3,
   history: 3,
-  anthro: 3,
+  anthro: 2,
   lifestyle: 2,
   'audit-full': 3,
   'barthel-adl': 3,
