@@ -31,11 +31,10 @@ export const AUDIT_ZONES = {
 
 export const AUDIT_C_GATE = { male: 4, female: 3 };
 
-export const PHQ9_BANDS = {
-  mildMax: 6,
-  moderateMax: 12,
-  moderateSevereMax: 18,
-  // severe = 19+
+/** ST-5 (Department of Mental Health): 0-4 low, 5-7 moderate, 8-9 high, 10-15 highest. */
+export const ST5_BANDS = {
+  lowMax: 4,
+  moderateMax: 7,
 };
 
 /** Thai Diabetes Risk Score weights [R69 table 1 p.16]. */

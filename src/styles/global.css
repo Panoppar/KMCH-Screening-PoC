@@ -654,7 +654,7 @@ textarea:focus {
     padding: 1.1rem;
   }
   .navbar {
-    padding: 0.5rem 1rem;
+    padding: 0.5rem var(--kq-gutter-mobile);
     gap: 0.25rem 0.75rem;
   }
   .navbar-brand {
@@ -690,6 +690,14 @@ textarea:focus {
   }
   h2 {
     font-size: 1.2rem;
+  }
+}
+
+/* Very small phones: the toggles drop to a second row instead of overflowing */
+@media (max-width: 374px) {
+  .navbar-nav {
+    flex-wrap: wrap;
+    min-width: 0;
   }
 }
 

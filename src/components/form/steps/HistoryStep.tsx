@@ -1,16 +1,15 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { hasDmHtFollowup, historyPartSlugs, type StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
-import { CHRONIC_LABELS } from '../../../data/formOptionLabels';
+import { CHRONIC_LABELS, FAMILY_OPTIONS } from '../../../data/formOptionLabels';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
-import type { ChronicGroup, Complication, VaccineAffectingCondition } from '../../../types/screening';
+import type { ChronicGroup, Complication, FamilyCondition, VaccineAffectingCondition } from '../../../types/screening';
 import { Counter } from '../../kq/Counter';
 import { BedDouble, Bean, Brain, Eye, Footprints, Heart, Pill, Siren } from 'lucide-react';
 import { BodyMap } from '../../kq';
-import { DependentsFields } from '../shared/DependentsFields';
 
 const CHRONIC_KEYS: ChronicGroup[] = [
   'none',
@@ -44,7 +43,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
     <div>
       {slug === 'chronic' && (
         <>
-          <FormField label={isTh ? 'ท่านมีโรคประจำตัว อาการ หรือ ภาวะต่อไปนี้หรือไม่ (เลือกตอบได้หลายข้อ)' : 'Do you have any of the following conditions, symptoms or states? (select all that apply)'}>
+          <FormField required label={isTh ? 'ท่านมีโรคประจำตัว อาการ หรือ ภาวะต่อไปนี้หรือไม่ (เลือกตอบได้หลายข้อ)' : 'Do you have any of the following conditions, symptoms or states? (select all that apply)'}>
             <CheckboxGroup
               vertical
               value={d.chronicConditions}
@@ -54,7 +53,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
           </FormField>
 
           {d.chronicConditions.includes('other') && (
-            <FormField
+            <FormField required
               label={isTh ? 'โรคอื่น ๆ คือโรคอะไร' : 'Which other condition?'}
               hint={isTh ? 'เจ้าหน้าที่จะช่วยจัดกลุ่มโรคให้ภายหลัง' : 'Staff will help classify it later'}
             >
@@ -70,8 +69,8 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
       )}
 
       {slug === 'vaccineConditions' && (
-        <FormField
-          label={isTh ? 'มีภาวะต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these? (affects vaccine advice)'}
+        <FormField required
+          label={isTh ? 'มีความเสี่ยงต่อไปนี้หรือไม่ (มีผลต่อการแนะนำวัคซีน)' : 'Do you have any of these risks? (affects vaccine advice)'}
         >
           <CheckboxGroup
             vertical
@@ -92,7 +91,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
           <p className="text-muted mb-0">
             {isTh ? 'สำหรับผู้ที่เป็นเบาหวานหรือความดันโลหิตสูง' : 'For those with diabetes or hypertension'}
           </p>
-          <FormField label={isTh ? 'ตอนนี้กินยาเบาหวาน/ความดันอยู่หรือไม่' : 'Currently taking DM/HT medication?'}>
+          <FormField required label={isTh ? 'ตอนนี้กินยาเบาหวาน/ความดันอยู่หรือไม่' : 'Currently taking DM/HT medication?'}>
             <RadioGroup
               name="onDmHtMed"
               value={d.onDmHtMed}
@@ -103,7 +102,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
               ]}
             />
           </FormField>
-          <FormField label={isTh ? 'ใน 6 เดือนที่ผ่านมาได้พบแพทย์ตามนัดหรือไม่' : 'Seen a doctor per appointment in the last 6 months?'}>
+          <FormField required label={isTh ? 'ใน 6 เดือนที่ผ่านมาได้พบแพทย์ตามนัดหรือไม่' : 'Seen a doctor per appointment in the last 6 months?'}>
             <RadioGroup
               name="dmHtFollowup6m"
               value={d.dmHtFollowup6m}
@@ -114,7 +113,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
               ]}
             />
           </FormField>
-          <FormField label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
+          <FormField required label={isTh ? 'แพทย์เคยบอกว่ามีโรคแทรกซ้อนที่ส่วนใดหรือไม่' : 'Has a doctor told you about complications?'}>
             <BodyMap
               selected={d.complications}
               onToggle={(id) => {
@@ -142,7 +141,7 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
             />
           </FormField>
           {d.complications.some((c) => c !== 'unknown' && c !== 'none') && (
-            <FormField label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
+            <FormField required label={isTh ? 'เพิ่งทราบว่ามีโรคแทรกซ้อนในช่วง 1 เดือนนี้หรือไม่' : 'Complication newly found within the last month?'}>
               <RadioGroup
                 name="complicationNewThisMonth"
                 value={d.complicationNewThisMonth}
@@ -159,18 +158,37 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
 
       {slug === 'family' && (
         <>
-          <FormField label={isTh ? 'พ่อ แม่ พี่ หรือน้อง เป็นเบาหวานหรือไม่' : 'Parent or sibling with diabetes?'}>
-            <RadioGroup
-              name="familyHxDiabetes"
-              value={d.familyHxDiabetes}
-              onChange={(v) => updateField('familyHxDiabetes', v)}
-              options={[
-                { value: 'no', label: t.common.no },
-                { value: 'yes', label: t.common.yes },
-                { value: 'unknown', label: t.common.unknown },
-              ]}
+          <FormField
+            required
+            label={
+              isTh
+                ? 'ประวัติโรคของครอบครัวโดยตรง (พ่อ แม่ พี่ น้อง) เลือกได้หลายข้อ'
+                : 'Conditions in your direct family (parents, siblings) - select all that apply'
+            }
+          >
+            <CheckboxGroup
+              vertical
+              value={d.familyHistory}
+              onChange={(v: FamilyCondition[]) => {
+                const next = withExclusiveNone<FamilyCondition>(d.familyHistory, v, 'none');
+                updateField('familyHistory', next);
+                // Thai DRS reads the diabetes answer from here.
+                updateField('familyHxDiabetes', next.includes('diabetes') ? 'yes' : next.length ? 'no' : null);
+                if (!next.includes('other')) updateField('familyHistoryOther', '');
+              }}
+              options={FAMILY_OPTIONS.map((o) => ({ value: o.value, label: isTh ? o.th : o.en }))}
             />
           </FormField>
+          {d.familyHistory.includes('other') && (
+            <FormField required label={isTh ? 'โรคอื่น ๆ ในครอบครัวคือโรคอะไร' : 'Which other condition in the family?'}>
+              <input
+                type="text"
+                className="text-input"
+                value={d.familyHistoryOther}
+                onChange={(e) => updateField('familyHistoryOther', e.target.value)}
+              />
+            </FormField>
+          )}
 
           <div className="field-group stack">
             <Counter
@@ -204,7 +222,6 @@ export function HistoryStep({ part = 0 }: StepPartProps) {
         </>
       )}
 
-      {slug === 'dependents' && <DependentsFields />}
     </div>
   );
 }

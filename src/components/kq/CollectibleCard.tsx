@@ -41,12 +41,15 @@ export function CollectibleCard({ icon, name, status, onChange, labels }: Collec
             type="button"
             role="radio"
             aria-checked={status === s}
-            aria-label={labels[s]}
             title={labels[s]}
             className={clsx(styles.answer, styles[`a_${s}`], status === s && styles.picked)}
             onClick={() => onChange(s)}
           >
-            {s === 'done' ? <Check size={20} strokeWidth={3} /> : s === 'never' ? <X size={20} strokeWidth={3} /> : <CircleHelp size={20} />}
+            <span aria-hidden="true" className={styles.answerIcon}>
+              {s === 'done' ? <Check size={20} strokeWidth={3} /> : s === 'never' ? <X size={20} strokeWidth={3} /> : <CircleHelp size={20} />}
+            </span>
+            {/* Written meaning under each mark, so nobody has to guess what the icons stand for. */}
+            <span className={styles.answerText}>{labels[s]}</span>
           </button>
         ))}
       </div>

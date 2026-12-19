@@ -30,7 +30,7 @@
   align-items: center;
   justify-content: center;
   width: 52px;
-  height: 56px;
+  height: var(--kq-btn-h);
   border: 0;
   border-radius: var(--kq-radius-md);
   cursor: pointer;

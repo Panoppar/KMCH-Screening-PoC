@@ -9,9 +9,8 @@ export function createDefaultFormData(): ScreeningFormData {
     sex: null,
     pregnant: null,
     gestationalWeeks: null,
-    educationLevel: null,
     personType: null,
-    coverageScheme: null,
+    coverageSchemes: [],
     throughContract: null,
     employerName: '',
     occupation: '',
@@ -28,6 +27,8 @@ export function createDefaultFormData(): ScreeningFormData {
     dmHtFollowup6m: null,
     complications: [],
     complicationNewThisMonth: null,
+    familyHistory: [],
+    familyHistoryOther: '',
     familyHxDiabetes: null,
     medCount: null,
     admit12m: 0,
@@ -57,16 +58,14 @@ export function createDefaultFormData(): ScreeningFormData {
     tobaccoTypes: [],
     auditC: [null, null, null],
 
-    mood2Q: [null, null],
 
     adlGateAnswer: null,
     memoryGateAnswer: null,
     workGateAnswer: null,
 
-    phq9: new Array(9).fill(-1),
+    st5: new Array(5).fill(-1),
     auditFull: new Array(7).fill(-1),
 
-    barthelRespondent: null,
     barthelItems: new Array(10).fill(-1),
 
     occJobTitle: '',
@@ -82,9 +81,7 @@ export function createDefaultFormData(): ScreeningFormData {
 
 
     elderInCare: null,
-    elderSessions: [],
+    eldersInCare: [],
     ad8Self: new Array(8).fill(null),
-    ad8InformantRelation: null,
-    ad8Informant: new Array(8).fill(null),
   };
 }

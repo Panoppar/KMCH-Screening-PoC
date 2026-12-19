@@ -11,7 +11,6 @@ import {
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import { FormNumber } from '../../common/FormNumber';
 import type {
   OccChemical,
@@ -21,7 +20,8 @@ import type {
   OccWorkSetting,
 } from '../../../types/screening';
 
-const HAZARD_KEYS: OccHazardCategory[] = ['none', 'chemical', 'biological', 'radiation', 'physical', 'other_env'];
+type WorkChoice = 'not_working' | OccHazardCategory;
+const HAZARD_KEYS: OccHazardCategory[] = ['chemical', 'biological', 'radiation', 'physical', 'other_env'];
 const WORK_SETTING_KEYS: OccWorkSetting[] = ['factory', 'agriculture', 'construction', 'healthcare', 'service', 'other'];
 const INDUSTRY_KEYS: OccIndustry[] = [
   'metal',
@@ -53,7 +53,9 @@ const CHEMICAL_KEYS: OccChemical[] = [
 const PHYSICAL_KEYS: OccPhysical[] = ['noise', 'heat', 'vibration', 'cold'];
 
 /**
- * Occupational risk sheet. The more precisely the person describes the work
+ * Work step: asked once. Part 0 (everyone) - which hazards the person meets at
+ * work; parts 1-2 (only when they meet one, or came through an employer
+ * contract) - job, workplace and the hazard details. The more precisely the person describes the work
  * (setting, factory product group, the chemicals handled), the more exactly the
  * plan can recommend tests, instead of one generic "work check".
  */
@@ -65,9 +67,33 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
   const hasChemical = d.occHazards.includes('chemical');
   const hasPhysical = d.occHazards.includes('physical');
 
+  // The one work question everyone answers (part 0). Details follow only for
+  // someone who meets a hazard or came through an employer contract.
+  const workValue: WorkChoice[] =
+    d.workGateAnswer === 'not_working'
+      ? ['not_working']
+      : d.workGateAnswer === 'no_exposure'
+        ? ['none']
+        : d.occHazards.filter((h) => h !== 'none');
+
+  function setWork(next: WorkChoice[]) {
+    const added = next.filter((v) => !workValue.includes(v));
+    if (added.includes('not_working')) {
+      updateField('workGateAnswer', 'not_working');
+      updateField('occHazards', []);
+    } else if (added.includes('none')) {
+      updateField('workGateAnswer', 'no_exposure');
+      updateField('occHazards', ['none']);
+    } else {
+      const hazards = next.filter((v): v is OccHazardCategory => v !== 'not_working' && v !== 'none');
+      updateField('workGateAnswer', hazards.length ? 'exposed' : null);
+      updateField('occHazards', hazards);
+    }
+  }
+
   return (
     <div>
-      {part === 0 && (
+      {part === 1 && (
         <>
           <FormField label={isTh ? 'ลักษณะงาน/ตำแหน่ง' : 'Job title / role'}>
             <input
@@ -78,7 +104,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
             />
           </FormField>
 
-          <FormField label={isTh ? 'ทำงานในลักษณะใด' : 'What kind of work setting?'}>
+          <FormField required label={isTh ? 'ทำงานในลักษณะใด' : 'What kind of work setting?'}>
             <RadioGroup
               name="occWorkSetting"
               vertical
@@ -90,7 +116,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
 
           {d.occWorkSetting === 'factory' && (
             <>
-              <FormField
+              <FormField required
                 label={isTh ? 'โรงงานผลิตสินค้าประเภทใด (เลือกได้หลายข้อ)' : 'What does the factory make? (select all that apply)'}
                 hint={isTh ? 'ใช้เลือกการตรวจสุขภาพให้ตรงกับงาน เช่น ตรวจการได้ยิน ตรวจปอด ตรวจสารเคมีในร่างกาย' : 'Used to match tests to the work, such as hearing, lung and chemical exposure tests'}
               >
@@ -102,7 +128,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
                 />
               </FormField>
               {d.occIndustries.includes('other_industry') && (
-                <FormField label={isTh ? 'ระบุประเภทสินค้า/งาน' : 'Specify the product / work'}>
+                <FormField required label={isTh ? 'ระบุประเภทสินค้า/งาน' : 'Specify the product / work'}>
                   <input
                     type="text"
                     className="text-input"
@@ -124,19 +150,32 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
         </>
       )}
 
-      {part === 1 && (
-        <>
-          <FormField label={isTh ? 'ในงานปัจจุบัน ท่านสัมผัสสิ่งต่อไปนี้เป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly encounter any of these at work? (select all)'}>
-            <CheckboxGroup
-              vertical
-              value={d.occHazards}
-              onChange={(v) => updateField('occHazards', withExclusiveNone(d.occHazards, v, 'none'))}
-              options={HAZARD_KEYS.map((key) => ({ value: key, label: OCC_HAZARD_LABELS[key][language] }))}
-            />
-          </FormField>
+      {part === 0 && (
+        <FormField required
+          label={isTh ? 'ในงานปัจจุบัน ท่านเจอสิ่งเหล่านี้เป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'At your current job, which of these do you regularly meet? (select all that apply)'}
+          hint={
+            isTh
+              ? 'สารเคมี/ฝุ่น · เชื้อโรค · รังสี · เสียงดัง/ความร้อน/ความเย็น/เครื่องสั่น · ที่สูง/ที่อับอากาศ/ยกของหนัก'
+              : 'Chemicals/dust · pathogens · radiation · noise/heat/cold/vibration · heights/confined spaces/heavy lifting'
+          }
+        >
+          <CheckboxGroup<WorkChoice>
+            vertical
+            value={workValue}
+            onChange={setWork}
+            options={[
+              { value: 'not_working', label: isTh ? 'ไม่ได้ทำงาน' : 'Not currently working' },
+              { value: 'none', label: isTh ? 'ทำงาน แต่ไม่เจอสิ่งเหล่านี้' : 'Working, none of these' },
+              ...HAZARD_KEYS.map((key) => ({ value: key, label: OCC_HAZARD_LABELS[key][language] })),
+            ]}
+          />
+        </FormField>
+      )}
 
+      {part === 2 && (
+        <>
           {hasChemical && (
-            <FormField
+            <FormField required
               label={isTh ? 'สารเคมีที่สัมผัสคืออะไร (เลือกได้หลายข้อ)' : 'Which chemicals? (select all that apply)'}
               hint={isTh ? 'เช่น ยาฆ่าหญ้า ยาฆ่าแมลง ตัวทำละลาย โลหะหนัก' : 'For example weed killer, insecticide, solvents, heavy metals'}
             >
@@ -149,7 +188,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
             </FormField>
           )}
           {hasChemical && d.occChemicals.includes('other_chemical') && (
-            <FormField label={isTh ? 'ระบุชื่อสารเคมีอื่น ๆ' : 'Name the other chemical'}>
+            <FormField required label={isTh ? 'ระบุชื่อสารเคมีอื่น ๆ' : 'Name the other chemical'}>
               <input
                 type="text"
                 className="text-input"
@@ -159,13 +198,8 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
             </FormField>
           )}
 
-        </>
-      )}
-
-      {part === 2 && (
-        <>
           {hasPhysical && (
-            <FormField label={isTh ? 'สิ่งแวดล้อมทางกายภาพที่สัมผัส' : 'Which physical conditions?'}>
+            <FormField required label={isTh ? 'สิ่งแวดล้อมทางกายภาพที่สัมผัส' : 'Which physical conditions?'}>
               <CheckboxGroup
                 vertical
                 value={d.occPhysical}
@@ -175,7 +209,7 @@ export function OccRiskStep({ part = 0 }: StepPartProps) {
             </FormField>
           )}
 
-          <FormField label={isTh ? 'นายจ้างแจ้งระดับความเสี่ยงของงานหรือไม่' : 'Employer-declared risk level'}>
+          <FormField required label={isTh ? 'นายจ้างแจ้งระดับความเสี่ยงของงานหรือไม่' : 'Employer-declared risk level'}>
             <RadioGroup
               name="occRiskLevelEmployer"
               vertical

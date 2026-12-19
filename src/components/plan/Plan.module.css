@@ -943,3 +943,103 @@
 .chevUp {
   transform: rotate(90deg);
 }
+
+/* Team-drafted package: shown for information, not bookable yet. */
+.pkgClosed {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--kq-radius-sm);
+  background: var(--kq-gray-50);
+  color: var(--kq-gray-600);
+  font-size: var(--kq-text-small);
+  text-align: center;
+}
+
+/* "Ask in LINE" box under the services */
+.lineBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kq-space-sm);
+  padding: var(--kq-space-md);
+  border-radius: var(--kq-radius-lg);
+  background: #eefbf1;
+  border: 1.5px solid #bfe9c9;
+}
+
+.lineText {
+  margin: 0;
+  font-size: var(--kq-text-body);
+  line-height: 1.5;
+  color: var(--kq-ink);
+}
+
+.lineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--kq-btn-h-sm);
+  padding: 0 var(--kq-btn-pad-x);
+  border-radius: var(--kq-radius-pill);
+  background: #06c755; /* LINE green */
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Package detail page */
+.pkgDetailTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pkgDesc {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.pkgItems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--kq-text-body);
+}
+
+.pkgItems li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.pkgItems svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--kq-orange-600);
+}
+
+.pkgPoster {
+  margin: 0;
+  text-align: center;
+}
+
+.pkgPoster img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--kq-radius-md);
+  box-shadow: var(--kq-shadow-card);
+}
+
+.pkgPoster figcaption {
+  margin-top: 6px;
+  font-size: var(--kq-text-micro);
+  color: var(--kq-gray-600);
+}

@@ -78,8 +78,15 @@
   --kq-seg-current: var(--kq-orange-400);
   --kq-seg-todo: var(--kq-gray-200);
 
-  /* Layout */
-  --kq-gutter-mobile: 20px;
+  /* Layout - sizes follow the screen width (clamp: smallest phone .. tablet/desktop) */
+  --kq-gutter-mobile: clamp(12px, 4vw, 24px);
+  --kq-space-sm: clamp(8px, 2.4vw, 12px);
+  --kq-space-md: clamp(12px, 3.6vw, 20px);
+  --kq-btn-h: clamp(48px, 12vw, 56px);
+  --kq-btn-h-sm: clamp(44px, 11vw, 50px);
+  --kq-btn-pad-x: clamp(12px, 4vw, 24px);
+  --kq-btn-font: clamp(1rem, 0.9rem + 0.8vw, 1.1875rem);
+  --kq-btn-font-sm: clamp(0.875rem, 0.82rem + 0.4vw, 0.9375rem);
   --kq-container: 1240px;
   --kq-form-max: 560px;
   --kq-tap-min: 44px;

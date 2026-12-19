@@ -1,0 +1,248 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kq-space-md);
+  width: 100%;
+  max-width: var(--kq-form-max);
+  margin: 0 auto;
+}
+
+/* ---------- Summary card ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kq-space-md);
+  padding: clamp(16px, 5vw, 24px);
+  border: 1.5px solid var(--kq-border);
+  border-radius: var(--kq-radius-xl);
+  background: var(--kq-white);
+  box-shadow: var(--kq-shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.appIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: clamp(44px, 12vw, 52px);
+  height: clamp(44px, 12vw, 52px);
+  border-radius: var(--kq-radius-md);
+  background: var(--kq-orange-500);
+  color: var(--kq-white);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--kq-font-display);
+  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.5rem);
+  font-weight: 600;
+  color: var(--kq-ink);
+}
+
+.label {
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-700);
+}
+
+.bigDate {
+  font-family: var(--kq-font-display);
+  font-size: clamp(1.75rem, 1.3rem + 2.4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--kq-ink);
+}
+
+.nextRound {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--kq-gray-700);
+}
+
+/* Unfinished screening */
+.unfinished {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: var(--kq-space-md);
+  border-top: 1px solid var(--kq-gray-200);
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-700);
+}
+
+.progressCount {
+  white-space: nowrap;
+}
+
+.bar {
+  height: 8px;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-gray-200);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kq-blue-700);
+}
+
+.nextPart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nextIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--kq-blue-700);
+}
+
+.nextText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nextText strong {
+  font-size: var(--kq-text-body);
+}
+
+.nextText small {
+  font-size: var(--kq-text-small);
+  color: var(--kq-gray-600);
+}
+
+.resume {
+  flex: none;
+  min-height: var(--kq-tap-min);
+  padding: 0 clamp(14px, 4vw, 20px);
+  border: 0;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-gray-100);
+  color: var(--kq-blue-700);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.planBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  min-height: var(--kq-btn-h-sm);
+  border: 0;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-orange-100);
+  color: var(--kq-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.planBtn svg {
+  position: absolute;
+  right: 16px;
+}
+
+/* ---------- Earlier screenings ---------- */
+.listTitle {
+  margin: var(--kq-space-sm) 0 0;
+  font-family: var(--kq-font-display);
+  font-size: var(--kq-text-title);
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kq-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: var(--kq-space-sm) var(--kq-space-md);
+  border: 1.5px solid var(--kq-border);
+  border-radius: var(--kq-radius-lg);
+  background: var(--kq-white);
+  color: var(--kq-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.topic {
+  padding: 1px 10px;
+  border-radius: var(--kq-radius-pill);
+  background: var(--kq-blue-50);
+  color: var(--kq-blue-700);
+  font-size: var(--kq-text-micro);
+}
+
+.rowResult {
+  font-size: var(--kq-text-small);
+  font-weight: 600;
+  color: var(--kq-primary-text);
+}
+
+.rowMeta {
+  font-size: var(--kq-text-micro);
+  color: var(--kq-gray-600);
+}
+
+.rowChevron {
+  flex: none;
+  color: var(--kq-gray-500);
+}
+
+.muted {
+  margin: 0;
+  color: var(--kq-gray-600);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--kq-space-md);
+  border-radius: var(--kq-radius-lg);
+  background: var(--kq-surface);
+  text-align: center;
+  color: var(--kq-gray-600);
+}

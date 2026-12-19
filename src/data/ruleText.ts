@@ -111,11 +111,6 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('คำตอบแบบสอบถามความจำแนะนำให้ผู้เชี่ยวชาญดูละเอียดอีกครั้ง', 'Your memory questionnaire suggests a specialist should take a closer look'),
     sensitive: true,
   },
-  'CR-ELDER-1': {
-    action: t('ลองชวนผู้สูงอายุที่คุณดูแลไปตรวจความจำ', 'Consider inviting the older person you care for to a memory check'),
-    reason: t('คำตอบของคุณพบการเปลี่ยนแปลงที่ควรให้แพทย์ประเมิน', 'Your answers show changes that a doctor should assess'),
-    sensitive: true,
-  },
   'CR-ELDER-2': {
     action: t('เกร็ดการดูแลผู้สูงอายุ', 'Tips for caring for an older person'),
     reason: t('สำหรับผู้ที่ดูแลหรือใกล้ชิดผู้สูงอายุ', 'For people who care for or are close to an older person'),
@@ -129,23 +124,13 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('ดูว่าต้องการความช่วยเหลือด้านใดบ้าง', 'To see what kind of help would suit you'),
   },
   'CR-C9-1': {
-    action: t('ทำแบบประเมินอารมณ์ซ้ำ', 'Repeat the mood check'),
-    reason: t('ติดตามความรู้สึกในช่วงนี้', 'To follow how you have been feeling'),
+    action: t('วิธีจัดการความเครียด และทำแบบประเมินซ้ำ', 'Ways to manage stress, and a repeat check'),
+    reason: t('ดูแลความเครียดในช่วงนี้', 'To look after the stress you have been feeling'),
     sensitive: true,
   },
   'CR-C9-2': {
     action: t('พูดคุยกับผู้ให้คำปรึกษา', 'Talk with a counselor'),
     reason: t('ช่วยดูแลความรู้สึกและความเครียด', 'Support for how you feel and for stress'),
-    sensitive: true,
-  },
-  'CR-C9-3': {
-    action: t('พบแพทย์เพื่อดูแลสุขภาพใจ', 'See a doctor about your emotional wellbeing'),
-    reason: t('อาการช่วงนี้ควรได้รับการดูแลจากแพทย์', 'What you have been feeling deserves a doctor\'s care'),
-    sensitive: true,
-  },
-  'CR-C9-4': {
-    action: t('ได้ส่งต่อพบผู้เชี่ยวชาญแล้ววันนี้ · สายด่วนสุขภาพจิต 1323', 'You have been referred to a specialist today · Mental Health Hotline 1323'),
-    reason: t('เรื่องที่คุณตอบไว้ ต้องการการดูแลจากผู้เชี่ยวชาญโดยเร็ว', 'What you shared needs a specialist\'s care soon'),
     sensitive: true,
   },
   'CR-C10-AGE': {
@@ -224,7 +209,6 @@ export const RULE_TEXT: Record<string, RuleText> = {
 
 /** Order used to pick the "first" rule of a card (urgent clinical rules before general advice). */
 export const RULE_PRIORITY: string[] = [
-  'CR-C9-4',
   'CR-C2-5a',
   'CR-C3-2',
   'CR-C2-4',
@@ -236,7 +220,6 @@ export const RULE_PRIORITY: string[] = [
   'CR-C2-2',
   'CR-C2-6',
   'CR-C7-1',
-  'CR-C9-3',
   'CR-C9-2',
   'CR-C3-1',
   'CR-C3-3',

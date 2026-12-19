@@ -6,10 +6,11 @@ import { useScreening } from '../../../context/ScreeningContext';
 import { useData } from '../../../hooks/useData';
 import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
 import { SCHEME_LABELS } from '../../../data/planItems';
-import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
-import { VACCINE_LABELS } from '../../../data/careRuleTables';
+import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
 import type { StepId } from '../../../types/screening';
-import { HotlineCard, PrimaryButton } from '../../kq';
+import { PrimaryButton } from '../../kq';
+import { FAMILY_OPTIONS } from '../../../data/formOptionLabels';
+import { getLineUserId } from '../../../utils/lineUser';
 
 interface Row {
   label: string;
@@ -24,7 +25,7 @@ interface Row {
 export function ReviewStep() {
   const { language, t } = useLanguage();
   const { state, submitSuccess, goToStep } = useScreening();
-  const { submitScreening } = useData();
+  const { submitScreening, saveScreeningRecord } = useData();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const isTh = language === 'th';
@@ -34,11 +35,22 @@ export function ReviewStep() {
   async function handleSubmit() {
     setSubmitting(true);
     const plan = await submitScreening(d, {
-      phq9Administered: steps.includes('phq9'),
       auditFullAdministered: steps.includes('audit-full'),
       barthelEligible: steps.includes('barthel-adl'),
     });
     submitSuccess(plan);
+    // Keep this screening in the person's history (linked by LINE user id).
+    if (state.pathway) {
+      await saveScreeningRecord({
+        id: `scr-${Date.now()}`,
+        lineUserId: getLineUserId(),
+        savedAt: new Date().toISOString(),
+        pathway: state.pathway,
+        targetedModule: state.targetedModule,
+        data: d,
+        carePlan: plan,
+      });
+    }
     setSubmitting(false);
     navigate('/results');
   }
@@ -63,6 +75,11 @@ export function ReviewStep() {
   ];
   const freqTh = ['ไม่เคยดื่ม', 'เดือนละครั้งหรือน้อยกว่า', '2-4 ครั้ง/เดือน', '2-3 ครั้ง/สัปดาห์', '4 ครั้งขึ้นไป/สัปดาห์'];
   const freqEn = ['Never', 'Monthly or less', '2-4 times/month', '2-3 times/week', '4+ times/week'];
+  const HELP_LABELS: Record<string, string> = {
+    always: isTh ? 'มีเป็นประจำ' : 'Regularly',
+    sometimes: isTh ? 'มีบางเวลา' : 'Sometimes',
+    none: isTh ? 'ไม่มี' : 'No one',
+  };
   const workGate: Record<string, string> = {
     not_working: isTh ? 'ไม่ได้ทำงาน' : 'Not working',
     no_exposure: isTh ? 'ทำงาน แต่ไม่สัมผัส' : 'Working, no exposure',
@@ -73,8 +90,7 @@ export function ReviewStep() {
     demographics: [
       { label: t.fields.age, value: num(d.ageYears, isTh ? 'ปี' : 'yrs') },
       { label: t.fields.sex, value: d.sex ? SEX_LABELS[d.sex][language] : dash },
-      { label: t.fields.educationLevel, value: EDUCATION_OPTIONS.find((o) => o.value === d.educationLevel)?.label[language] ?? dash },
-      { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageScheme ? SCHEME_LABELS[d.coverageScheme][language] : dash },
+      { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageSchemes.length ? d.coverageSchemes.map((s) => SCHEME_LABELS[s][language]).join(', ') : dash },
       {
         // throughContract='yes' means "via employer" - the question is framed as
         // "came in on your own?", so the displayed answer is the inverse.
@@ -88,39 +104,65 @@ export function ReviewStep() {
         label: isTh ? 'โรคประจำตัว อาการ หรือภาวะ' : 'Conditions',
         value: list(d.chronicConditions.filter((c) => c !== 'none').map((c) => CHRONIC_LABELS[c][language])),
       },
+      {
+        label: isTh ? 'โรคในครอบครัวโดยตรง' : 'Direct family history',
+        value: list(
+          d.familyHistory
+            .filter((c) => c !== 'none')
+            .map((c) =>
+              c === 'other' && d.familyHistoryOther.trim()
+                ? d.familyHistoryOther.trim()
+                : FAMILY_OPTIONS.find((o) => o.value === c)![isTh ? 'th' : 'en'],
+            ),
+        ),
+      },
       { label: isTh ? 'ธาลัสซีเมีย' : 'Thalassemia', value: d.vaccineAffectingConditions.includes('thalassemia') ? t.common.yes : none },
       { label: isTh ? 'ยาที่ใช้ประจำ' : 'Regular medications', value: num(d.medCount, isTh ? 'รายการ' : 'items') },
+    ],
+    dependents: [
       {
         label: isTh ? 'เด็ก 0-14 ปีที่ดูแล' : 'Children 0-14 in care',
         value: d.childrenInCare.length ? `${d.childrenInCare.length} ${isTh ? 'คน' : ''}`.trim() : none,
       },
-      { label: isTh ? 'ผู้สูงอายุที่ดูแล' : 'Older person in care', value: yn(d.elderInCare) },
+      {
+        label: isTh ? 'ผู้สูงอายุ 60+ ที่ดูแล' : 'Older people 60+ in care',
+        value: d.eldersInCare.length
+          ? `${d.eldersInCare.length} ${isTh ? 'คน' : ''} (${d.eldersInCare.map((e) => e.ageYears ?? '-').join(', ')} ${isTh ? 'ปี' : 'yrs'})`
+          : d.elderInCare === 'no' ? none : dash,
+      },
     ],
     caregiver: [
-      { label: isTh ? 'อยู่คนเดียว' : 'Lives alone', value: yn(d.liveAlone) },
+      { label: isTh ? 'มีคนช่วยดูแลเมื่อเจ็บป่วย' : 'Help when unwell', value: d.helpWhenSick ? HELP_LABELS[d.helpWhenSick] : dash },
     ],
     vaccines: [{ label: isTh ? 'เคยได้รับ/เคยตรวจแล้ว' : 'Already done', value: list(vaccineDone) }],
     anthro: [
       { label: isTh ? 'น้ำหนัก / ส่วนสูง' : 'Weight / height', value: `${num(d.weightKg, isTh ? 'กก.' : 'kg')} / ${num(d.heightCm, isTh ? 'ซม.' : 'cm')}` },
+      { label: isTh ? 'รอบเอว' : 'Waist', value: num(d.waistCm == null ? null : Math.round((d.waistCm / 2.54) * 10) / 10, isTh ? 'นิ้ว' : 'in') },
       { label: isTh ? 'ความดันโลหิต' : 'Blood pressure', value: d.lastSbp != null && d.lastDbp != null ? `${d.lastSbp}/${d.lastDbp} mmHg` : dash },
       { label: isTh ? 'อัตราการเต้นของหัวใจ' : 'Heart rate', value: num(d.lastHr, isTh ? 'ครั้ง/นาที' : 'bpm') },
-      { label: isTh ? 'น้ำตาลหลังอดอาหาร' : 'Fasting blood sugar', value: num(d.lastFbs, 'mg/dL') },
     ],
     lifestyle: [
       { label: isTh ? 'การสูบบุหรี่' : 'Smoking', value: d.smoking ? SMOKING_LABELS[d.smoking][language] : dash },
       ...(products.length ? [{ label: isTh ? 'ชนิดที่สูบ' : 'Type', value: products.join(', ') }] : []),
       { label: isTh ? 'ความถี่ในการดื่ม' : 'Drinking frequency', value: d.auditC[0] == null ? dash : (isTh ? freqTh : freqEn)[d.auditC[0]] },
+      ...(d.auditC[0] && d.auditC[1] != null
+        ? [{ label: isTh ? 'ดื่มต่อครั้ง' : 'Each time', value: ['1-2', '3-4', '5-6', '7-9', '10+'][d.auditC[1]] + (isTh ? ' ดื่ม' : ' drinks') }]
+        : []),
     ],
     'audit-full': [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.auditFull)}/7` }],
-    'mood-2q': [
-      { label: isTh ? 'รู้สึกหดหู่ เศร้า ท้อแท้' : 'Feeling down', value: yn(d.mood2Q[0]) },
-      { label: isTh ? 'เบื่อ ทำอะไรไม่เพลิดเพลิน' : 'Little interest', value: yn(d.mood2Q[1]) },
-    ],
-    phq9: [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.phq9)}/9` }],
+    st5: [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.st5)}/5` }],
     'triage-gates': [
       { label: isTh ? 'ต้องมีคนช่วยกิจวัตร' : 'Needs help with daily tasks', value: yn(d.adlGateAnswer) },
       { label: isTh ? 'ความจำแย่ลง' : 'Memory getting worse', value: yn(d.memoryGateAnswer) },
-      { label: isTh ? 'สัมผัสสิ่งเสี่ยงจากงาน' : 'Work exposure', value: d.workGateAnswer ? workGate[d.workGateAnswer] : dash },
+    ],
+    'occ-risk': [
+      {
+        label: isTh ? 'สิ่งที่เจอในงาน' : 'Work exposure',
+        value:
+          d.workGateAnswer === 'exposed' && d.occHazards.some((h) => h !== 'none')
+            ? list(d.occHazards.filter((h) => h !== 'none').map((h) => OCC_HAZARD_LABELS[h][language]))
+            : d.workGateAnswer ? workGate[d.workGateAnswer] : dash,
+      },
     ],
     'barthel-adl': [{ label: isTh ? 'ตอบแล้ว' : 'Answered', value: `${answered(d.barthelItems)}/10` }],
   };
@@ -163,15 +205,6 @@ export function ReviewStep() {
           </section>
         ))}
       </div>
-
-      {d.phq9[8] >= 1 && (
-        <div className="stack">
-          <div className="alert alert-info" role="status">
-            <span className="alert-title">{t.onboarding.question.staffNote}</span>
-          </div>
-          <HotlineCard title={t.onboarding.question.hotline} hours={t.onboarding.question.hotlineHours} />
-        </div>
-      )}
 
       <div className="review-submit">
         <PrimaryButton block onClick={handleSubmit} disabled={submitting}>

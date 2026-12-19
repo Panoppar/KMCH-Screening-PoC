@@ -1,16 +1,17 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { EDUCATION_OPTIONS } from '../../../data/educationOptions';
 import type { StepPartProps } from '../../../utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { AreaFields } from '../shared/AreaFields';
+import { CheckboxGroup } from '../../common/CheckboxGroup';
+import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import { SCHEME_LABELS } from '../../../data/planItems';
 import type { CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
 
-const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'kmitl_group', 'self', 'unknown'];
+const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'self', 'unknown'];
 
 /**
  * Feature 3 demo: fields are hidden rather than just disabled when not
@@ -50,7 +51,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
           </FormField>
 
           {d.sex === 'female' && (
-            <FormField label={t.fields.pregnant}>
+            <FormField required label={t.fields.pregnant}>
               <RadioGroup
                 name="pregnant"
                 value={d.pregnant}
@@ -74,24 +75,14 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
             />
           )}
 
-          <FormField label={t.fields.educationLevel} wide>
-            <RadioGroup
-              name="educationLevel"
-              columns={4}
-              value={d.educationLevel}
-              onChange={(v) => updateField('educationLevel', v)}
-              options={EDUCATION_OPTIONS.map((o) => ({ value: o.value, label: o.label[language] }))}
-            />
-          </FormField>
-
-          <FormField label={t.fields.personType}>
+          <FormField required label={t.fields.personType}>
             <RadioGroup
               name="personType"
               value={d.personType}
               onChange={(v) => updateField('personType', v)}
               options={[
                 { value: 'student', label: isTh ? 'นักศึกษา สจล.' : 'KMITL student', icon: <GraduationCap size={18} /> },
-                { value: 'staff', label: isTh ? 'บุคลากร สจล./รพ.' : 'KMITL/hospital staff', icon: <Stethoscope size={18} /> },
+                { value: 'staff', label: isTh ? 'บุคลากร สจล.' : 'KMITL staff', icon: <Stethoscope size={18} /> },
                 { value: 'general', label: isTh ? 'บุคคลทั่วไป' : 'General public', icon: <Users size={18} /> },
               ]}
             />
@@ -101,15 +92,14 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
 
       {part === 1 && (
         <>
-          <FormField
-            label={isTh ? 'สิทธิการรักษาของท่าน' : 'Your health coverage'}
+          <FormField required
+            label={isTh ? 'สิทธิการรักษาของท่าน (เลือกได้มากกว่า 1)' : 'Your health coverage (choose all that apply)'}
             hint={isTh ? 'ใช้บอกค่าใช้จ่ายในแผนดูแลสุขภาพเท่านั้น ไม่มีผลต่อการประเมินความเสี่ยง' : 'Used only to explain costs in your plan; it does not change your risk assessment'}
           >
-            <RadioGroup
-              name="coverageScheme"
+            <CheckboxGroup
               vertical
-              value={d.coverageScheme}
-              onChange={(v) => updateField('coverageScheme', v)}
+              value={d.coverageSchemes}
+              onChange={(v) => updateField('coverageSchemes', withExclusiveNone(d.coverageSchemes, v, 'unknown'))}
               options={SCHEME_KEYS.map((key) => ({
                 value: key,
                 label: key === 'unknown' ? (isTh ? 'ไม่ทราบ / ไม่แน่ใจ' : 'Not sure') : SCHEME_LABELS[key][language],
@@ -120,7 +110,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
           {/* Question is asked as "did you come in on your own?" for clarity, but the
               stored field stays throughContract (yes = via employer/contract) so every
               downstream gate (occGate, ReviewStep, mockPatients) is untouched. */}
-          <FormField label={t.fields.throughContract}>
+          <FormField required label={t.fields.throughContract}>
             <RadioGroup
               name="throughContract"
               value={d.throughContract === 'yes' ? 'no' : d.throughContract === 'no' ? 'yes' : null}

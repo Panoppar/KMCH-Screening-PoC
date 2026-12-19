@@ -5,7 +5,7 @@
 }
 
 .btn {
-  min-height: 52px;
+  min-height: clamp(44px, 11vw, 52px);
   border: 2px solid transparent;
   border-radius: var(--kq-radius-md);
   font-family: var(--kq-font-display);

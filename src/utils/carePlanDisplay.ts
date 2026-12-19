@@ -26,6 +26,7 @@ import { TIME_WINDOW_ORDER } from '../types/screening';
 import { computeBmi } from './calculations';
 import { isFluRiskGroup } from './eligibility';
 import { recommendPackages } from './packageRecommendation';
+import { BOOKABLE_PACKAGE_IDS } from '../data/carePackages';
 
 export type CostKind = 'free' | 'free_program' | 'scheme' | 'price' | 'ask' | 'none';
 
@@ -77,21 +78,17 @@ export interface PackageDisplay {
   /** Up to six extra items; `moreExtras` = there are more (ฯลฯ). */
   extras: Bi[];
   moreExtras: boolean;
+  /** Hospital programme that can be booked now (BOOKABLE_PACKAGE_IDS); false = not open yet. */
+  bookable: boolean;
+  /** Package detail view: what it is for, every test, and the hospital leaflet. */
+  description?: Bi;
+  items: Bi[];
+  poster?: string;
 }
 
 /** Caregiver-side card about an older person (path A). Outside the plan's time windows (P3). */
-export interface ElderDisplay {
-  id: string;
-  kind: 'memory_check' | 'none' | 'incomplete';
-  title: Bi;
-  reasons: Bi[];
-  rows: DisplayRow[];
-  notes: Bi[];
-}
-
 export interface CarePlanDisplay {
   groups: DisplayGroup[];
-  elder: ElderDisplay[];
   advice: Array<{ key: string; text: Bi }>;
   /** Optional packages, most relevant first (empty = none to offer). */
   packages: PackageDisplay[];
@@ -252,15 +249,17 @@ function resolveCost(
   }
 
   // 2-3. Treatment scheme
-  const scheme = ctx.data.coverageScheme;
-  const covered =
-    def.schemeCovered &&
-    scheme != null &&
-    def.schemeCovered.schemes.includes(scheme) &&
-    (!def.schemeCovered.onlyIfChronic || ctx.hasChronic);
-  if (covered && scheme) {
-    const name = SCHEME_LABELS[scheme];
-    if (KMCH_IS_PROVIDER[scheme]) {
+  // A person can hold several schemes; every one that covers this item is named,
+  // and which one to use is settled at registration, not by the system.
+  const coveringSchemes = def.schemeCovered && (!def.schemeCovered.onlyIfChronic || ctx.hasChronic)
+    ? ctx.data.coverageSchemes.filter((s) => def.schemeCovered!.schemes.includes(s))
+    : [];
+  if (coveringSchemes.length) {
+    const name = {
+      th: coveringSchemes.map((s) => SCHEME_LABELS[s].th).join(' / '),
+      en: coveringSchemes.map((s) => SCHEME_LABELS[s].en).join(' / '),
+    };
+    if (coveringSchemes.length === 1 && KMCH_IS_PROVIDER[coveringSchemes[0]]) {
       return { cost: { th: `ใช้สิทธิ ${name.th} ได้`, en: `Covered by ${name.en}` }, kind: 'scheme', price };
     }
     return {
@@ -513,70 +512,22 @@ export function buildCarePlanDisplay(
         overlaps: overlaps.map((c) => c.name),
         extras: extras.slice(0, 6).map((c) => c.name),
         moreExtras: extras.length > 6,
-      });
-    }
-  }
-
-  // Path A: caregiver cards about the older person (outcome only, K5)
-  const elder: ElderDisplay[] = [];
-  for (const outcome of plan.elder) {
-    const notes: Bi[] = [];
-    if (outcome.infrequentContact) {
-      notes.push({
-        th: 'ผลอาจคลาดเคลื่อนเพราะพบกันไม่บ่อย',
-        en: 'The result may be less accurate because you see each other rarely.',
-      });
-    }
-    if (outcome.recommendation === 'memory_check') {
-      const def = PLAN_ITEMS.elder_memory_check;
-      notes.push({
-        th: 'ชวนผู้สูงอายุลงทะเบียน LINE ของตนเองได้ หากต้องการมีแผนดูแลสุขภาพของตัวเอง',
-        en: 'You can invite them to register on LINE themselves if they want a personal plan.',
-      });
-      elder.push({
-        id: outcome.id,
-        kind: 'memory_check',
-        title: RULE_TEXT['CR-ELDER-1'].action,
-        reasons: [RULE_TEXT['CR-ELDER-1'].reason],
-        rows: [buildRow(def, ctx, def.sv, ['CR-ELDER-1'], 'U2')],
-        notes,
-      });
-    } else if (outcome.recommendation === 'none') {
-      elder.push({
-        id: outcome.id,
-        kind: 'none',
-        title: { th: 'ขอบคุณที่ช่วยสังเกตผู้สูงอายุที่คุณดูแล', en: 'Thank you for looking out for the older person you care for' },
-        reasons: [],
-        rows: [],
-        notes: [
-          {
-            th: 'หากสังเกตเห็นการเปลี่ยนแปลงเพิ่มเติม สามารถประเมินซ้ำได้ทุกเมื่อ',
-            en: 'If you notice more changes, you can do the questions again at any time.',
-          },
-          ...notes,
-        ],
-      });
-    } else if (outcome.recommendation === 'incomplete') {
-      elder.push({
-        id: outcome.id,
-        kind: 'incomplete',
-        title: { th: 'การประเมินผู้สูงอายุยังตอบไม่ครบ 8 ข้อ', en: 'The older-person questions are not fully answered' },
-        reasons: [],
-        rows: [],
-        notes: [{ th: 'กรุณาย้อนกลับไปตอบให้ครบทุกข้อ', en: 'Please go back and answer every question.' }],
+        bookable: BOOKABLE_PACKAGE_IDS.includes(pkg.serviceId),
+        description: pkg.description,
+        items: pkg.detailItems ?? pkg.includes.map((c) => c.name),
+        poster: pkg.poster,
       });
     }
   }
 
   return {
     groups,
-    elder,
     advice,
     packages,
     soonCount: soonCards.length,
     routineCount: cards.length - soonCards.length,
     soonestWindow: soonCards.length > 0 ? fastest(soonCards.map((c) => c.window)) : null,
     hasToday,
-    isEmpty: cards.length === 0 && advice.length === 0 && elder.length === 0,
+    isEmpty: cards.length === 0 && advice.length === 0,
   };
 }

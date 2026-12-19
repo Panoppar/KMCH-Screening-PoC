@@ -1,19 +1,22 @@
-import { AUDIT_C_GATE } from '../data/careRuleTables';
+import { AUDIT_C_GATE, ST5_BANDS } from '../data/careRuleTables';
 import { CORE_STEPS, type Pathway, type ScreeningFormData, type StepId, type TargetedModule } from '../types/screening';
-import { computeAuditCTotal } from './calculations';
+import { computeAuditCTotal, computeSt5Total } from './calculations';
 
 /**
  * Feature 4.1 "Mandatory Trigger Enforcement" + stand-alone module tests.
  *
  * Whole Health: every CORE_STEP, then the extra sheets whose gates fire
- * (AUDIT-C -> full AUDIT right after lifestyle, 2Q -> 9Q right after the mood
- * questions, then the gates -> Barthel / AD8 / occupational sheet). The elder
- * page is only shown when the person said they care for someone aged 60+.
+ * (AUDIT-C -> full AUDIT right after lifestyle; ST-5 as the mental-health
+ * questions, then the gates -> Barthel / own AD8, each only when the person
+ * reports that risk themselves). Questions
+ * about other people come last: the "people in your care" page after all core
+ * questions about the person, and the elder page (only when they care for
+ * someone aged 60+) after the person's own follow-up sheets.
  *
  * Targeted (one module, for promotion - e.g. a LINE rich-menu link to the
  * memory test): consent + a short "basics" step (age, sex, area) + only that
- * module's questions, keeping the same gates inside the module (e.g. 2Q still
- * decides whether 9Q is asked). The person can continue to Whole Health
+ * module's questions, keeping the same gates inside the module (e.g. AUDIT-C
+ * still decides whether AUDIT 4-10 is asked). The person can continue to Whole Health
  * afterwards without re-typing anything.
  *
  * Pure function, re-run by the reducer on every field update.
@@ -38,17 +41,19 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
   // topic (alcohol, mood, daily living, work) is finished before the next one starts.
   const steps: StepId[] = [];
   for (const step of CORE_STEPS) {
-    if (step === 'elder-check' && data.elderInCare !== 'yes') continue;
     if (step === 'triage-gates') {
-      steps.push('mood-2q');
-      if (moodPositive(data)) steps.push('phq9');
+      // Mental health: ST-5 only (no 2Q / 9Q / 8Q in the system) - a
+      // counselor follows up when the result recommends it.
+      steps.push('st5');
     }
     steps.push(step);
     if (step === 'lifestyle' && auditGate(data)) steps.push('audit-full');
   }
   if (adlGate(data)) steps.push('barthel-adl');
+  // Caregiver / home self-care (C4, C6) only matter for someone who may need care
+  // (IOC agreement 9), so they are asked after Barthel instead of to everyone.
+  if (careGate(data)) steps.push('caregiver');
   if (memoryGate(data)) steps.push('ad8-self');
-  if (occGate(data)) steps.push('occ-risk');
   steps.push('review');
   return steps;
 }
@@ -61,7 +66,7 @@ function computeWholeSteps(data: ScreeningFormData): StepId[] {
  */
 export function hasRiskSignal(data: ScreeningFormData): boolean {
   return (
-    moodPositive(data) ||
+    stressHigh(data) ||
     auditGate(data) ||
     data.adlGateAnswer === 'yes' ||
     data.memoryGateAnswer === 'yes' ||
@@ -70,8 +75,9 @@ export function hasRiskSignal(data: ScreeningFormData): boolean {
   );
 }
 
-function moodPositive(data: ScreeningFormData): boolean {
-  return data.mood2Q.some((a) => a === 'yes');
+function stressHigh(data: ScreeningFormData): boolean {
+  const { total, allAnswered } = computeSt5Total(data.st5);
+  return allAnswered && total > ST5_BANDS.moderateMax;
 }
 
 function auditGate(data: ScreeningFormData): boolean {
@@ -79,35 +85,38 @@ function auditGate(data: ScreeningFormData): boolean {
   return computeAuditCTotal(data.auditC) >= gate;
 }
 
+/** Barthel: only when the person says they need help with daily tasks (self-answered). */
 function adlGate(data: ScreeningFormData): boolean {
-  return (data.ageYears != null && data.ageYears >= 60) || data.adlGateAnswer === 'yes';
+  return data.adlGateAnswer === 'yes';
 }
 
-/** Cognitive module path B: own AD8 from 60, or when memory worries were reported. */
+/** Own AD8: only when the person reports a memory concern (self-answered). */
 function memoryGate(data: ScreeningFormData): boolean {
-  const concern = data.memoryGateAnswer === 'yes' || data.memoryGateAnswer === 'unsure';
-  return (data.ageYears != null && data.ageYears >= 60) || concern;
+  return data.memoryGateAnswer === 'yes' || data.memoryGateAnswer === 'unsure';
 }
 
-function occGate(data: ScreeningFormData): boolean {
-  return data.workGateAnswer === 'exposed' || data.throughContract === 'yes';
+/** Who the caregiver / self-care questions apply to - mirrors `needsCare` in the care plan engine. */
+function careGate(data: ScreeningFormData): boolean {
+  return (
+    (data.ageYears != null && data.ageYears >= 60) ||
+    adlGate(data) ||
+    data.chronicConditions.some((c) => c !== 'none')
+  );
 }
 
 /** Questions of each stand-alone module, after consent + basics. */
 export function moduleSteps(data: ScreeningFormData, module: TargetedModule): StepId[] {
   switch (module) {
     case 'mental':
-      // 2Q first; 9Q only when 2Q is positive (IOC §3.4).
-      return moodPositive(data) ? ['mood-2q', 'phq9'] : ['mood-2q'];
+      return ['st5'];
     case 'memory':
-      // Path A (caregiver answers for an older person) for everyone; path B (own AD8)
-      // from age 60 or when the basics step reports a memory concern.
-      return memoryGate(data) ? ['elder-check', 'ad8-self'] : ['elder-check'];
+      // Own AD8 only, when the basics step reports a memory concern.
+      return memoryGate(data) ? ['ad8-self'] : [];
     case 'lifestyle':
       return auditGate(data) ? ['lifestyle', 'audit-full'] : ['lifestyle'];
     case 'adl':
       // The person chose this module, so Barthel is always asked.
-      return ['caregiver', 'barthel-adl'];
+      return ['barthel-adl', 'caregiver'];
     case 'occupational':
       return ['occ-risk'];
     case 'vaccines':

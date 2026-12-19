@@ -44,15 +44,19 @@ export interface TopBarProps {
   backLabel: string;
   stage: ReactNode;
   time?: ReactNode;
+  /** No back circle (the screen has its own back button, e.g. beside Next at the bottom). */
+  hideBack?: boolean;
 }
 
 /** Back circle + StageChip (grows) + TimePill. Pass <StageChip/> and <TimePill/>. */
-export function TopBar({ onBack, backLabel, stage, time }: TopBarProps) {
+export function TopBar({ onBack, backLabel, stage, time, hideBack }: TopBarProps) {
   return (
     <header className={styles.bar}>
-      <button type="button" className={styles.back} onClick={onBack} aria-label={backLabel} disabled={!onBack}>
-        <ArrowLeft size={20} aria-hidden="true" />
-      </button>
+      {!hideBack && (
+        <button type="button" className={styles.back} onClick={onBack} aria-label={backLabel} disabled={!onBack}>
+          <ArrowLeft size={20} aria-hidden="true" />
+        </button>
+      )}
       <div className={styles.grow}>{stage}</div>
       {time}
     </header>

@@ -8,15 +8,24 @@ import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from './vaccineEligibil
  */
 export const STEP_PARTS: Partial<Record<StepId, number>> = {
   demographics: 3,
-  history: 4,
-  anthro: 3,
+  history: 3,
+  anthro: 2,
   lifestyle: 2,
-  phq9: 3,
   'audit-full': 3,
   'barthel-adl': 3,
   'ad8-self': 3,
   'occ-risk': 3,
 };
+
+/** Which items each page of the item-by-item scales shows (shared by the steps and requiredAnswers). */
+export const AUDIT_PARTS = [[0, 1, 2], [3, 4], [5, 6]];
+export const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+/** AD8 item ranges [from, to) per page. */
+export const AD8_PARTS: Array<[number, number]> = [
+  [0, 3],
+  [3, 6],
+  [6, 8],
+];
 
 export interface StepPartProps {
   /** Zero-based part to render. */
@@ -33,7 +42,7 @@ export function hasDmHtFollowup(data: ScreeningFormData): boolean {
 /** History's page order. Single source of truth for both HistoryStep (which
  * block to render) and CoreForm (which title to show for that page) - the
  * 'dmHt' page only exists when hasDmHtFollowup(data) is true. */
-export const HISTORY_SLUGS = ['chronic', 'vaccineConditions', 'dmHt', 'family', 'dependents'] as const;
+export const HISTORY_SLUGS = ['chronic', 'vaccineConditions', 'dmHt', 'family'] as const;
 export type HistoryPartSlug = (typeof HISTORY_SLUGS)[number];
 
 export function historyPartSlugs(hasDmOrHt: boolean): HistoryPartSlug[] {
@@ -48,7 +57,12 @@ export function historyPartSlugs(hasDmOrHt: boolean): HistoryPartSlug[] {
  * minimum count instead of crashing.
  */
 export function partCount(stepId: StepId | undefined, data?: ScreeningFormData): number {
-  if (stepId === 'history') return data ? (hasDmHtFollowup(data) ? 5 : 4) : 4;
+  if (stepId === 'history') return data ? (hasDmHtFollowup(data) ? 4 : 3) : 3;
+  if (stepId === 'occ-risk') {
+    // Everyone answers the hazard question; job details only when exposed or via a contract.
+    if (!data) return 1;
+    return data.workGateAnswer === 'exposed' || data.throughContract === 'yes' ? 3 : 1;
+  }
   if (stepId === 'vaccines') {
     const n = data ? applicableVaccineKeys(data.ageYears, data.sex).length : 2;
     return Math.max(1, Math.ceil(n / VACCINE_ITEMS_PER_PAGE));

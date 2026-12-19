@@ -137,6 +137,7 @@ export function toHealthStatus(
         state,
         big: fromReading.big ?? empty?.big,
         unit: fromReading.unit ?? empty?.unit,
+        resultLabel: r.result[language],
         summary: r.text[language],
         subs: buildSubs(r, plan, data),
       };

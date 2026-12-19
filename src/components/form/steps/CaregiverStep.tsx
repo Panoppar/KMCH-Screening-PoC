@@ -7,6 +7,12 @@ import { RadioGroup } from '../../common/RadioGroup';
 import { withExclusiveNone } from '../../../utils/exclusiveNone';
 import type { SelfcareTask } from '../../../types/screening';
 
+/**
+ * C4 caregiver and C6 home self-care. Only shown to someone who may need care
+ * (60+, a chronic condition, or needing help with daily tasks - see careGate in
+ * requiredSteps). "Lives alone" is no longer asked: no rule uses it on its own
+ * (IOC agreement 9).
+ */
 export function CaregiverStep() {
   const { language } = useLanguage();
   const { state, updateField } = useScreening();
@@ -26,19 +32,7 @@ export function CaregiverStep() {
 
   return (
     <div>
-      <FormField label={isTh ? 'ท่านอยู่คนเดียวหรือไม่' : 'Do you live alone?'}>
-        <RadioGroup
-          name="liveAlone"
-          value={d.liveAlone}
-          onChange={(v) => updateField('liveAlone', v)}
-          options={[
-            { value: 'no', label: isTh ? 'ไม่ใช่ อยู่กับครอบครัว/ผู้อื่น' : 'No, I live with others' },
-            { value: 'yes', label: isTh ? 'ใช่ อยู่คนเดียว' : 'Yes, I live alone' },
-          ]}
-        />
-      </FormField>
-
-      <FormField
+      <FormField required
         label={
           isTh
             ? 'ถ้าเจ็บป่วย มีคนช่วยดูแล พามาโรงพยาบาล หรือจัดยาให้หรือไม่'
@@ -58,7 +52,7 @@ export function CaregiverStep() {
         />
       </FormField>
 
-      <FormField label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly do any of these at home? (select all that apply)'}>
+      <FormField required label={isTh ? 'มีสิ่งที่ต้องทำเองที่บ้านเป็นประจำหรือไม่ (เลือกได้หลายข้อ)' : 'Do you regularly do any of these at home? (select all that apply)'}>
         <CheckboxGroup
           value={d.selfcareTasks}
           onChange={(v) => updateField('selfcareTasks', withExclusiveNone<SelfcareTask>(d.selfcareTasks, v, 'none'))}
@@ -75,7 +69,7 @@ export function CaregiverStep() {
       </FormField>
 
       {d.selfcareTasks.length > 0 && !noneChosen && (
-        <FormField label={isTh ? 'ท่านหรือผู้ดูแลทำได้เองหรือไม่' : 'Can you or your caregiver do this yourself?'}>
+        <FormField required label={isTh ? 'ท่านหรือผู้ดูแลทำได้เองหรือไม่' : 'Can you or your caregiver do this yourself?'}>
           <RadioGroup
             name="selfcareAbility"
             value={d.selfcareAbility === 'none_needed' ? null : d.selfcareAbility}

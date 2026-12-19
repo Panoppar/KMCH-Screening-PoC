@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import type {
   CarePlan,
   Pathway,
@@ -9,6 +9,8 @@ import type {
 } from '../types/screening';
 import { createDefaultFormData } from '../utils/defaultFormData';
 import { computeRequiredSteps, hasRiskSignal } from '../utils/requiredSteps';
+import { clearDraft, saveDraft, type ScreeningDraft } from '../utils/screeningDraft';
+import { getLineUserId } from '../utils/lineUser';
 
 interface FullState extends ScreeningState {
   carePlan: CarePlan | null;
@@ -24,6 +26,7 @@ type Action =
   | { type: 'GO_PREV' }
   | { type: 'GO_TO_STEP'; index: number; returnToReview?: boolean }
   | { type: 'SUBMIT_SUCCESS'; carePlan: CarePlan }
+  | { type: 'RESTORE_DRAFT'; draft: ScreeningDraft }
   | { type: 'RESET' };
 
 function initialState(): FullState {
@@ -69,8 +72,8 @@ function reducer(state: FullState, action: Action): FullState {
       // changes - this is the "real-time field changes -> requiredSteps"
       // behavior the state machine is built around.
       const requiredSteps = computeRequiredSteps(data, state.pathway, state.targetedModule);
-      // A Targeted session that just turned up a real risk signal (e.g. 2Q
-      // positive) escalates to the full Whole Health flow (computeRequiredSteps
+      // A Targeted session that just turned up a real risk signal (e.g. high
+      // stress) escalates to the full Whole Health flow (computeRequiredSteps
       // already expanded requiredSteps above); flip pathway too so the final
       // result is the complete care plan, not filtered to the original module.
       const escalated = state.pathway === 'targeted' && hasRiskSignal(data);
@@ -118,13 +121,23 @@ function reducer(state: FullState, action: Action): FullState {
         currentStepIndex: clampIndex(action.index, state.requiredSteps.length),
       };
     case 'SUBMIT_SUCCESS':
-      // K5: caregiver-answered AD8 about an unregistered older person is never kept.
       return {
         ...state,
         submitted: true,
         carePlan: action.carePlan,
-        data: { ...state.data, elderSessions: [] },
       };
+    case 'RESTORE_DRAFT': {
+      const { draft } = action;
+      const requiredSteps = computeRequiredSteps(draft.data, draft.pathway, draft.targetedModule);
+      return {
+        ...initialState(),
+        pathway: draft.pathway,
+        targetedModule: draft.targetedModule,
+        data: draft.data,
+        requiredSteps,
+        currentStepIndex: clampIndex(draft.currentStepIndex, requiredSteps.length),
+      };
+    }
     case 'RESET':
       return initialState();
     default:
@@ -141,6 +154,8 @@ interface ScreeningContextValue {
   goPrev: () => void;
   goToStep: (index: number, returnToReview?: boolean) => void;
   submitSuccess: (carePlan: CarePlan) => void;
+  /** Continue a screening saved earlier (history page "ทำต่อ"). */
+  restoreDraft: (draft: ScreeningDraft) => void;
   reset: () => void;
   currentStepId: StepId | undefined;
 }
@@ -149,6 +164,22 @@ const ScreeningContext = createContext<ScreeningContextValue | null>(null);
 
 export function ScreeningProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
+
+  // Keep an unfinished screening so it can be continued later; drop it once submitted.
+  useEffect(() => {
+    const id = getLineUserId();
+    if (state.submitted) {
+      clearDraft(id);
+    } else if (state.pathway && state.data.consentGiven === 'yes' && state.currentStepIndex > 0) {
+      saveDraft(id, {
+        pathway: state.pathway,
+        targetedModule: state.targetedModule,
+        data: state.data,
+        currentStepIndex: state.currentStepIndex,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }, [state]);
 
   const value = useMemo<ScreeningContextValue>(
     () => ({
@@ -165,6 +196,7 @@ export function ScreeningProvider({ children }: { children: ReactNode }) {
       goPrev: () => dispatch({ type: 'GO_PREV' }),
       goToStep: (index, returnToReview) => dispatch({ type: 'GO_TO_STEP', index, returnToReview }),
       submitSuccess: (carePlan) => dispatch({ type: 'SUBMIT_SUCCESS', carePlan }),
+      restoreDraft: (draft) => dispatch({ type: 'RESTORE_DRAFT', draft }),
       reset: () => dispatch({ type: 'RESET' }),
       currentStepId: state.requiredSteps[state.currentStepIndex],
     }),

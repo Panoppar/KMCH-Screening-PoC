@@ -3,8 +3,8 @@
   bottom: 0;
   z-index: 10;
   display: flex;
-  gap: 10px;
-  padding: 12px var(--kq-gutter-mobile) calc(20px + env(safe-area-inset-bottom));
+  gap: var(--kq-space-sm);
+  padding: var(--kq-space-sm) var(--kq-gutter-mobile) calc(var(--kq-space-md) + env(safe-area-inset-bottom));
   background: var(--kq-white);
   box-shadow: var(--kq-shadow-sticky);
 }

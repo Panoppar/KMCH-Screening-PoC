@@ -26,27 +26,21 @@ export type Sex = 'male' | 'female';
 export type YesNo = 'yes' | 'no';
 export type YesNoUnknown = 'yes' | 'no' | 'unknown';
 
-export type EducationLevel =
+/** Conditions in parents or siblings (direct family). 'none' is exclusive. */
+export type FamilyCondition =
   | 'none'
-  | 'primary_1_4'
-  | 'primary_5_6'
-  | 'lower_secondary'
-  | 'upper_secondary'
-  | 'vocational_cert'
-  | 'vocational_diploma'
-  | 'degree';
+  | 'diabetes'
+  | 'hypertension'
+  | 'heart'
+  | 'cancer'
+  | 'thalassemia'
+  | 'g6pd'
+  | 'color_blind'
+  | 'other';
 
-/** Every level above primary school. */
-export const ABOVE_PRIMARY_LEVELS: EducationLevel[] = [
-  'lower_secondary',
-  'upper_secondary',
-  'vocational_cert',
-  'vocational_diploma',
-  'degree',
-];
 export type PersonType = 'student' | 'staff' | 'general';
 /** Treatment scheme (สิทธิการรักษา) - only used to explain costs, never in clinical rules. */
-export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'kmitl_group' | 'self' | 'unknown';
+export type CoverageScheme = 'uc' | 'sss' | 'csmbs' | 'self' | 'unknown';
 export type HelpWhenSick = 'always' | 'sometimes' | 'none';
 export type SelfcareAbility = 'none_needed' | 'can' | 'cannot';
 export type SmokingProduct = 'ecig' | 'tobacco';
@@ -115,31 +109,17 @@ export type OccPhysical = 'noise' | 'heat' | 'vibration' | 'cold';
 /** AD8 answer: change from before because of thinking / memory, no change, or unsure. */
 export type Ad8Response = 'yes_change' | 'no_change' | 'na_dont_know';
 
-export type ElderRelation = 'spouse' | 'child' | 'other_relative' | 'paid_carer' | 'other';
-export type ContactFrequency = 'daily' | 'several_weekly' | 'weekly' | 'less_weekly';
-export type KnownYears = 'lt1' | '1_5' | 'gt5';
-
-/**
- * One caregiver-answered AD8 round about an older person who is not
- * registered (cognitive module path A, agreement K5). It lives only in the
- * browser while the form is open: the result is turned into a recommendation
- * and these answers are discarded on submit.
- */
-export interface ElderSession {
-  id: string;
-  ageYears: number | null;
-  relation: ElderRelation | null;
-  contactFreq: ContactFrequency | null;
-  knownYears: KnownYears | null;
-  aware: YesNo | null;
-  ad8: Array<Ad8Response | null>; // length 8
-}
-
 export type OccHazardCategory = 'none' | 'chemical' | 'biological' | 'radiation' | 'physical' | 'other_env';
 
 export type EmployerRiskLevel = 'acceptable' | 'low' | 'medium' | 'high' | 'very_high' | 'unknown';
 
 export interface ChildInCare {
+  id: string;
+  ageYears: number | null;
+}
+
+/** An older person (60+) the respondent looks after: kept for promotion only, never assessed by proxy. */
+export interface ElderInCare {
   id: string;
   ageYears: number | null;
 }
@@ -172,14 +152,13 @@ export type StepId =
   | 'demographics'
   | 'history'
   | 'caregiver'
-  | 'elder-check'
+  | 'dependents'
   | 'module-basics'
-  | 'mood-2q'
   | 'vaccines'
   | 'anthro'
   | 'lifestyle'
   | 'triage-gates'
-  | 'phq9'
+  | 'st5'
   | 'audit-full'
   | 'barthel-adl'
   | 'ad8-self'
@@ -191,12 +170,15 @@ export const CORE_STEPS: StepId[] = [
   'consent',
   'demographics',
   'history',
-  'caregiver',
-  'elder-check',
   'vaccines',
   'anthro',
   'lifestyle',
   'triage-gates',
+  // Work is asked once, here: one hazard question for everyone, details only when exposed.
+  'occ-risk',
+  // Questions about other people (children / older people in the person's care)
+  // come last, after every question about the person themselves.
+  'dependents',
 ];
 
 export interface ScreeningFormData {
@@ -208,9 +190,9 @@ export interface ScreeningFormData {
   sex: Sex | null;
   pregnant: YesNo | null;
   gestationalWeeks: number | null;
-  educationLevel: EducationLevel | null;
   personType: PersonType | null;
-  coverageScheme: CoverageScheme | null;
+  /** Every scheme the person holds (they can have more than one); 'unknown' is exclusive. */
+  coverageSchemes: CoverageScheme[];
   throughContract: YesNo | null;
   employerName: string;
   occupation: string;
@@ -231,6 +213,10 @@ export interface ScreeningFormData {
   dmHtFollowup6m: YesNo | null;
   complications: Complication[];
   complicationNewThisMonth: YesNo | null;
+  /** Direct family (parents, siblings) history, multi-select. */
+  familyHistory: FamilyCondition[];
+  familyHistoryOther: string;
+  /** Kept in step with familyHistory (diabetes chosen = yes, any other answer = no); used by Thai DRS. */
   familyHxDiabetes: YesNoUnknown | null;
   medCount: number | null;
   admit12m: number | null;
@@ -278,22 +264,19 @@ export interface ScreeningFormData {
   /** AUDIT-C, 3 items, each 0-4 (sheet ก ข้อ 7.2 #1-3). */
   auditC: [number | null, number | null, number | null];
 
-  // --- Mood 2Q (sheet ก §8) ---
-  mood2Q: [YesNo | null, YesNo | null];
 
   // --- Triage gates that decide which extra sheets are handed out (sheet ก §9) ---
   adlGateAnswer: YesNo | null; // 9.1
   memoryGateAnswer: YesNo | 'unsure' | null; // 9.2
   workGateAnswer: 'not_working' | 'no_exposure' | 'exposed' | null; // 9.3
 
-  // --- ข1: PHQ-9 (9Q), 9 items 0-3 ---
-  phq9: number[]; // length 9, -1 = unanswered
+  // --- Mental health: ST-5 stress assessment (replaces 9Q / 8Q), 5 items 0-3 ---
+  st5: number[]; // ST-5, length 5, scores 0-3, -1 = unanswered
 
   // --- ข2: AUDIT items 4-10, 7 items ---
   auditFull: number[]; // length 7, -1 = unanswered
 
   // --- ข3: Barthel ADL, 10 items ---
-  barthelRespondent: 'self' | 'relative' | null;
   barthelItems: number[]; // length 10, -1 = unanswered, scored per item's own max
 
   // --- ข4: occupational risk factors ---
@@ -309,15 +292,11 @@ export interface ScreeningFormData {
   occPhysical: OccPhysical[];
 
   // --- Cognitive module (Cognitive Screening Spec v1.0) ---
-  /** E1: looks after / is close to someone aged 60+. */
+  /** Looks after someone aged 60+ (promotion only - nobody answers for them). */
   elderInCare: YesNo | null;
-  /** Path A rounds; cleared on submit (K5). */
-  elderSessions: ElderSession[];
-  /** Path B: the person's own AD8 (age 60+ or memory concern), cut-off >= 2. */
+  eldersInCare: ElderInCare[];
+  /** The person's own AD8, only when they report a memory concern; cut-off >= 2. */
   ad8Self: Array<Ad8Response | null>;
-  /** Path D: AD8 answered by a relative who came along, cut-off >= 3. */
-  ad8InformantRelation: ElderRelation | null;
-  ad8Informant: Array<Ad8Response | null>;
 }
 
 export interface OnboardingState {
@@ -389,20 +368,10 @@ export interface CarePlanItem {
   param?: number;
 }
 
-export type ElderRecommendation = 'memory_check' | 'none' | 'incomplete' | 'blocked';
-
-export interface ElderOutcome {
-  id: string;
-  recommendation: ElderRecommendation;
-  /** Contact less than weekly: the result may be less accurate (6.2 step 3c). */
-  infrequentContact: boolean;
-}
-
 /** Staff view of the person's own cognitive screening (paths B-E). */
 export interface CognitiveSummary {
   level: 'not_eligible' | 'not_assessed' | 'L0' | 'L1';
   ad8Self: number | null;
-  ad8Informant: number | null;
 }
 
 /** Raw colour/level of each component, kept so the patient wording can be specific. */
@@ -446,8 +415,6 @@ export interface CarePlan {
   items: CarePlanItem[];
   signals: PlanSignals;
   cognitive: CognitiveSummary;
-  /** Caregiver-side outcomes of path A (no scores, no identity - K5). */
-  elder: ElderOutcome[];
   c1Status: 'S0' | 'S1' | 'S2' | 'S3' | 'S4';
   /** Values the person typed in the portal; context for staff only, never scored. */
   selfReported: SelfReportedReadings | null;

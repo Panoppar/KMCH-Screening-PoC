@@ -9,16 +9,16 @@ import { partCount } from './stepParts';
  */
 export const MAIN_STAGES: { id: 1 | 2 | 3; steps: StepId[] }[] = [
   { id: 1, steps: ['demographics'] },
-  { id: 2, steps: ['history', 'caregiver', 'elder-check', 'vaccines', 'anthro'] },
+  { id: 2, steps: ['history', 'vaccines', 'anthro'] },
   // Follow-up sheets sit inside stage 3, right after the question that triggers them.
   {
     id: 3,
-    steps: ['lifestyle', 'audit-full', 'mood-2q', 'phq9', 'triage-gates', 'barthel-adl', 'ad8-self', 'occ-risk'],
+    steps: ['lifestyle', 'audit-full', 'st5', 'triage-gates', 'occ-risk', 'dependents', 'barthel-adl', 'caregiver', 'ad8-self'],
   },
 ];
 
 /** Follow-up ("deep dive") steps the engine may append after the core steps. */
-export const DEEP_STEPS: StepId[] = ['phq9', 'audit-full', 'barthel-adl', 'ad8-self', 'occ-risk'];
+export const DEEP_STEPS: StepId[] = ['audit-full', 'barthel-adl', 'ad8-self'];
 
 export type StageStatus = 'done' | 'current' | 'upcoming';
 

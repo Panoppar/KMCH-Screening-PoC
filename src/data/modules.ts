@@ -24,7 +24,7 @@ export const MODULES: ModuleInfo[] = [
   {
     id: 'mental',
     title: { th: 'อารมณ์และความเครียด', en: 'Mood & stress' },
-    desc: { th: '2 คำถาม (2Q) และ 9 คำถามถ้าจำเป็น (9Q)', en: '2 questions (2Q), then 9 more if needed (9Q)' },
+    desc: { th: 'แบบประเมินความเครียด 5 ข้อ (ST-5)', en: '5-item stress check (ST-5)' },
     minutes: 3,
     audience: { th: 'ทุกคนอายุ 15 ปีขึ้นไป', en: 'Everyone 15+' },
   },

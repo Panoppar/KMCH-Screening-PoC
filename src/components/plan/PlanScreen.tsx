@@ -9,6 +9,8 @@ import { HealthStatusPanel } from '../results/status/HealthStatusPanel';
 import { TIME_WINDOW_ORDER } from '../../types/screening';
 import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
+import { PackageDetail } from './PackageDetail';
+import { LineContact } from './LineContact';
 import { PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles } from './PlanParts';
 import { cardIcon, toneOf, usePick } from './planHelpers';
 import styles from './Plan.module.css';
@@ -47,31 +49,21 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   const pick = usePick();
   const p = t.results.plan;
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openPkg, setOpenPkg] = useState<string | null>(null);
 
   const allCards = useMemo(() => display.groups.flatMap((g) => g.cards), [display]);
   const models = useMemo(() => {
     const map = new Map<string, DetailModel>();
     allCards.forEach((c) => map.set(c.id, toModel(c)));
-    display.elder.forEach((e) =>
-      map.set(`elder-${e.id}`, {
-        id: `elder-${e.id}`,
-        icon: cardIcon('memory'),
-        tone: 'soon',
-        title: e.title,
-        reasons: e.reasons,
-        rows: e.rows,
-        notes: e.notes,
-        window: e.kind === 'memory_check' ? 'U2' : undefined,
-      }),
-    );
     return map;
-  }, [allCards, display.elder]);
+  }, [allCards]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [openId]);
+  }, [openId, openPkg]);
 
   const open = openId ? models.get(openId) : undefined;
+  const openPackage = openPkg ? display.packages.find((x) => x.code === openPkg) : undefined;
   const healthStatus = useMemo(
     () => toHealthStatus(plan, data, { language, assessedAt: new Date(plan.generatedAt) }),
     [plan, data, language],
@@ -88,7 +80,8 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
     counts[tone === 'soon' ? 0 : tone === 'later' ? 1 : 2] += 1;
   }
 
-  const mentalFlag = plan.redFlags.some((f) => f.code === 'self_harm_ideation');
+  // Hotline shown whenever a counselor is recommended (C9: ST-5 >= 8).
+  const mentalFlag = plan.items.some((i) => i.triggeredBy.includes('CR-C9-2'));
   const certCard = allCards.find((c) => c.cardKey === 'cert');
   const date = new Date(plan.generatedAt).toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', {
     day: 'numeric',
@@ -96,7 +89,9 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
     year: 'numeric',
   });
 
-  const main = open ? (
+  const main = openPackage ? (
+    <PackageDetail pkg={openPackage} onBack={() => setOpenPkg(null)} />
+  ) : open ? (
     <PlanDetail model={open} onBack={() => setOpenId(null)} />
   ) : (
     <>
@@ -138,30 +133,18 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
                 title={pick(card.title)}
                 when={TIME_WINDOW_LABELS[card.window][language]}
                 rows={card.rows}
-                onOpen={() => setOpenId(card.id)}
+                onOpen={() => {
+                  setOpenPkg(null);
+                  setOpenId(card.id);
+                }}
               />
             ))}
           </div>
+          {/* Services cannot be booked here yet: ask in LINE instead. */}
+          <LineContact />
         </section>
       )}
 
-      {display.elder.length > 0 && (
-        <section className={styles.group} aria-label={p.elder}>
-          <h2 className={styles.plainHead}>{p.elder}</h2>
-          <div className={styles.cards}>
-            {display.elder.map((e) => (
-              <PlanCard
-                key={e.id}
-                icon={cardIcon('memory')}
-                tone="soon"
-                title={pick(e.title)}
-                rows={e.rows}
-                onOpen={() => setOpenId(`elder-${e.id}`)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
 
       {display.advice.length > 0 && (
         <section className={styles.group} aria-label={p.tips}>
@@ -207,7 +190,10 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
                 <FileText size={20} aria-hidden="true" />
                 {p.purpose}
               </h2>
-              <button type="button" className={styles.purpose} onClick={() => setOpenId(certCard.id)}>
+              <button type="button" className={styles.purpose} onClick={() => {
+                  setOpenPkg(null);
+                  setOpenId(certCard.id);
+                }}>
                 <span className={styles.purposeIcon} aria-hidden="true">
                   {cardIcon('cert')}
                 </span>
@@ -232,7 +218,14 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
               </div>
               <div className={styles.pkgList}>
                 {display.packages.map((pkg) => (
-                  <PackageOverlapCard key={pkg.code} pkg={pkg} />
+                  <PackageOverlapCard
+                    key={pkg.code}
+                    pkg={pkg}
+                    onOpen={() => {
+                      setOpenId(null);
+                      setOpenPkg(pkg.code);
+                    }}
+                  />
                 ))}
               </div>
             </section>

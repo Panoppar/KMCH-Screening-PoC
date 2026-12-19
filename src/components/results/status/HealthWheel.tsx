@@ -124,7 +124,7 @@ export function HealthWheel({
           type="button"
           className={styles.wheelHit}
           style={{ left: cx - 24, top: cy - 24 }}
-          aria-label={`ดูด้าน ${d.name} · ${STATE_VISUAL[d.state].label}`}
+          aria-label={`ดูด้าน ${d.name} · ${d.resultLabel ?? STATE_VISUAL[d.state].label}`}
           aria-pressed={d.id === selectedId}
           onClick={() => onSelect(d.id)}
         />

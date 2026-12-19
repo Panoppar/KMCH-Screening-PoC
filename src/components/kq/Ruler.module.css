@@ -1,6 +1,6 @@
 .ruler {
   position: relative;
-  height: 56px;
+  height: var(--kq-btn-h);
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--kq-radius-sm);

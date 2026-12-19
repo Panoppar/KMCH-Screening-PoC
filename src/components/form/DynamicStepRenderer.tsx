@@ -7,15 +7,14 @@ import { VaccinesStep } from './steps/VaccinesStep';
 import { AnthroStep } from './steps/AnthroStep';
 import { LifestyleStep } from './steps/LifestyleStep';
 import { TriageGatesStep } from './steps/TriageGatesStep';
-import { Phq9Step } from './steps/Phq9Step';
+import { St5Step } from './steps/St5Step';
 import { AuditFullStep } from './steps/AuditFullStep';
 import { BarthelAdlStep } from './steps/BarthelAdlStep';
-import { ElderCheckStep } from './steps/ElderCheckStep';
 import { Ad8SelfStep } from './steps/Ad8SelfStep';
 import { OccRiskStep } from './steps/OccRiskStep';
+import { DependentsFields } from './shared/DependentsFields';
 import { ReviewStep } from './steps/ReviewStep';
 import { ModuleBasicsStep } from './steps/ModuleBasicsStep';
-import { Mood2QStep } from './steps/Mood2QStep';
 
 /**
  * Maps the current StepId (from the dynamic `requiredSteps` array) to its
@@ -33,8 +32,6 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <HistoryStep part={part} />;
     case 'caregiver':
       return <CaregiverStep />;
-    case 'elder-check':
-      return <ElderCheckStep />;
     case 'vaccines':
       return <VaccinesStep part={part} />;
     case 'anthro':
@@ -43,8 +40,8 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <LifestyleStep part={part} />;
     case 'triage-gates':
       return <TriageGatesStep part={part} />;
-    case 'phq9':
-      return <Phq9Step part={part} />;
+    case 'st5':
+      return <St5Step part={part} />;
     case 'audit-full':
       return <AuditFullStep part={part} />;
     case 'barthel-adl':
@@ -53,10 +50,10 @@ export function DynamicStepRenderer({ stepId, part }: { stepId: StepId; part?: n
       return <Ad8SelfStep part={part} />;
     case 'occ-risk':
       return <OccRiskStep part={part} />;
+    case 'dependents':
+      return <DependentsFields />;
     case 'module-basics':
       return <ModuleBasicsStep />;
-    case 'mood-2q':
-      return <Mood2QStep />;
     case 'review':
       return <ReviewStep />;
     default:

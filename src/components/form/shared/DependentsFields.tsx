@@ -5,9 +5,12 @@ import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { Button } from '../../common/Button';
 import { FormNumber } from '../../common/FormNumber';
-import type { ChildInCare } from '../../../types/screening';
+import type { ChildInCare, ElderInCare } from '../../../types/screening';
 
-/** Children (0-14) and older people (60+) the person looks after - asked together on one page. */
+/** Children (0-14) and older people (60+) the person looks after - asked together on one page,
+ * after every question about the person themselves, with a note that the topic has changed.
+ * Only whether they exist, how many and their ages are kept (for promotion); nobody answers
+ * any health question on their behalf. */
 export function DependentsFields() {
   const { language, t } = useLanguage();
   const { state, updateField } = useScreening();
@@ -33,6 +36,24 @@ export function DependentsFields() {
     updateField('childrenInCare', d.childrenInCare.filter((c) => c.id !== id));
   }
 
+  function addElder() {
+    const elder: ElderInCare = { id: `e-${Date.now()}`, ageYears: null };
+    updateField('eldersInCare', [...d.eldersInCare, elder]);
+  }
+
+  function updateElderAge(id: string, age: number | null) {
+    updateField(
+      'eldersInCare',
+      d.eldersInCare.map((e) => (e.id === id ? { ...e, ageYears: age } : e)),
+    );
+  }
+
+  function removeElder(id: string) {
+    const next = d.eldersInCare.filter((e) => e.id !== id);
+    updateField('eldersInCare', next);
+    if (next.length === 0) updateField('elderInCare', 'no');
+  }
+
   return (
     <>
           <FormField label={isTh ? 'มีเด็กอายุ 0-14 ปีที่ท่านดูแลหรือไม่' : 'Do you care for any children aged 0-14?'}>
@@ -51,7 +72,7 @@ export function DependentsFields() {
             />
             {hasChildren === 'yes' && d.childrenInCare.map((child, index) => (
               <div key={child.id} className="flex-row mt-1">
-                <FormNumber
+                <FormNumber required
                   label={isTh ? `อายุเด็กคนที่ ${index + 1} (ปี)` : `Child ${index + 1} age (years)`}
                   value={child.ageYears}
                   onChange={(v) => updateChildAge(child.id, v)}
@@ -71,22 +92,42 @@ export function DependentsFields() {
             )}
           </FormField>
 
-          <FormField
-            label={isTh ? 'ท่านดูแลหรือใกล้ชิดผู้สูงอายุ (อายุ 60 ปีขึ้นไป) อยู่หรือไม่' : 'Do you care for, or are you close to, someone aged 60 or over?'}
-            hint={d.elderInCare === 'yes' ? (isTh ? 'หน้าถัดไปจะถามเกี่ยวกับผู้สูงอายุที่ท่านดูแล' : 'The next page asks about the older person you care for') : undefined}
+          <FormField required
+            label={isTh ? 'มีผู้สูงอายุ (60 ปีขึ้นไป) ที่ท่านดูแลหรือไม่' : 'Do you care for anyone aged 60 or over?'}
           >
             <RadioGroup
               name="elderInCare"
               value={d.elderInCare}
               onChange={(v) => {
                 updateField('elderInCare', v);
-                if (v === 'no') updateField('elderSessions', []);
+                if (v === 'no') updateField('eldersInCare', []);
+                if (v === 'yes' && d.eldersInCare.length === 0) addElder();
               }}
               options={[
                 { value: 'no', label: isTh ? 'ไม่มี' : 'No' },
                 { value: 'yes', label: isTh ? 'มี' : 'Yes' },
               ]}
             />
+            {d.elderInCare === 'yes' && d.eldersInCare.map((elder, index) => (
+              <div key={elder.id} className="flex-row mt-1">
+                <FormNumber required
+                  label={isTh ? `อายุผู้สูงอายุคนที่ ${index + 1} (ปี)` : `Older person ${index + 1} age (years)`}
+                  value={elder.ageYears}
+                  onChange={(v) => updateElderAge(elder.id, v)}
+                  min={60}
+                  max={120}
+                  startAt={70}
+                />
+                <Button variant="ghost" size="sm" onClick={() => removeElder(elder.id)}>
+                  {t.common.remove}
+                </Button>
+              </div>
+            ))}
+            {d.elderInCare === 'yes' && (
+              <Button variant="outline" size="sm" onClick={addElder} className="mt-2">
+                + {isTh ? 'เพิ่มผู้สูงอายุอีกคน' : 'Add another older person'}
+              </Button>
+            )}
           </FormField>
     </>
   );

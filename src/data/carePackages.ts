@@ -89,7 +89,43 @@ export interface CarePackage {
   /** How often (sheet column "ความถี่"). */
   frequency: Bi;
   includes: PackageContent[];
+  /** Hospital programmes only: what the programme is for (package detail view). */
+  description?: Bi;
+  /** Hospital programmes only: the test list as the hospital's own leaflet words it. */
+  detailItems?: Bi[];
+  /** Hospital leaflet image in /public/packages (package detail view). */
+  poster?: string;
 }
+
+const b = (th: string, en: string): Bi => ({ th, en });
+
+/** Test list on the hospital's leaflets (Dec 2026). */
+const LEAFLET_BASE: Bi[] = [
+  b('ตรวจร่างกายโดยแพทย์', 'Physical examination'),
+  b('ตรวจวัดสายตา (VA)', 'Eyesight test (VA, Snellen chart)'),
+  b('ตรวจความสมบูรณ์ของเม็ดเลือด (CBC)', 'Complete blood count (CBC)'),
+  b('เอกซเรย์ทรวงอกด้วยระบบดิจิตอล', 'Digital chest X-ray'),
+  b('ตรวจระดับน้ำตาลในเลือด (FBS)', 'Blood sugar (FBS)'),
+  b('ตรวจการทำงานของตับ (AST, ALT, ALP)', 'Liver function (AST, ALT, ALP)'),
+  b('ตรวจระดับไขมันในเลือด (TC, HDL, LDL, TG)', 'Blood fats - lipid profile (TC, HDL, LDL, TG)'),
+  b('ตรวจการทำงานของไต (BUN, Cr/eGFR)', 'Kidney function (BUN, Cr/eGFR)'),
+  b('ตรวจระดับกรดยูริกในเลือด', 'Uric acid'),
+  b('ตรวจปัสสาวะ', 'Urinalysis'),
+  b('ตรวจอุจจาระ', 'Stool exam'),
+];
+const LEAFLET_40: Bi[] = [
+  b('ตรวจหาเม็ดเลือดแดงในอุจจาระ (เลือดแฝง)', 'Stool occult blood'),
+  b('ตรวจคลื่นไฟฟ้าหัวใจ (EKG)', 'Heart tracing (EKG)'),
+  b('ตรวจอัลตราซาวด์ช่องท้องส่วนบน', 'Upper abdomen ultrasound'),
+];
+
+/**
+ * Packages a person can book now: the hospital's own health-check programmes
+ * (they have a price in the KMCH service sheet). Packages the team drafted are
+ * shown as "not open yet" and cannot be booked. Sub-services in the plan are
+ * recommendation cards only (no booking) for now.
+ */
+export const BOOKABLE_PACKAGE_IDS: readonly string[] = ['PKG-2039', 'PKG-4049', 'PKG-50UP'];
 
 const YEARLY: Bi = { th: 'ปีละ 1 ครั้ง', en: 'Once a year' };
 
@@ -110,6 +146,12 @@ export const CARE_PACKAGES: CarePackage[] = [
     nameEn: 'Health check programme, age 20–39',
     frequency: YEARLY,
     includes: BASE,
+    description: b(
+      'ตรวจสุขภาพประจำปีพื้นฐาน ดูการทำงานของเลือด ตับ ไต ไขมัน น้ำตาล ปัสสาวะ อุจจาระ และเอกซเรย์ปอด',
+      'A basic yearly check of blood, liver, kidneys, blood fats, sugar, urine, stool and a chest X-ray',
+    ),
+    detailItems: LEAFLET_BASE,
+    poster: '/packages/kmch-checkup-30-39.jpg',
   },
   {
     serviceId: 'PKG-4049',
@@ -118,6 +160,12 @@ export const CARE_PACKAGES: CarePackage[] = [
     nameEn: 'Health check programme, age 40–49',
     frequency: YEARLY,
     includes: [...BASE, ...FROM_40],
+    description: b(
+      'ตรวจสุขภาพประจำปีครบชุดพื้นฐาน เพิ่มการตรวจหัวใจ อัลตราซาวด์ช่องท้องส่วนบน และเลือดแฝงในอุจจาระ ตามความเสี่ยงที่เพิ่มขึ้นตามอายุ',
+      'The basic yearly check plus heart tracing, upper abdomen ultrasound and stool occult blood, for risks that rise with age',
+    ),
+    detailItems: [...LEAFLET_BASE, ...LEAFLET_40],
+    poster: '/packages/kmch-checkup-40-49.jpg',
   },
   {
     serviceId: 'PKG-50UP',
@@ -126,6 +174,17 @@ export const CARE_PACKAGES: CarePackage[] = [
     nameEn: 'Health check programme, age 50 and over',
     frequency: YEARLY,
     includes: [...BASE, ...FROM_40, ...FROM_50],
+    description: b(
+      'ตรวจสุขภาพประจำปีเหมือนช่วงอายุ 40–49 ปี เพิ่มแคลเซียม ฟอสฟอรัส และวิตามินดี (ยังไม่มีแผ่นพับของโรงพยาบาลสำหรับช่วงอายุนี้)',
+      'The age 40–49 check plus calcium, phosphorus and vitamin D (no hospital leaflet for this age group yet)',
+    ),
+    detailItems: [
+      ...LEAFLET_BASE,
+      ...LEAFLET_40,
+      b('แคลเซียม', 'Calcium'),
+      b('ฟอสฟอรัส', 'Phosphorus'),
+      b('วิตามินดี', 'Vitamin D'),
+    ],
   },
   {
     serviceId: 'PKG-60UP',

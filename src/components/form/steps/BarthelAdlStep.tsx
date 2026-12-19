@@ -3,7 +3,7 @@ import { InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import type { StepPartProps } from '../../../utils/stepParts';
+import { BARTHEL_PARTS, type StepPartProps } from '../../../utils/stepParts';
 
 interface BarthelOption {
   score: number;
@@ -109,7 +109,7 @@ const BARTHEL_ITEMS: BarthelItemDef[] = [
   },
 ];
 
-const BARTHEL_PARTS = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]];
+
 
 export function BarthelAdlStep({ part = 0 }: StepPartProps) {
   const { language, t } = useLanguage();
@@ -125,22 +125,8 @@ export function BarthelAdlStep({ part = 0 }: StepPartProps) {
 
   return (
     <div>
-      {part === 0 && (
-      <FormField label={isTh ? 'ผู้ตอบ' : 'Respondent'}>
-        <RadioGroup
-          name="barthelRespondent"
-          value={d.barthelRespondent}
-          onChange={(v) => updateField('barthelRespondent', v)}
-          options={[
-            { value: 'self', label: isTh ? 'ผู้รับบริการ' : 'Patient' },
-            { value: 'relative', label: isTh ? 'ญาติ/ผู้ดูแล' : 'Relative/caregiver' },
-          ]}
-        />
-      </FormField>
-      )}
-
       {BARTHEL_ITEMS.map((item, i) => BARTHEL_PARTS[part].includes(i) && (
-        <FormField key={i} label={isTh ? item.th : item.en}>
+        <FormField required key={i} label={isTh ? item.th : item.en}>
           <RadioGroup
             name={`barthel-${i}`}
             value={d.barthelItems[i] < 0 ? null : String(d.barthelItems[i])}
