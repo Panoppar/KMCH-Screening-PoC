@@ -44,6 +44,19 @@
   min-height: var(--kq-tap-min);
 }
 
+/* Hospital logo (public/kmch-logo.png); the screening name sits beside it after a thin rule. */
+.navbar-logo {
+  display: block;
+  height: clamp(30px, 8vw, 40px);
+  width: auto;
+}
+
+.navbar-title {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--kq-gray-200);
+  line-height: 1.2;
+}
+
 .navbar-nav {
   display: flex;
   gap: 0.75rem;
