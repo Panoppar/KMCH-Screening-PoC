@@ -61,7 +61,7 @@ export function DomainSheet({
           <div className={styles.sheetTitleWrap}>
             <h2 className={styles.sheetTitle}>{d.name}</h2>
             <span className={`${styles.statePill} ${styles[`pill_${d.state}`]}`}>
-              {v.symbol} {v.label}
+              {v.symbol} {d.resultLabel ?? v.label}
             </span>
           </div>
           <button type="button" className={styles.iconButton} aria-label="ปิด" onClick={onClose}>

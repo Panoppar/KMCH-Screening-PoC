@@ -46,7 +46,9 @@ export interface HealthDomain {
   big?: string;
   /** Unit or hint next to `big`, e.g. "BMI", "รายการประจำ". */
   unit?: string;
-  /** One-sentence summary from the engine (display_text). */
+  /** Short result on the card, e.g. "ปกติ", "สูงเล็กน้อย" (engine wording). */
+  resultLabel?: string;
+  /** One-sentence explanation from the engine; shown only in the detail sheet. */
   summary: string;
   /** Title of the related recommended service, if any. */
   serviceTitle?: string;

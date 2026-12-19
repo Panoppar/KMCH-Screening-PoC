@@ -29,7 +29,7 @@ export function DomainCarousel({ domains, onOpen, overviewLocked, maxSubs = 3 }:
               </span>
               <span className={styles.cardTitle}>
                 <span className={styles.cardName}>{d.name}</span>
-                <span className={`${styles.stateText} ${styles[`text_${d.state}`]}`}>{v.label}</span>
+                <span className={`${styles.stateText} ${styles[`text_${d.state}`]}`}>{d.resultLabel ?? v.label}</span>
               </span>
               <span className={`${styles.badge} ${styles[`badge_${d.state}`]}`} aria-hidden="true">
                 {v.symbol}
