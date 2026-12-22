@@ -79,6 +79,22 @@ const OCC_BASE: PackageContent[] = [PE, VS, FBS, CHOL, HDL];
 
 export type PackageGroup = 'age' | 'women' | 'ncd' | 'cert' | 'occupation' | 'vaccine';
 
+export interface PackageImage {
+  src: string;
+  caption: Bi;
+}
+
+/** Hospital price list of tests that can be added to any programme ("รายการตรวจเพิ่มเติมนอกเหนือจากโปรแกรม"). */
+const EXTRA_TESTS_IMAGE: PackageImage = {
+  src: '/packages/kmch-extra-tests.jpg',
+  caption: { th: 'รายการตรวจเพิ่มเติมนอกเหนือจากโปรแกรม', en: 'Extra tests you can add to the programme' },
+};
+
+const brochure = (src: string): PackageImage => ({
+  src,
+  caption: { th: 'แผ่นพับโปรแกรมตรวจสุขภาพ', en: 'Programme leaflet' },
+});
+
 export interface CarePackage {
   /** Package code in the workbook; also the service-sheet row id when KMCH sells it. */
   serviceId: string;
@@ -94,8 +110,8 @@ export interface CarePackage {
   description?: Bi;
   /** Hospital programmes only: the test list as the hospital's own leaflet words it. */
   detailItems?: Bi[];
-  /** Hospital leaflet image in /public/packages (package detail view). */
-  poster?: string;
+  /** Hospital leaflet images in /public/packages (package detail view): the programme brochure first, then extras. */
+  images?: PackageImage[];
   /** Age range the hospital designed the programme for (people outside it may still book it). */
   ageBand?: { min: number | null; max: number | null };
 }
@@ -169,7 +185,7 @@ export const CARE_PACKAGES: CarePackage[] = [
       'A basic yearly check for students and young adults: blood count, sugar, cholesterol, liver, kidneys, urine, stool and a chest X-ray',
     ),
     detailItems: LEAFLET_U30,
-    poster: '/packages/kmch-checkup-under-30.jpg',
+    images: [brochure('/packages/kmch-checkup-under-30.jpg'), EXTRA_TESTS_IMAGE],
     ageBand: { min: null, max: 29 },
   },
   {
@@ -193,7 +209,7 @@ export const CARE_PACKAGES: CarePackage[] = [
       'A basic yearly check of blood, liver, kidneys, blood fats, sugar, urine, stool and a chest X-ray',
     ),
     detailItems: [...FORM_CORE, STOOL],
-    poster: '/packages/kmch-checkup-30-39.jpg',
+    images: [brochure('/packages/kmch-checkup-30-39.jpg'), EXTRA_TESTS_IMAGE],
     ageBand: { min: 20, max: 39 },
   },
   {
@@ -208,7 +224,7 @@ export const CARE_PACKAGES: CarePackage[] = [
       'The basic yearly check plus heart tracing, upper abdomen ultrasound and stool occult blood, for risks that rise with age',
     ),
     detailItems: [...FORM_CORE, STOOL, ...FORM_40],
-    poster: '/packages/kmch-checkup-40-49.jpg',
+    images: [brochure('/packages/kmch-checkup-40-49.jpg'), EXTRA_TESTS_IMAGE],
     ageBand: { min: 40, max: 49 },
   },
   {

@@ -26,7 +26,7 @@ import { TIME_WINDOW_ORDER } from '../types/screening';
 import { computeBmi } from './calculations';
 import { isFluRiskGroup } from './eligibility';
 import { recommendPackages } from './packageRecommendation';
-import { BOOKABLE_PACKAGE_IDS, getCarePackage, type CarePackage } from '../data/carePackages';
+import { BOOKABLE_PACKAGE_IDS, getCarePackage, type CarePackage, type PackageImage } from '../data/carePackages';
 import { config } from '../config';
 
 export type CostKind = 'free' | 'free_program' | 'scheme' | 'price' | 'ask' | 'none';
@@ -84,7 +84,8 @@ export interface PackageDisplay {
   /** Package detail view: what it is for, every test, and the hospital leaflet. */
   description?: Bi;
   items: Bi[];
-  poster?: string;
+  /** Hospital leaflet images (brochure, extra tests), shown full screen with zoom / save / share. */
+  images: PackageImage[];
   /** Set when the person is outside the age range the programme was designed for. */
   ageNote?: Bi;
 }
@@ -556,7 +557,7 @@ function toPackageDisplay(pkg: CarePackage, reasons: Bi[], planKeys: Set<string>
     bookable: BOOKABLE_PACKAGE_IDS.includes(pkg.serviceId),
     description: pkg.description,
     items: pkg.detailItems ?? pkg.includes.map((c) => c.name),
-    poster: pkg.poster,
+    images: pkg.images ?? [],
     ageNote:
       outside && range
         ? {

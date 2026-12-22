@@ -1085,3 +1085,38 @@
   flex: none;
   margin-top: 3px;
 }
+
+.pkgImages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.pkgPosterBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: var(--kq-radius-md);
+}
+.pkgPosterBtn:focus-visible {
+  outline: 3px solid var(--kq-focus-ring);
+  outline-offset: 3px;
+}
+.pkgZoomHint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.78);
+  color: #fff;
+  font-size: 0.8rem;
+}
