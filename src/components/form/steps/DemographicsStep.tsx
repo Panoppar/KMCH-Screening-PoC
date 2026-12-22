@@ -115,12 +115,14 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               value={d.throughContract}
               onChange={(v) => updateField('throughContract', v)}
               options={[
-                { value: 'no', label: isTh ? 'มาด้วยตนเอง' : 'On my own' },
+                // No tick/cross pictures: the stored yes/no is not what these answers mean.
+                { value: 'no', label: isTh ? 'มาด้วยตนเอง' : 'On my own', icon: null },
                 {
                   value: 'yes',
                   label: isTh
                     ? 'มาตามสัญญาของนายจ้างหรือหน่วยงานคู่สัญญา'
                     : 'Under a contract of my employer or a partner organisation',
+                  icon: null,
                 },
               ]}
             />
