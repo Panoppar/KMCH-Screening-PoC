@@ -127,7 +127,7 @@ docs/                      เอกสารส่งมอบ API ฐานข
 | ประวัติและแบบที่ทำค้างใน localStorage | `GET /me/screenings`, `GET/PUT/DELETE /me/screening-draft` |
 | LINE id ตัวอย่าง `U-mock-0001` | LIFF login และส่ง LINE ID token ทุกคำขอ |
 | ปุ่มจองที่เปลี่ยนเป็น "จองแล้ว" โดยไม่ได้จองจริง | หน้า `/booking` เรียก `POST /booking-handoffs` แล้วเปิดระบบนัดหมาย |
-| ลิงก์ LINE OA ที่ยังไม่ยืนยันฝังในโค้ด | ค่าจาก `VITE_LINE_OA_URL` |
+| ลิงก์ LINE OA ฝังในโค้ด | ค่าเริ่มต้น `@111rtynx` (ตามแผ่นพับของโรงพยาบาล) เปลี่ยนได้ที่ `VITE_LINE_OA_URL` |
 | ชื่อ "ผู้รับบริการ" ทุกคน | ชื่อจาก LINE profile |
 | หน้า gallery และหน้ารอผล | ลบออก |
 

@@ -10,8 +10,9 @@ export const config = {
   apiBaseUrl: (env.VITE_API_BASE_URL ?? '').replace(/\/$/, ''),
   /** LIFF app id of the patient app (LINE Developers console). */
   liffId: env.VITE_LIFF_ID ?? '',
-  /** Hospital LINE Official Account link for "ask in LINE" buttons. */
-  lineOaUrl: env.VITE_LINE_OA_URL ?? '',
+  /** Hospital LINE Official Account for the "ask in LINE" buttons (@111rtynx, as printed on the
+   * hospital leaflets). VITE_LINE_OA_URL overrides it. */
+  lineOaUrl: env.VITE_LINE_OA_URL || 'https://line.me/R/ti/p/@111rtynx',
   /** Prices are kept in the data but hidden until the hospital confirms them. */
   showPrices: env.VITE_SHOW_PRICES === 'true',
   /** Development only: answer API calls in the browser (src/dev/mockApi). Ignored in production builds. */
