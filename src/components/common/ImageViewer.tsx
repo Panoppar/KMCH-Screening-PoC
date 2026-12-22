@@ -248,10 +248,6 @@ export function ImageViewer({
           )}
         </div>
 
-        <p className="iv-hint">
-          {isTh ? 'ลากเพื่อเลื่อนดู · ถ่างนิ้ว ล้อเมาส์ หรือแตะสองครั้งเพื่อซูม' : 'Drag to move · pinch, wheel or double-tap to zoom'}
-        </p>
-
         <div className="iv-bar">
           <button type="button" className="iv-icon" onClick={() => zoomTo(view.zoom - 0.5)} disabled={view.zoom <= MIN} aria-label={isTh ? 'ย่อ' : 'Zoom out'}>
             <Minus size={20} />
