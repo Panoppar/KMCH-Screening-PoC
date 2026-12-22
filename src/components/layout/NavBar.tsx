@@ -18,12 +18,6 @@ export function NavBar() {
         <Link to="/" className={`nav-item nav-home ${location.pathname === '/' ? 'active' : ''}`}>
           {t.common.home}
         </Link>
-        <Link
-          to="/staff"
-          className={`nav-item ${location.pathname.startsWith('/staff') ? 'active' : ''}`}
-        >
-          {t.common.staffConsole}
-        </Link>
         <FontScaleToggle
           label={isTh ? 'ขนาดตัวอักษร' : 'Text size'}
           levelLabels={isTh ? ['ปกติ 100%', 'ใหญ่ 115%', 'ใหญ่มาก 130%'] : ['Normal 100%', 'Large 115%', 'Largest 130%']}

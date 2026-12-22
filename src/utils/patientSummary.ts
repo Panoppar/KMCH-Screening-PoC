@@ -137,8 +137,8 @@ export function buildPatientSummary(plan: CarePlan, data: ScreeningFormData): Su
       text: normal
         ? b('อยู่ในช่วงปกติ (60-100 ครั้ง/นาที)', 'In the normal range (60-100 bpm)')
         : hr < 60
-          ? b('ช้ากว่าปกติ ควรให้เจ้าหน้าที่วัดซ้ำและสอบถามอาการ', 'Slower than usual; staff should re-check it')
-          : b('เร็วกว่าปกติ ควรให้เจ้าหน้าที่วัดซ้ำขณะพัก', 'Faster than usual; staff should re-check it at rest'),
+          ? b('ช้ากว่าปกติ ควรวัดซ้ำขณะพัก และตรวจซ้ำในการมารับบริการครั้งถัดไป', 'Slower than usual; measure again at rest and recheck at your next visit')
+          : b('เร็วกว่าปกติ ควรวัดซ้ำขณะพัก และตรวจซ้ำในการมารับบริการครั้งถัดไป', 'Faster than usual; measure again at rest and recheck at your next visit'),
     });
   }
 

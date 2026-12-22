@@ -26,7 +26,8 @@ import { TIME_WINDOW_ORDER } from '../types/screening';
 import { computeBmi } from './calculations';
 import { isFluRiskGroup } from './eligibility';
 import { recommendPackages } from './packageRecommendation';
-import { BOOKABLE_PACKAGE_IDS } from '../data/carePackages';
+import { BOOKABLE_PACKAGE_IDS, getCarePackage, type CarePackage } from '../data/carePackages';
+import { config } from '../config';
 
 export type CostKind = 'free' | 'free_program' | 'scheme' | 'price' | 'ask' | 'none';
 
@@ -84,6 +85,8 @@ export interface PackageDisplay {
   description?: Bi;
   items: Bi[];
   poster?: string;
+  /** Set when the person is outside the age range the programme was designed for. */
+  ageNote?: Bi;
 }
 
 /** Caregiver-side card about an older person (path A). Outside the plan's time windows (P3). */
@@ -92,6 +95,8 @@ export interface CarePlanDisplay {
   advice: Array<{ key: string; text: Bi }>;
   /** Optional packages, most relevant first (empty = none to offer). */
   packages: PackageDisplay[];
+  /** The hospital's other bookable age programmes, for people who want a different one. */
+  otherPackages: PackageDisplay[];
   /** Cards due within 6 months / routine cards, for the headline. */
   soonCount: number;
   routineCount: number;
@@ -151,8 +156,8 @@ function resolveWhere(def: PlanItemDef): Bi {
     case 'referral':
       if (def.freeOfCharge) return def.referralTo ?? { th: 'หน่วยงานภายนอก', en: 'External service' };
       return {
-        th: `ส่งต่อ ${def.referralTo?.th ?? 'หน่วยบริการใกล้บ้าน'} — เจ้าหน้าที่จะประสานให้`,
-        en: `Referral to ${def.referralTo?.en ?? 'a service near you'} – staff will arrange it`,
+        th: `${def.referralTo?.th ?? 'หน่วยบริการใกล้บ้าน'} — สอบถามการส่งต่อผ่าน LINE ของโรงพยาบาลได้`,
+        en: `${def.referralTo?.en ?? 'A service near you'} – ask about the referral in the hospital LINE`,
       };
     case 'unconfirmed':
       return {
@@ -237,7 +242,7 @@ function resolveCost(
         price,
       };
     }
-    const base = price != null ? baht(price) : { th: '', en: '' };
+    const base = price != null && config.showPrices ? baht(price) : { th: '', en: '' };
     return {
       cost: {
         th: `${base.th} · ฟรีสำหรับกลุ่มเสี่ยง ช่วงรณรงค์ ${window.th}`,
@@ -272,9 +277,13 @@ function resolveCost(
     };
   }
 
-  // 4. Self-pay price
-  if (def.priceText) return { cost: def.priceText, kind: 'price', price };
-  if (price != null && price > 0) return { cost: baht(price), kind: 'price', price };
+  // 4. Self-pay price (shown only once the hospital confirms prices: VITE_SHOW_PRICES)
+  if (config.showPrices) {
+    if (def.priceText) return { cost: def.priceText, kind: 'price', price };
+    if (price != null && price > 0) return { cost: baht(price), kind: 'price', price };
+  } else if (def.priceText || (price != null && price > 0)) {
+    return { cost: { th: 'สอบถามค่าบริการผ่าน LINE ของโรงพยาบาล', en: 'Ask about the cost in the hospital LINE' }, kind: 'ask', price };
+  }
 
   if (def.availability === 'referral') {
     return {
@@ -499,35 +508,67 @@ export function buildCarePlanDisplay(
       (plan.c1Status === 'S0' || plan.c1Status === 'S1' || plan.c1Status === 'S2') &&
       data.dmHtFollowup6m !== 'yes';
     for (const { pkg, reasons } of recommendPackages(plan, data, checkupFits)) {
-      const overlaps = pkg.includes.filter((c) => c.covers && planKeys.has(c.covers));
-      const extras = pkg.includes.filter((c) => !(c.covers && planKeys.has(c.covers)));
-      const sheetPrice = getKmchService(pkg.serviceId)?.price ?? null;
-      packages.push({
-        code: pkg.serviceId,
-        name: { th: pkg.nameTh, en: pkg.nameEn },
-        price: sheetPrice ?? pkg.draftPrice ?? null,
-        priceDraft: sheetPrice == null && pkg.draftPrice != null,
-        frequency: pkg.frequency,
-        reasons,
-        overlaps: overlaps.map((c) => c.name),
-        extras: extras.slice(0, 6).map((c) => c.name),
-        moreExtras: extras.length > 6,
-        bookable: BOOKABLE_PACKAGE_IDS.includes(pkg.serviceId),
-        description: pkg.description,
-        items: pkg.detailItems ?? pkg.includes.map((c) => c.name),
-        poster: pkg.poster,
-      });
+      packages.push(toPackageDisplay(pkg, reasons, planKeys, data.ageYears));
     }
   }
+  const shown = new Set(packages.map((p) => p.code));
+  const otherPackages = BOOKABLE_PACKAGE_IDS.filter((id) => !shown.has(id)).map((id) =>
+    toPackageDisplay(getCarePackage(id), [], planKeys, data.ageYears),
+  );
 
   return {
     groups,
     advice,
     packages,
+    otherPackages,
     soonCount: soonCards.length,
     routineCount: cards.length - soonCards.length,
     soonestWindow: soonCards.length > 0 ? fastest(soonCards.map((c) => c.window)) : null,
     hasToday,
     isEmpty: cards.length === 0 && advice.length === 0,
   };
+}
+
+function ageBandText(band: NonNullable<CarePackage['ageBand']>): Bi {
+  if (band.min == null) return { th: `อายุน้อยกว่า ${band.max! + 1} ปี`, en: `under ${band.max! + 1}` };
+  if (band.max == null) return { th: `อายุ ${band.min} ปีขึ้นไป`, en: `age ${band.min} and over` };
+  return { th: `อายุ ${band.min}–${band.max} ปี`, en: `age ${band.min}–${band.max}` };
+}
+
+function toPackageDisplay(pkg: CarePackage, reasons: Bi[], planKeys: Set<string>, age: number | null): PackageDisplay {
+  const overlaps = pkg.includes.filter((c) => c.covers && planKeys.has(c.covers));
+  const extras = pkg.includes.filter((c) => !(c.covers && planKeys.has(c.covers)));
+  const sheetPrice = getKmchService(pkg.serviceId)?.price ?? null;
+  const band = pkg.ageBand;
+  const outside = band && age != null && ((band.min != null && age < band.min) || (band.max != null && age > band.max));
+  const range = band ? ageBandText(band) : null;
+  return {
+    code: pkg.serviceId,
+    name: { th: pkg.nameTh, en: pkg.nameEn },
+    // Prices stay in the data but are shown only once the hospital confirms them (VITE_SHOW_PRICES).
+    price: config.showPrices ? (sheetPrice ?? pkg.draftPrice ?? null) : null,
+    priceDraft: sheetPrice == null && pkg.draftPrice != null,
+    frequency: pkg.frequency,
+    reasons,
+    overlaps: overlaps.map((c) => c.name),
+    extras: extras.slice(0, 6).map((c) => c.name),
+    moreExtras: extras.length > 6,
+    bookable: BOOKABLE_PACKAGE_IDS.includes(pkg.serviceId),
+    description: pkg.description,
+    items: pkg.detailItems ?? pkg.includes.map((c) => c.name),
+    poster: pkg.poster,
+    ageNote:
+      outside && range
+        ? {
+            th: `โปรแกรมนี้ออกแบบสำหรับ${range.th} ท่านเลือกตรวจได้ แต่บางรายการอาจไม่จำเป็นสำหรับช่วงอายุของท่าน`,
+            en: `This programme is designed for ${range.en}. You can still choose it, but some tests may not be needed at your age.`,
+          }
+        : undefined,
+  };
+}
+
+/** Price of a package for the booking hand-off: null while prices are not confirmed. */
+export function packagePriceThb(code: string): number | null {
+  if (!config.showPrices) return null;
+  return getKmchService(code)?.price ?? null;
 }

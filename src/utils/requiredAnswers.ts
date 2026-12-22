@@ -36,6 +36,7 @@ export function missingAnswers(
       } else if (part === 1) {
         need(d.coverageSchemes.length > 0, 'สิทธิการรักษา', 'Health coverage');
         need(d.throughContract != null, 'การมารับบริการ', 'How you came');
+        if (d.throughContract === 'yes') need(d.employerName.trim().length > 0, 'ชื่อบริษัทหรือหน่วยงาน', 'Company or organisation name');
       } else if (part === 2) {
         need(d.postalCode.length === 5, 'รหัสไปรษณีย์ 5 หลัก', '5-digit postal code');
       }

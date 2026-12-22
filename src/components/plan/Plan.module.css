@@ -1043,3 +1043,45 @@
   font-size: var(--kq-text-micro);
   color: var(--kq-gray-600);
 }
+
+.pkgAgeNote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e8f4fb;
+  color: #0b3f63;
+  font-size: 0.95rem;
+}
+.pkgAgeNote svg {
+  flex: none;
+  margin-top: 3px;
+}
+.pkgAgeNoteSmall {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #0b3f63;
+}
+.asideHint {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted, #4b5563);
+}
+
+.invite {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #e8f4fb;
+  color: #0b3f63;
+  font-weight: 600;
+}
+.invite svg {
+  flex: none;
+  margin-top: 3px;
+}

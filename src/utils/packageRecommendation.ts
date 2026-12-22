@@ -54,19 +54,16 @@ export function recommendPackages(
 
   // ---- A: age programmes (one of them) ----
   if (includeAgeProgramme) {
-    const student = data.personType === 'student';
-    if (age >= 17 && age <= 25 && (student || age < 20)) {
-      const reasons = [
-        student
-          ? b('เป็นนักศึกษา — ตรวจประจำปีหรือตรวจแรกเข้า', 'You are a student – yearly or entry check-up')
-          : b('อายุไม่เกิน 25 ปี (วัยเริ่มทำงาน)', 'Age 25 or under (starting work)'),
-      ];
-      if (historyStatus(data, 'hepb') !== 'done') {
-        reasons.push(b('ยังไม่ทราบภูมิคุ้มกันไวรัสตับอักเสบบี', 'Hepatitis B immunity not known yet'));
-      }
-      add(getCarePackage('PKG-STU'), reasons);
-    } else if (age >= 20 && age <= 39) {
-      add(getCarePackage('PKG-2039'), [b('ตรวจสุขภาพประจำปีตามวัย (20–39 ปี)', 'Yearly check-up for your age (20–39)')]);
+    // Hospital programmes by age (request form 27/5/2569 and leaflets). A person may book
+    // any of them; this only picks the one designed for their age.
+    if (age < 30) {
+      add(getCarePackage('PKG-U30'), [
+        data.personType === 'student'
+          ? b('นักศึกษา — ตรวจสุขภาพประจำปี', 'Student – yearly check-up')
+          : b('ตรวจสุขภาพประจำปีตามวัย (อายุน้อยกว่า 30 ปี)', 'Yearly check-up for your age (under 30)'),
+      ]);
+    } else if (age <= 39) {
+      add(getCarePackage('PKG-2039'), [b('ตรวจสุขภาพประจำปีตามวัย (30–39 ปี)', 'Yearly check-up for your age (30–39)')]);
     } else if (age >= 40 && age <= 49) {
       const reasons = [b('ตรวจสุขภาพประจำปีตามวัย (40–49 ปี)', 'Yearly check-up for your age (40–49)')];
       if (data.familyHxDiabetes === 'yes') reasons.push(b('มีคนในครอบครัวเป็นเบาหวาน', 'Diabetes runs in your family'));

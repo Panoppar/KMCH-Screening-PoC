@@ -1510,3 +1510,114 @@ details[open] > summary .db-chev { transform: rotate(90deg); }
     width: min(360px, 100%);
   }
 }
+
+.review-error {
+  margin: 0 0 var(--space-3, 12px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff1e8;
+  color: #8a3407;
+  font-weight: 600;
+}
+
+/* ---- LINE gate (loading / open in LINE / error) ---- */
+.gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--color-bg, #f4f5f7);
+}
+.gate-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1.5px solid #e4e7eb;
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.gate-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.gate-card p {
+  margin: 0;
+  color: #374151;
+}
+.gate-logo {
+  height: 48px;
+  width: auto;
+}
+.gate-btn {
+  min-height: 52px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  background: #067a37;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.gate-detail {
+  font-size: 0.8rem;
+  color: #6b7280 !important;
+  word-break: break-word;
+}
+
+/* ---- booking hand-off ---- */
+.booking-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.booking-card {
+  background: #fff;
+  border: 1.5px solid #e4e7eb;
+  border-radius: 24px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+}
+.booking-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.booking-card p {
+  margin: 0;
+}
+.booking-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: #fff1e8;
+  color: #b4470b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.booking-pkg {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f4f5f7;
+  width: 100%;
+  box-sizing: border-box;
+}
+.booking-pkg small {
+  color: #4b5563;
+}

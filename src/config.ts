@@ -1,0 +1,19 @@
+// Every deployment-specific value comes from VITE_* environment variables
+// (see .env.example). Nothing here has a production default on purpose: an
+// unset value must be visible rather than silently pointing at a wrong place.
+
+// `?? {}` keeps this importable from Node (the backend imports the engine, which reads showPrices).
+const env: Partial<ImportMetaEnv> = import.meta.env ?? {};
+
+export const config = {
+  /** Screening API base URL, e.g. https://kmch.example/api/v1 */
+  apiBaseUrl: (env.VITE_API_BASE_URL ?? '').replace(/\/$/, ''),
+  /** LIFF app id of the patient app (LINE Developers console). */
+  liffId: env.VITE_LIFF_ID ?? '',
+  /** Hospital LINE Official Account link for "ask in LINE" buttons. */
+  lineOaUrl: env.VITE_LINE_OA_URL ?? '',
+  /** Prices are kept in the data but hidden until the hospital confirms them. */
+  showPrices: env.VITE_SHOW_PRICES === 'true',
+  /** Development only: answer API calls in the browser (src/dev/mockApi). Ignored in production builds. */
+  useMockApi: env.DEV && env.VITE_USE_MOCK_API === 'true',
+};

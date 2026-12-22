@@ -1,0 +1,492 @@
+openapi: 3.0.3
+info:
+  title: KMCH Screening API
+  version: 0.1.0
+  description: |
+    API of the KMCH proactive health screening (patient app in LINE + staff admin app).
+    This file is the contract between the frontend in this repository and the backend
+    that the server team builds. All JSON keys are snake_case. Times are ISO 8601 with
+    offset (+07:00). Errors use the Error schema.
+
+    Who calls what:
+    - Patient app (LIFF in LINE): `/screenings`, `/me/*`, `/booking-handoffs`.
+      Bearer token = LINE ID token from `liff.getIDToken()`. The backend verifies it
+      with LINE (POST https://api.line.me/oauth2/v2.1/verify, client_id = LINE Login
+      channel id) and takes the LINE user id from `sub`. Never trust a user id in the body.
+    - Admin app (staff): `/admin/*`. Bearer token from `POST /admin/auth/login`.
+    - Booking system (another team, same server): `/internal/*`, private network only.
+
+    Scoring: on `POST /screenings` the backend runs the engine in `src/engine`
+    (`scoreScreening`) and stores the answers, the care plan and the flags together.
+    Results are never recomputed for old screenings (IOC G3): `rule_version` is stored.
+servers:
+  - url: https://SERVER/screening-api/v1
+    description: Replace with the real path (VITE_API_BASE_URL in the frontend)
+
+tags:
+  - name: patient
+  - name: booking
+  - name: admin
+  - name: internal
+
+paths:
+  /screenings:
+    post:
+      tags: [patient]
+      summary: Submit a finished screening; the backend scores and stores it
+      security: [{ lineIdToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitScreeningRequest' }
+      responses:
+        '201':
+          description: Stored. Also deletes the person's draft.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScreeningRecord' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/screenings:
+    get:
+      tags: [patient]
+      summary: Screenings of the signed-in LINE user (any order; the app sorts newest first)
+      security: [{ lineIdToken: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/ScreeningRecord' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/screenings/{screening_id}:
+    get:
+      tags: [patient]
+      summary: One screening of the signed-in LINE user
+      security: [{ lineIdToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/ScreeningId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScreeningRecord' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/screening-draft:
+    get:
+      tags: [patient]
+      summary: Unfinished screening to continue ("ทำต่อ")
+      security: [{ lineIdToken: [] }]
+      responses:
+        '200':
+          description: Draft exists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScreeningDraft' }
+        '204': { description: No draft }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [patient]
+      summary: Save (replace) the unfinished screening. Called about 1.5 s after each change.
+      security: [{ lineIdToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScreeningDraft' }
+      responses:
+        '204': { description: Saved }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [patient]
+      summary: Discard the unfinished screening (person started a new one)
+      security: [{ lineIdToken: [] }]
+      responses:
+        '204': { description: Deleted (also when there was none) }
+
+  /booking-handoffs:
+    post:
+      tags: [booking]
+      summary: Record the package the person chose and return a one-time link to the booking system
+      description: |
+        Only the hospital programmes can be booked: PKG-U30, PKG-2039, PKG-4049, PKG-50UP
+        (any of them, whatever the person's age). The screening must belong to the caller.
+        Creates a handoff with a random one-time token (valid 15 minutes) and returns
+        `redirect_url` = BOOKING_SYSTEM_URL + `?handoff=` + token. The app then opens that page.
+      security: [{ lineIdToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingHandoffRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingHandoffResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: package_not_bookable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /internal/booking-handoffs/{token}:
+    get:
+      tags: [internal]
+      summary: Booking system reads the hand-off (marks the token used)
+      description: Private network only (or a shared secret header). Second read of the same token returns 410.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingHandoff' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { description: Token expired or already used }
+
+  /internal/booking-handoffs/{handoff_id}/status:
+    post:
+      tags: [internal]
+      summary: Booking system reports the outcome (booked / cancelled)
+      parameters:
+        - { name: handoff_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [booked, cancelled] }
+                appointment_at: { type: string, format: date-time, nullable: true }
+                booking_ref: { type: string, nullable: true, description: Booking system's own id }
+      responses:
+        '204': { description: Saved }
+
+  /admin/auth/login:
+    post:
+      tags: [admin]
+      summary: Staff sign-in
+      description: Account source to be decided by the server team (e.g. the Web Portal accounts). Rate-limit this endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/dashboard:
+    get:
+      tags: [admin]
+      summary: Counts for the dashboard, screenings submitted between from and to (inclusive, Bangkok dates)
+      security: [{ adminToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/From' }, { $ref: '#/components/parameters/To' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/flags:
+    get:
+      tags: [admin]
+      summary: Red flags in the range, newest first, optionally one group
+      security: [{ adminToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - { name: group, in: query, schema: { type: string, enum: [chronic, dependency] } }
+      responses:
+        '200':
+          description: OK. counts_by_group ignores the group filter (for the tabs).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, counts_by_group]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminFlagRow' }
+                  counts_by_group:
+                    type: array
+                    items: { $ref: '#/components/schemas/CountRow' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /admin/screenings/{screening_id}:
+    get:
+      tags: [admin]
+      summary: One screening for staff (no name; LINE user id is returned for traceability only)
+      security: [{ adminToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/ScreeningId' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScreeningRecord' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/exports/{kind}:
+    get:
+      tags: [admin]
+      summary: Download summary numbers or the flag list as CSV (UTF-8 with BOM) or XLSX
+      description: |
+        summary = the dashboard numbers as rows (section, key, label, value_1, value_2, value_3).
+        flags = one row per flag (submitted_at, screening_id, age_years, sex, flag_group,
+        flag_code, found, recommended_action, routed_to). No names or other identifiers.
+        Log who exported what and when (PDPA).
+      security: [{ adminToken: [] }]
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [summary, flags] } }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - { name: format, in: query, schema: { type: string, enum: [csv, xlsx], default: csv } }
+        - { name: group, in: query, schema: { type: string, enum: [chronic, dependency] } }
+      responses:
+        '200':
+          description: File, with Content-Disposition attachment; filename="..."
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    lineIdToken: { type: http, scheme: bearer, description: LINE ID token (LIFF) }
+    adminToken: { type: http, scheme: bearer, description: Token from /admin/auth/login }
+
+  parameters:
+    ScreeningId: { name: screening_id, in: path, required: true, schema: { type: string } }
+    From: { name: from, in: query, required: true, schema: { type: string, format: date } }
+    To: { name: to, in: query, required: true, schema: { type: string, format: date } }
+
+  responses:
+    BadRequest:
+      description: Body does not match the schema (error.code = invalid_body)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Not found, or not yours
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: package_not_bookable }
+            message: { type: string }
+
+    Answers:
+      type: object
+      description: |
+        Every answer of the questionnaire: `ScreeningFormData` in src/types/screening.ts with
+        keys converted to snake_case (src/api/caseConvert.ts). Unanswered = null (G1).
+        Option values are English codes (e.g. "uc", "diabetes"). Store as JSON and pass back to
+        the engine with toCamel() before scoring. Main fields for the data warehouse:
+        age_years, sex, person_type, through_contract, employer_name, coverage_schemes,
+        chronic_conditions, family_history, weight_kg, height_cm, waist_cm, last_sbp, last_dbp,
+        smoking, audit_c, st_5, barthel_items, ad_8_self (see docs/HANDOFF.md §6).
+      additionalProperties: true
+
+    SubmitScreeningRequest:
+      type: object
+      required: [form_version, pathway, targeted_module, person_type, arrival_route, employer_name, answers]
+      properties:
+        form_version: { type: string, example: portal-v2.0 }
+        pathway: { type: string, enum: [whole, targeted] }
+        targeted_module:
+          type: string
+          nullable: true
+          enum: [mental, memory, lifestyle, adl, occupational, vaccines, metabolic]
+        person_type: { type: string, nullable: true, enum: [student, staff, general], description: general includes contract partners }
+        arrival_route: { type: string, nullable: true, enum: [self, employer] }
+        employer_name: { type: string, nullable: true, description: Required when arrival_route = employer }
+        answers: { $ref: '#/components/schemas/Answers' }
+
+    Flag:
+      type: object
+      required: [flag_id, flag_code, flag_group, found_th, recommended_action_th, routed_to, created_at]
+      properties:
+        flag_id: { type: string }
+        flag_code: { type: string, example: CR-C3-2, description: Rule id that raised it }
+        flag_group: { type: string, enum: [chronic, dependency] }
+        found_th: { type: string, description: What was found (staff wording, src/engine/redFlags.ts) }
+        recommended_action_th: { type: string }
+        routed_to: { type: string, nullable: true, description: From table flag_routes; null when not set }
+        created_at: { type: string, format: date-time }
+
+    ScreeningRecord:
+      type: object
+      required: [screening_id, line_user_id, submitted_at, form_version, rule_version, pathway, targeted_module, answers, care_plan, flags, recommended_package_codes]
+      properties:
+        screening_id: { type: string }
+        line_user_id: { type: string }
+        submitted_at: { type: string, format: date-time }
+        form_version: { type: string }
+        rule_version: { type: string, example: v1.3.1-prd.1 }
+        pathway: { type: string, enum: [whole, targeted] }
+        targeted_module: { type: string, nullable: true }
+        answers: { $ref: '#/components/schemas/Answers' }
+        care_plan:
+          type: object
+          additionalProperties: true
+          description: The engine's CarePlan (src/types/screening.ts), stored as returned at submit time
+        flags:
+          type: array
+          items: { $ref: '#/components/schemas/Flag' }
+        recommended_package_codes:
+          type: array
+          items: { type: string }
+
+    ScreeningDraft:
+      type: object
+      required: [pathway, targeted_module, answers, current_step_index, updated_at]
+      properties:
+        pathway: { type: string, enum: [whole, targeted] }
+        targeted_module: { type: string, nullable: true }
+        answers: { $ref: '#/components/schemas/Answers' }
+        current_step_index: { type: integer, minimum: 0 }
+        updated_at: { type: string, format: date-time }
+
+    BookingHandoffRequest:
+      type: object
+      required: [screening_id, package_code, recommended_codes, price_thb]
+      properties:
+        screening_id: { type: string }
+        package_code: { type: string, enum: [PKG-U30, PKG-2039, PKG-4049, PKG-50UP] }
+        recommended_codes: { type: array, items: { type: string } }
+        price_thb: { type: number, nullable: true, description: null until prices are confirmed }
+
+    BookingHandoffResponse:
+      type: object
+      required: [handoff_id, redirect_url, expires_at]
+      properties:
+        handoff_id: { type: string }
+        redirect_url: { type: string, format: uri }
+        expires_at: { type: string, format: date-time }
+
+    BookingHandoff:
+      type: object
+      description: What the booking system receives
+      required: [handoff_id, package_code, screening_id, line_user_id, person_type, arrival_route, employer_name, price_thb, created_at]
+      properties:
+        handoff_id: { type: string }
+        package_code: { type: string, example: PKG-4049 }
+        screening_id: { type: string }
+        line_user_id: { type: string }
+        person_type: { type: string, nullable: true }
+        arrival_route: { type: string, nullable: true }
+        employer_name: { type: string, nullable: true }
+        price_thb: { type: number, nullable: true }
+        created_at: { type: string, format: date-time }
+
+    AdminSession:
+      type: object
+      required: [access_token, expires_at, staff]
+      properties:
+        access_token: { type: string }
+        expires_at: { type: string, format: date-time }
+        staff:
+          type: object
+          required: [display_name]
+          properties:
+            display_name: { type: string }
+
+    CountRow:
+      type: object
+      required: [key, label, count]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        count: { type: integer }
+
+    AdminFlagRow:
+      allOf:
+        - $ref: '#/components/schemas/Flag'
+        - type: object
+          required: [screening_id, submitted_at, age_years, sex]
+          properties:
+            screening_id: { type: string }
+            submitted_at: { type: string, format: date-time }
+            age_years: { type: integer, nullable: true }
+            sex: { type: string, nullable: true }
+
+    DashboardData:
+      type: object
+      required: [from, to, total_screenings, screenings_by_day, by_person_type, by_arrival_route, top_employers, domain_results, flags_by_group, flags_by_route, packages]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        total_screenings: { type: integer }
+        screenings_by_day:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              count: { type: integer }
+        by_person_type: { type: array, items: { $ref: '#/components/schemas/CountRow' } }
+        by_arrival_route: { type: array, items: { $ref: '#/components/schemas/CountRow' } }
+        top_employers: { type: array, items: { $ref: '#/components/schemas/CountRow' }, description: Top 5 }
+        domain_results:
+          type: array
+          description: From screening_domain_results; tone good = normal, watch, act
+          items:
+            type: object
+            properties:
+              domain: { type: string }
+              label: { type: string }
+              normal: { type: integer }
+              watch: { type: integer }
+              act: { type: integer }
+        flags_by_group: { type: array, items: { $ref: '#/components/schemas/CountRow' } }
+        flags_by_route: { type: array, items: { $ref: '#/components/schemas/CountRow' } }
+        packages:
+          type: array
+          items:
+            type: object
+            properties:
+              package_code: { type: string }
+              label: { type: string }
+              recommended: { type: integer }
+              handoffs: { type: integer }
+              booked: { type: integer }

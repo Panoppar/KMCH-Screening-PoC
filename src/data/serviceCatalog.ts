@@ -127,7 +127,7 @@ export const SERVICE_CATALOG: Record<string, ServiceDefinition> = {
 };
 
 export const TIME_WINDOW_LABELS: Record<string, { th: string; en: string }> = {
-  U4: { th: 'วันนี้ (ก่อนกลับ)', en: 'Today (before discharge)' },
+  U4: { th: 'โดยเร็วที่สุด', en: 'As soon as possible' },
   U3: { th: 'ภายใน 2 สัปดาห์', en: 'Within 2 weeks' },
   U2: { th: 'ภายใน 1 เดือน', en: 'Within 1 month' },
   U1: { th: 'ภายใน 3-6 เดือน', en: 'Within 3-6 months' },

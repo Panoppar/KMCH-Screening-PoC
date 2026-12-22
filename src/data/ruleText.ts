@@ -27,13 +27,13 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('โรคประจำตัวของคุณต้องการการดูแลใกล้ชิดขึ้น', 'Your conditions need closer follow-up'),
     cards: {
       care: {
-        action: t('ทีมดูแลต่อเนื่องจะติดต่อกลับ', 'The continuing-care team will contact you'),
+        action: t('ควรเข้ารับคำปรึกษากับทีมดูแลต่อเนื่อง เพื่อวางแผนการดูแลที่บ้าน', 'Come for advice from the continuing-care team to plan care at home'),
         reason: t('ช่วยวางแผนการดูแลที่บ้านควบคู่กับการรักษา', 'Helps plan care at home alongside your treatment'),
       },
     },
   },
   'CR-C1-3': {
-    action: t('ทีมดูแลต่อเนื่องจะติดต่อกลับ', 'The continuing-care team will contact you'),
+    action: t('ควรเข้ารับคำปรึกษากับทีมดูแลต่อเนื่องโดยเร็ว', 'Come for advice from the continuing-care team soon'),
     reason: t('คุณต้องการคนช่วยในชีวิตประจำวัน ทีมจะช่วยวางแผนการดูแลที่บ้าน', 'You need help with daily life; the team will plan care at home'),
   },
   'CR-C2-0': {
@@ -65,13 +65,13 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('น้ำตาลหรือความดันสูงกว่าเป้าหมายค่อนข้างมาก', 'Your blood sugar or blood pressure is well above target'),
     cards: {
       care: {
-        action: t('ทีมดูแลต่อเนื่องจะติดต่อกลับ และเยี่ยมบ้าน', 'The continuing-care team will contact you and visit your home'),
+        action: t('ควรเข้ารับคำปรึกษากับทีมดูแลต่อเนื่อง เพื่อวางแผนการดูแลที่บ้าน', 'Come for advice from the continuing-care team to plan care at home'),
         reason: t('ช่วยดูแลต่อเนื่องที่บ้านเมื่อค่าสูงกว่าเป้าหมายมาก', 'Support at home while your readings are well above target'),
       },
     },
   },
   'CR-C2-5a': {
-    action: t('ได้ส่งต่อพบแพทย์แล้ววันนี้', 'You have been referred to a doctor today'),
+    action: t('ควรพบแพทย์โดยเร็วเพื่อตรวจประเมินภาวะแทรกซ้อน', 'See a doctor soon to assess the complication'),
     reason: t('ตรวจพบโรคแทรกซ้อนที่ควรได้รับการดูแลโดยเร็ว', 'A complication was found that needs prompt care'),
   },
   'CR-C2-5b': {
@@ -87,15 +87,15 @@ export const RULE_TEXT: Record<string, RuleText> = {
     reason: t('ช่วยให้ทำกิจวัตรประจำวันได้ดีขึ้น', 'Helps you manage daily activities better'),
   },
   'CR-C3-2': {
-    action: t('เจ้าหน้าที่ได้ประสานทีมดูแลต่อเนื่องแล้ววันนี้', 'Staff have contacted the continuing-care team for you today'),
+    action: t('ควรเข้ารับการประเมินกับทีมดูแลต่อเนื่องโดยเร็ว', 'Come for an assessment with the continuing-care team soon'),
     reason: t('ช่วยวางแผนการดูแลที่บ้าน', 'To plan your care at home'),
   },
   'CR-C3-3': {
-    action: t('ทีมดูแลต่อเนื่องติดตามทุกเดือน', 'The continuing-care team will follow up every month'),
+    action: t('ควรเข้ารับการติดตามกับทีมดูแลต่อเนื่องทุก 1 เดือน', 'Come for a follow-up with the continuing-care team every month'),
     reason: t('ดูแลต่อเนื่องที่บ้าน', 'Ongoing care at home'),
   },
   'CR-C4-1': {
-    action: t('ทีมดูแลต่อเนื่องจะติดต่อเพื่อช่วยประสานการดูแล', 'The continuing-care team will contact you to arrange support'),
+    action: t('ควรเข้ารับคำปรึกษาเรื่องผู้ช่วยดูแลเมื่อเจ็บป่วย', 'Come for advice about getting help when you are unwell'),
     reason: t('เมื่อเจ็บป่วย อาจยังไม่มีคนช่วยดูแล', 'When you are unwell there may be no one to help you'),
   },
   'CR-C5-1': {
@@ -170,7 +170,7 @@ export const RULE_TEXT: Record<string, RuleText> = {
     sensitive: true,
   },
   'CR-C10-ALC3': {
-    action: t('พูดคุยเรื่องการดื่มกับเจ้าหน้าที่ และนัดติดตาม', 'Talk with staff about drinking and book a follow-up'),
+    action: t('ควรเข้ารับคำปรึกษาเรื่องการดื่ม และตรวจติดตามตามนัด', 'Come for advice about drinking and keep your follow-up'),
     reason: t('ลดผลกระทบต่อสุขภาพ', 'Reduces effects on your health'),
     sensitive: true,
   },
@@ -196,12 +196,12 @@ export const RULE_TEXT: Record<string, RuleText> = {
         reason: t('ยังไม่มีผลวัดความดัน น้ำตาล หรือรอบเอวล่าสุดของคุณ', 'We do not yet have your latest blood pressure, sugar or waist measurement'),
       },
       memory: {
-        action: t('ตรวจความจำเบื้องต้นกับเจ้าหน้าที่ (ประมาณ 3 นาที)', 'Short memory check with staff (about 3 minutes)'),
+        action: t('ควรตรวจความจำเบื้องต้นเมื่อมาโรงพยาบาล (ประมาณ 3 นาที)', 'Have a short memory check when you visit (about 3 minutes)'),
         reason: t('แนะนำสำหรับผู้ที่อายุ 60 ปีขึ้นไป หรือสังเกตว่าความจำเปลี่ยนไป', 'Recommended from age 60, or if you have noticed memory changes'),
       },
       assess: {
         action: t('มาทำการประเมินเพิ่มเติมที่โรงพยาบาล', 'Come for an extra assessment at the hospital'),
-        reason: t('บางอย่างต้องให้เจ้าหน้าที่ประเมินจึงจะวางแผนได้ครบ', 'Some things need staff to assess before we can complete your plan'),
+        reason: t('บางเรื่องต้องประเมินที่โรงพยาบาลจึงจะวางแผนการดูแลได้ครบ', 'Some things need an assessment at the hospital to complete your plan'),
       },
     },
   },

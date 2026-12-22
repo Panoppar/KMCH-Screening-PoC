@@ -4,19 +4,22 @@ import { useScreening } from '../context/ScreeningContext';
 import { Button } from '../components/common/Button';
 import { PageContainer } from '../components/layout/PageContainer';
 import { FilteredRecommendations } from '../components/results/FilteredRecommendations';
+import { BookingProvider } from '../components/plan/BookingContext';
 import { MODULES } from '../data/modules';
 import { ModuleIcon } from '../components/onboarding/ModuleIcon';
 
+/** Result of the screening just submitted, as stored and scored by the backend. */
 export function ResultsPage() {
   const { t, language } = useLanguage();
   const { state, reset, selectPathway } = useScreening();
   const navigate = useNavigate();
+  const record = state.record;
 
-  if (!state.carePlan || !state.pathway) {
+  if (!record) {
     return <Navigate to="/" replace />;
   }
 
-  function startOver() {
+  function backHome() {
     reset();
     navigate('/');
   }
@@ -27,19 +30,20 @@ export function ResultsPage() {
     navigate('/screening');
   }
 
-  const isTargeted = state.pathway === 'targeted';
-  const otherModules = MODULES.filter((m) => m.id !== state.targetedModule);
-
+  const isTargeted = record.pathway === 'targeted';
+  const otherModules = MODULES.filter((m) => m.id !== record.targetedModule);
 
   return (
     <PageContainer>
       <div className="results-wide">
-        <FilteredRecommendations
-          plan={state.carePlan}
-          data={state.data}
-          pathway={state.pathway}
-          targetedModule={state.targetedModule}
-        />
+        <BookingProvider value={{ screeningId: record.screeningId, recommendedCodes: record.recommendedPackageCodes }}>
+          <FilteredRecommendations
+            plan={record.carePlan}
+            data={record.answers}
+            pathway={record.pathway}
+            targetedModule={record.targetedModule}
+          />
+        </BookingProvider>
 
         {isTargeted && (
           <div className="card mt-3">
@@ -59,11 +63,8 @@ export function ResultsPage() {
         )}
 
         <div className="flex-between mt-3">
-          <Button variant="outline" onClick={startOver}>
-            {t.results.startOver}
-          </Button>
-          <Button variant="ghost" onClick={() => navigate('/staff')}>
-            {t.results.viewStaffConsole}
+          <Button variant="outline" onClick={backHome}>
+            {language === 'th' ? 'กลับหน้าประวัติการคัดกรอง' : 'Back to screening history'}
           </Button>
         </div>
       </div>
