@@ -1621,3 +1621,27 @@ details[open] > summary .db-chev { transform: rotate(90deg); }
 .booking-pkg small {
   color: #4b5563;
 }
+
+/* ---- text box with suggested answers ---- */
+.suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.suggest-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--kq-border, #d1d5db);
+  border-radius: 999px;
+  background: var(--white, #fff);
+  color: var(--text-dark, #1f2937);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.suggest-chip:hover,
+.suggest-chip:focus-visible {
+  border-color: var(--kq-selected-border, #e8590c);
+  background: #fff1e8;
+}

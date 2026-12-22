@@ -10,6 +10,17 @@ import { SCHEME_LABELS } from '../../../data/planItems';
 import type { CoverageScheme } from '../../../types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
+import { SuggestInput } from '../../common/SuggestInput';
+
+/** Suggested occupations (free text is still allowed). Stored as the words the person picked or typed. */
+const OCCUPATIONS = [
+  { th: 'รับจ้าง/ลูกจ้าง', en: 'Employee / hired worker' },
+  { th: 'ค้าขาย', en: 'Trader / seller' },
+  { th: 'รับราชการ/ข้าราชการบำนาญ', en: 'Civil servant / retired civil servant' },
+  { th: 'ธุรกิจส่วนตัว', en: 'Own business' },
+  { th: 'เกษตรกร', en: 'Farmer' },
+  { th: 'รัฐวิสาหกิจ', en: 'State enterprise' },
+];
 
 const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'self', 'unknown'];
 
@@ -150,12 +161,16 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
         <>
           <AreaFields />
 
-          <FormField label={t.fields.occupation}>
-            <input
-              type="text"
-              className="text-input"
+          <FormField
+            label={t.fields.occupation}
+            hint={isTh ? 'เลือกจากรายการ หรือพิมพ์เองหากไม่มีในรายการ' : 'Pick one, or type your own if it is not listed'}
+          >
+            <SuggestInput
               value={d.occupation}
-              onChange={(e) => updateField('occupation', e.target.value)}
+              onChange={(v) => updateField('occupation', v)}
+              suggestions={OCCUPATIONS.map((o) => o[language])}
+              listLabel={isTh ? 'อาชีพที่พบบ่อย' : 'Common occupations'}
+              autoComplete="organization-title"
             />
           </FormField>
         </>
