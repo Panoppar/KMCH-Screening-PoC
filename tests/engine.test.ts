@@ -29,7 +29,7 @@ describe('screening engine', () => {
     const age = (a: number) => {
       const base = PATIENT_PRESETS.find((p) => p.id === 'healthy-young-adult')!.data;
       return scoreScreening({ pathway: 'whole', targetedModule: null, answers: { ...base, ageYears: a } })
-        .recommendedPackageCodes.filter((c) => BOOKABLE_PACKAGE_IDS.includes(c));
+        .recommendedPackageCodes.filter((c) => BOOKABLE_PACKAGE_IDS.includes(c) && c.startsWith('PKG-'));
     };
     expect(age(22)).toEqual(['PKG-U30']);
     expect(age(35)).toEqual(['PKG-2039']);
@@ -49,5 +49,19 @@ describe('screening engine', () => {
       };
     });
     expect(table).toMatchSnapshot();
+  });
+});
+
+describe('5-disease medical certificate', () => {
+  it('is suggested for licence, study and job ages, once', () => {
+    const base = PATIENT_PRESETS.find((p) => p.id === 'healthy-young-adult')!.data;
+    const certs = (a: number) =>
+      scoreScreening({ pathway: 'whole', targetedModule: null, answers: { ...base, ageYears: a } })
+        .recommendedPackageCodes.filter((c) => c.startsWith('CERT'));
+    expect(certs(16)).toEqual(['CERT-5']);
+    expect(certs(18)).toEqual(['CERT-5']);
+    expect(certs(22)).toEqual(['CERT-5']);
+    expect(certs(35)).toEqual([]);
+    expect(BOOKABLE_PACKAGE_IDS).toContain('CERT-5');
   });
 });

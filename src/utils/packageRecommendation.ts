@@ -113,16 +113,19 @@ export function recommendPackages(
   // renewed licence needs a medical certificate (DLT, from 19 Feb 2021). Age windows for study and
   // job applications are a team proposal [P], not a law. PRE-EMP needs a hiring event, so it is
   // not offered to individuals here.
+  // The hospital's 5-disease certificate (CERT-5) covers study, exam, job and driving-licence use.
+  const certReasons: Bi[] = [];
   if (age >= 15 && age <= 17) {
-    add(getCarePackage('CERT-DL'), [b('อายุ 15 ปีขึ้นไปทำใบขับขี่รถจักรยานยนต์ได้ (ไม่เกิน 110 ซีซี) ต้องใช้ใบรับรองแพทย์', 'From 15 you can get a motorcycle licence (up to 110 cc) – it needs a medical certificate')]);
+    certReasons.push(b('อายุ 15 ปีขึ้นไปทำใบขับขี่รถจักรยานยนต์ได้ (ไม่เกิน 110 ซีซี) ต้องใช้ใบรับรองแพทย์', 'From 15 you can get a motorcycle licence (up to 110 cc) – it needs a medical certificate'));
   } else if (age >= 18 && age <= 20) {
-    add(getCarePackage('CERT-DL'), [b('อายุ 18 ปีขึ้นไปทำใบขับขี่รถยนต์ได้ ต้องใช้ใบรับรองแพทย์', 'From 18 you can get a car licence – it needs a medical certificate')]);
+    certReasons.push(b('อายุ 18 ปีขึ้นไปทำใบขับขี่รถยนต์ได้ ต้องใช้ใบรับรองแพทย์', 'From 18 you can get a car licence – it needs a medical certificate'));
   }
   if (age >= 17 && age <= 19) {
-    add(getCarePackage('CERT-5'), [b('ช่วงสมัครเรียนต่อ มักต้องใช้ใบรับรองแพทย์ 5 โรค', 'Study applications at this age often need a 5-disease certificate')]);
+    certReasons.push(b('ช่วงสมัครเรียนต่อ มักต้องใช้ใบรับรองแพทย์ 5 โรค', 'Study applications at this age often need a 5-disease certificate'));
   } else if (age >= 21 && age <= 24) {
-    add(getCarePackage('CERT-5'), [b('ช่วงเริ่มสมัครงาน มักต้องใช้ใบรับรองแพทย์ 5 โรค', 'Job applications at this age often need a 5-disease certificate')]);
+    certReasons.push(b('ช่วงเริ่มสมัครงาน มักต้องใช้ใบรับรองแพทย์ 5 โรค', 'Job applications at this age often need a 5-disease certificate'));
   }
+  add(getCarePackage('CERT-5'), certReasons);
 
   // ---- C: factory workers (OCC-BASE + the module of each industry) ----
   if (factory || contract) {

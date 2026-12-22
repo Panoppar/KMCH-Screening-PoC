@@ -263,7 +263,6 @@ exports[`screening engine > flags and suggested packages per fixture (snapshot f
     "items": [],
     "packages": [
       "PKG-U30",
-      "CERT-DL",
       "CERT-5",
     ],
     "planTimeWindow": "U0",
@@ -397,7 +396,6 @@ exports[`screening engine > flags and suggested packages per fixture (snapshot f
     ],
     "packages": [
       "PKG-U30",
-      "CERT-DL",
       "CERT-5",
     ],
     "planTimeWindow": "U1",

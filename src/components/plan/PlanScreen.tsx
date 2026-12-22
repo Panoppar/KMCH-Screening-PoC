@@ -257,12 +257,12 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
             <section className={styles.asideBlock} aria-labelledby="plan-other-packages">
               <h2 id="plan-other-packages" className={styles.asideTitle}>
                 <Package size={20} aria-hidden="true" />
-                {language === 'th' ? 'โปรแกรมตรวจสุขภาพอื่นของโรงพยาบาล' : 'Other hospital check-up programmes'}
+                {language === 'th' ? 'บริการอื่นของโรงพยาบาลที่จองได้' : 'Other hospital services you can book'}
               </h2>
               <p className={styles.asideHint}>
                 {language === 'th'
-                  ? 'ท่านเลือกโปรแกรมที่ต่างจากช่วงอายุได้ บางรายการอาจไม่จำเป็นสำหรับท่าน'
-                  : 'You may choose a programme for another age group; some tests may not be needed for you.'}
+                  ? 'ท่านเลือกจองได้ตามความต้องการ โปรแกรมของช่วงอายุอื่นบางรายการอาจไม่จำเป็นสำหรับท่าน'
+                  : 'Book whatever you need; a programme for another age group may include tests you do not need.'}
               </p>
               <div className={styles.pkgList}>
                 {display.otherPackages.map((pkg) => (

@@ -168,7 +168,7 @@ const LEAFLET_U30: Bi[] = [
  * shown as "not open yet" and cannot be booked. Sub-services in the plan are
  * recommendation cards only (no booking) for now.
  */
-export const BOOKABLE_PACKAGE_IDS: readonly string[] = ['PKG-U30', 'PKG-2039', 'PKG-4049', 'PKG-50UP'];
+export const BOOKABLE_PACKAGE_IDS: readonly string[] = ['PKG-U30', 'PKG-2039', 'PKG-4049', 'PKG-50UP', 'CERT-5'];
 
 const YEARLY: Bi = { th: 'ปีละ 1 ครั้ง', en: 'Once a year' };
 
@@ -200,8 +200,9 @@ export const CARE_PACKAGES: CarePackage[] = [
   {
     serviceId: 'PKG-2039',
     group: 'age',
-    nameTh: 'โปรแกรมตรวจสุขภาพ อายุ 20–39 ปี',
-    nameEn: 'Health check programme, age 20–39',
+    // Name and age range as on the hospital leaflet (30–39); code PKG-2039 kept as shared with the booking system.
+    nameTh: 'โปรแกรมตรวจสุขภาพ อายุ 30–39 ปี',
+    nameEn: 'Health check programme, age 30–39',
     frequency: YEARLY,
     includes: BASE,
     description: b(
@@ -210,7 +211,7 @@ export const CARE_PACKAGES: CarePackage[] = [
     ),
     detailItems: [...FORM_CORE, STOOL],
     images: [brochure('/packages/kmch-checkup-30-39.jpg'), EXTRA_TESTS_IMAGE],
-    ageBand: { min: 20, max: 39 },
+    ageBand: { min: 30, max: 39 },
   },
   {
     serviceId: 'PKG-4049',
@@ -291,13 +292,30 @@ export const CARE_PACKAGES: CarePackage[] = [
     includes: [PE, VS, { ...CERT, covers: 'cert_driver' }],
   },
   {
+    // Hospital service (leaflets Dec 2569): 200 baht including the medical service fee. Bookable.
     serviceId: 'CERT-5',
     group: 'cert',
-    nameTh: 'ใบรับรองแพทย์ 5 โรค (สมัครงาน / สมัครเรียน)',
-    nameEn: '5-disease medical certificate (job / study application)',
-    draftPrice: 200,
-    frequency: { th: 'เมื่อใช้เอกสาร (ใบรับรองใช้ได้ 1 เดือน)', en: 'When you need the document (certificate valid 1 month)' },
+    nameTh: 'บริการตรวจสุขภาพออกใบรับรองแพทย์ 5 โรค',
+    nameEn: 'Health check with a 5-disease medical certificate',
+    frequency: { th: 'เมื่อต้องใช้เอกสาร', en: 'When you need the document' },
     includes: [PE, VS, { ...CERT, covers: 'cert_study' }],
+    description: b(
+      'ตรวจร่างกายและออกใบรับรองแพทย์ 5 โรค สำหรับสมัครเรียน สมัครสอบ สมัครงาน และทำใบขับขี่ หากมีรายการตรวจเฉพาะหรือแบบฟอร์มจากหน่วยงาน สามารถนำมาให้แพทย์ตรวจและเซ็นรับรองได้ · เปิดบริการวันจันทร์–ศุกร์ 08.00–19.00 น. และวันเสาร์–อาทิตย์ 08.00–12.00 น.',
+      'A doctor examines you and issues a 5-disease medical certificate for study, exam, job or driving-licence applications. You may bring a form or test list from the organisation for the doctor to check and sign. Open Mon–Fri 08.00–19.00 and Sat–Sun 08.00–12.00.',
+    ),
+    detailItems: [
+      b('ตรวจร่างกายโดยแพทย์', 'Physical examination by a doctor'),
+      b('รับรองว่าไม่เป็นวัณโรคในระยะแพร่เชื้อ', 'Certifies no infectious-stage tuberculosis'),
+      b('รับรองว่าไม่เป็นโรคพิษสุราเรื้อรัง', 'Certifies no chronic alcoholism'),
+      b('รับรองว่าไม่เป็นโรคติดยาเสพติดให้โทษ', 'Certifies no drug addiction'),
+      b('รับรองว่าไม่เป็นโรคติดต่อร้ายแรง', 'Certifies no serious communicable disease'),
+      b('รับรองว่าไม่เป็นโรคเท้าช้างในระยะปรากฏอาการเป็นที่น่ารังเกียจแก่สังคม', 'Certifies no elephantiasis at a visible stage'),
+      b('ออกใบรับรองแพทย์ (รวมค่าบริการทางการแพทย์แล้ว)', 'Medical certificate (medical service fee included)'),
+    ],
+    images: [
+      { src: '/packages/kmch-cert-5-diseases.jpg', caption: { th: 'แผ่นพับบริการออกใบรับรองแพทย์ 5 โรค', en: '5-disease certificate leaflet' } },
+      { src: '/packages/kmch-cert-5-diseases-2.jpg', caption: { th: 'วันและเวลาให้บริการ', en: 'Opening days and hours' } },
+    ],
   },
   {
     serviceId: 'PRE-EMP',

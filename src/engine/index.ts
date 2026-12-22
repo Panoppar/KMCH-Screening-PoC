@@ -14,7 +14,7 @@ import { createDefaultFormData } from '../utils/defaultFormData';
 import type { CarePlan, Pathway, ScreeningFormData, TargetedModule } from '../types/screening';
 
 /** Version of the scoring rules. Stored with every result (IOC G3); bump on any rule change. */
-export const RULE_VERSION = 'v1.3.1-prd.1';
+export const RULE_VERSION = 'v1.3.1-prd.2';
 
 /** Version of the questionnaire shown in the patient app. */
 export const FORM_VERSION = 'portal-v2.0';

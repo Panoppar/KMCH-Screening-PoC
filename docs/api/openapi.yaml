@@ -120,8 +120,8 @@ paths:
       tags: [booking]
       summary: Record the package the person chose and return a one-time link to the booking system
       description: |
-        Only the hospital programmes can be booked: PKG-U30, PKG-2039, PKG-4049, PKG-50UP
-        (any of them, whatever the person's age). The screening must belong to the caller.
+        Only the hospital services can be booked: PKG-U30, PKG-2039, PKG-4049, PKG-50UP
+        (any of them, whatever the person's age) and CERT-5 (5-disease medical certificate). The screening must belong to the caller.
         Creates a handoff with a random one-time token (valid 15 minutes) and returns
         `redirect_url` = BOOKING_SYSTEM_URL + `?handoff=` + token. The app then opens that page.
       security: [{ lineIdToken: [] }]
@@ -392,7 +392,7 @@ components:
       required: [screening_id, package_code, recommended_codes, price_thb]
       properties:
         screening_id: { type: string }
-        package_code: { type: string, enum: [PKG-U30, PKG-2039, PKG-4049, PKG-50UP] }
+        package_code: { type: string, enum: [PKG-U30, PKG-2039, PKG-4049, PKG-50UP, CERT-5] }
         recommended_codes: { type: array, items: { type: string } }
         price_thb: { type: number, nullable: true, description: null until prices are confirmed }
 

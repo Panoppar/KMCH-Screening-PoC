@@ -8,7 +8,7 @@
 // browser's localStorage under `kmch.dev.mockdb`.
 
 import { FLAG_DEFINITIONS, FLAG_GROUP_LABELS, FORM_VERSION, scoreScreening, toCamel, toSnake } from '../engine';
-import { getCarePackage } from '../data/carePackages';
+import { BOOKABLE_PACKAGE_IDS, getCarePackage } from '../data/carePackages';
 import { PATIENT_PRESETS } from './fixtures';
 import type { ScreeningFormData } from '../types/screening';
 import type {
@@ -159,7 +159,7 @@ function dashboard(db: Db, q: URLSearchParams): DashboardData {
   const flags = list.flatMap((s) => s.flags);
   const ids = new Set(list.map((s) => s.screeningId));
   const handoffs = db.handoffs.filter((h) => ids.has(h.screeningId));
-  const codes = ['PKG-U30', 'PKG-2039', 'PKG-4049', 'PKG-50UP'];
+  const codes = [...BOOKABLE_PACKAGE_IDS];
   return {
     from: q.get('from') ?? '',
     to: q.get('to') ?? '',
@@ -301,7 +301,7 @@ export async function mockFetch(method: string, fullPath: string, token: string 
   }
   if (path === '/booking-handoffs' && method === 'POST') {
     const req = toCamel<BookingHandoffRequest>(body);
-    if (!['PKG-U30', 'PKG-2039', 'PKG-4049', 'PKG-50UP'].includes(req.packageCode)) {
+    if (!BOOKABLE_PACKAGE_IDS.includes(req.packageCode)) {
       return fail(422, 'package_not_bookable', 'This package cannot be booked online');
     }
     const h: Handoff = {
