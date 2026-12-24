@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarCheck, CircleCheck, FileText, Lightbulb, ListChecks, Package, UserRound } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { TIME_WINDOW_LABELS } from '../../data/serviceCatalog';
-import type { CarePlanDisplay, DisplayCard } from '../../utils/carePlanDisplay';
-import type { CarePlan, ScreeningFormData } from '../../types/screening';
+import { TIME_WINDOW_LABELS } from 'kmch-screening-engine/data/serviceCatalog';
+import type { CarePlanDisplay, DisplayCard } from 'kmch-screening-engine/utils/carePlanDisplay';
+import type { CarePlan, ScreeningFormData } from 'kmch-screening-engine/types/screening';
 import { toHealthStatus } from '../../utils/toHealthStatus';
 import { HealthStatusPanel } from '../results/status/HealthStatusPanel';
-import { TIME_WINDOW_ORDER } from '../../types/screening';
+import { TIME_WINDOW_ORDER } from 'kmch-screening-engine/types/screening';
 import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
 import { PackageDetail } from './PackageDetail';

@@ -2,7 +2,7 @@
 // is snake_case (see caseConvert.ts and docs/api/openapi.yaml, which is the
 // source of truth for the backend).
 
-import type { CarePlan, Pathway, ScreeningFormData, TargetedModule } from '../types/screening';
+import type { CarePlan, Pathway, ScreeningFormData, TargetedModule } from 'kmch-screening-engine/types/screening';
 
 export type ArrivalRoute = 'self' | 'employer';
 
@@ -67,45 +67,5 @@ export interface BookingHandoffResponse {
   expiresAt: string;
 }
 
-// ---------- admin ----------
-
-export interface AdminSession {
-  accessToken: string;
-  expiresAt: string;
-  staff: { displayName: string };
-}
-
-export interface CountRow {
-  key: string;
-  label: string;
-  count: number;
-}
-
-export interface DashboardData {
-  from: string;
-  to: string;
-  totalScreenings: number;
-  screeningsByDay: Array<{ date: string; count: number }>;
-  byPersonType: CountRow[];
-  byArrivalRoute: CountRow[];
-  topEmployers: CountRow[];
-  domainResults: Array<{ domain: string; label: string; normal: number; watch: number; act: number }>;
-  flagsByGroup: CountRow[];
-  flagsByRoute: CountRow[];
-  packages: Array<{ packageCode: string; label: string; recommended: number; handoffs: number; booked: number }>;
-}
-
-export interface AdminFlagRow extends FlagRecord {
-  screeningId: string;
-  submittedAt: string;
-  ageYears: number | null;
-  sex: string | null;
-}
-
-export interface AdminFlagList {
-  items: AdminFlagRow[];
-  countsByGroup: CountRow[];
-}
-
-export type ExportKind = 'summary' | 'flags';
-export type ExportFormat = 'csv' | 'xlsx';
+// Admin-only types (AdminSession, DashboardData, AdminFlagRow/List, Export*)
+// live in the separate admin project now, not here.

@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
-import { computeStages, DEEP_STEPS } from '../../utils/stages';
+import { computeStages, DEEP_STEPS } from 'kmch-screening-engine/utils/stages';
 import { PrimaryButton, ScreenShell, SecondaryButton } from '../kq';
 import { Confetti, Medal, MedalShelf, StageIcon, type StageNumber } from './Medal';
 import styles from './MedalScreen.module.css';

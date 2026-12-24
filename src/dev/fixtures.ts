@@ -1,5 +1,5 @@
-import { createDefaultFormData } from '../utils/defaultFormData';
-import type { Pathway, ScreeningFormData, TargetedModule } from '../types/screening';
+import { createDefaultFormData } from 'kmch-screening-engine/utils/defaultFormData';
+import type { Pathway, ScreeningFormData, TargetedModule } from 'kmch-screening-engine/types/screening';
 
 export interface PatientPreset {
   id: string;

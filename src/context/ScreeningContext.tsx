@@ -5,9 +5,9 @@ import type {
   ScreeningState,
   StepId,
   TargetedModule,
-} from '../types/screening';
-import { createDefaultFormData } from '../utils/defaultFormData';
-import { computeRequiredSteps, hasRiskSignal } from '../utils/requiredSteps';
+} from 'kmch-screening-engine/types/screening';
+import { createDefaultFormData } from 'kmch-screening-engine/utils/defaultFormData';
+import { computeRequiredSteps, hasRiskSignal } from 'kmch-screening-engine/utils/requiredSteps';
 import { patientApi } from '../api/patient';
 import type { ScreeningDraft, ScreeningRecord } from '../api/types';
 

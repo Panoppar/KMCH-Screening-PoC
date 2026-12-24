@@ -2,7 +2,6 @@
 // (see .env.example). Nothing here has a production default on purpose: an
 // unset value must be visible rather than silently pointing at a wrong place.
 
-// `?? {}` keeps this importable from Node (the backend imports the engine, which reads showPrices).
 const env: Partial<ImportMetaEnv> = import.meta.env ?? {};
 
 export const config = {
@@ -17,4 +16,11 @@ export const config = {
   showPrices: env.VITE_SHOW_PRICES === 'true',
   /** Development only: answer API calls in the browser (src/dev/mockApi). Ignored in production builds. */
   useMockApi: env.DEV && env.VITE_USE_MOCK_API === 'true',
+  /**
+   * Dev/test only: skip the LINE login gate entirely and go straight to the app,
+   * sending a fixed dev bearer token on every API call. Pairs with the backend's
+   * own LINE_AUTH_DEV_BYPASS, which must also be on for that token to be accepted.
+   * Must be unset in production.
+   */
+  skipLineAuth: env.VITE_SKIP_LINE_AUTH === 'true',
 };

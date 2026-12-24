@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { filterCarePlanForPathway } from '../../utils/carePlanEngine';
-import { buildCarePlanDisplay } from '../../utils/carePlanDisplay';
+import { filterCarePlanForPathway } from 'kmch-screening-engine/utils/carePlanEngine';
+import { buildCarePlanDisplay } from 'kmch-screening-engine/utils/carePlanDisplay';
 import type {
   CarePlan,
   Pathway,
   ScreeningFormData,
   TargetedModule,
-} from '../../types/screening';
+} from 'kmch-screening-engine/types/screening';
 import { PlanScreen } from '../plan/PlanScreen';
 
 export interface FilteredRecommendationsProps {

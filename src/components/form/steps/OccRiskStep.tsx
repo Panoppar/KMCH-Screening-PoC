@@ -1,13 +1,13 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import type { StepPartProps } from '../../../utils/stepParts';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
-import { OCC_HAZARD_LABELS } from '../../../data/careRuleTables';
+import { OCC_HAZARD_LABELS } from 'kmch-screening-engine/data/careRuleTables';
 import {
   CHEMICAL_LABELS,
   INDUSTRY_LABELS,
   PHYSICAL_LABELS,
   WORK_SETTING_LABELS,
-} from '../../../data/occupationLabels';
+} from 'kmch-screening-engine/data/occupationLabels';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
@@ -18,7 +18,7 @@ import type {
   OccIndustry,
   OccPhysical,
   OccWorkSetting,
-} from '../../../types/screening';
+} from 'kmch-screening-engine/types/screening';
 
 type WorkChoice = 'not_working' | OccHazardCategory;
 const HAZARD_KEYS: OccHazardCategory[] = ['chemical', 'biological', 'radiation', 'physical', 'other_env'];

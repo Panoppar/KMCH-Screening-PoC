@@ -1,13 +1,13 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import type { StepPartProps } from '../../../utils/stepParts';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { AreaFields } from '../shared/AreaFields';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
-import { SCHEME_LABELS } from '../../../data/planItems';
-import type { CoverageScheme } from '../../../types/screening';
+import { withExclusiveNone } from 'kmch-screening-engine/utils/exclusiveNone';
+import { SCHEME_LABELS } from 'kmch-screening-engine/data/planItems';
+import type { CoverageScheme } from 'kmch-screening-engine/types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
 import { SuggestInput } from '../../common/SuggestInput';

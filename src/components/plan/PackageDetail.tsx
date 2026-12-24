@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CalendarPlus, CircleCheck, Info, Package, Repeat, ZoomIn } from 'lucide-react';
 import clsx from 'clsx';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { PackageDisplay } from '../../utils/carePlanDisplay';
+import type { PackageDisplay } from 'kmch-screening-engine/utils/carePlanDisplay';
 import { usePick } from './planHelpers';
 import { LineContact } from './LineContact';
 import { useBookPackage } from './BookingContext';

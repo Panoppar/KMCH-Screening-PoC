@@ -15,11 +15,11 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Availability } from '../../data/planItems';
-import type { CostKind, DisplayRow, PackageDisplay } from '../../utils/carePlanDisplay';
-import type { TimeWindowCode } from '../../types/screening';
+import type { Availability } from 'kmch-screening-engine/data/planItems';
+import type { CostKind, DisplayRow, PackageDisplay } from 'kmch-screening-engine/utils/carePlanDisplay';
+import type { TimeWindowCode } from 'kmch-screening-engine/types/screening';
 import { summaryIcon, toneOf, useCardCost, usePick, type Tone } from './planHelpers';
-import type { SummaryRow } from '../../utils/patientSummary';
+import type { SummaryRow } from 'kmch-screening-engine/utils/patientSummary';
 import { useBookPackage } from './BookingContext';
 import styles from './Plan.module.css';
 

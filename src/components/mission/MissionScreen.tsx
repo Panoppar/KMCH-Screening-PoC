@@ -5,8 +5,8 @@ import { Check, Footprints, HeartPulse, Lock, LockOpen, Map, Sparkles, User } fr
 import { Accessibility, Brain, Factory, Wine } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
-import { computeDeepDives, computeStages, type StageInfo } from '../../utils/stages';
-import type { StepId } from '../../types/screening';
+import { computeDeepDives, computeStages, type StageInfo } from 'kmch-screening-engine/utils/stages';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import { MascotBubble, PrimaryButton, ScreenShell, StageChip, TopBar } from '../kq';
 import styles from './MissionScreen.module.css';
 

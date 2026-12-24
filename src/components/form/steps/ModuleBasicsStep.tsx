@@ -2,11 +2,11 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import { SCHEME_LABELS } from '../../../data/planItems';
-import type { CoverageScheme } from '../../../types/screening';
+import { SCHEME_LABELS } from 'kmch-screening-engine/data/planItems';
+import type { CoverageScheme } from 'kmch-screening-engine/types/screening';
 import { AreaFields } from '../shared/AreaFields';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
+import { withExclusiveNone } from 'kmch-screening-engine/utils/exclusiveNone';
 import { FormNumber } from '../../common/FormNumber';
 
 const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'self', 'unknown'];

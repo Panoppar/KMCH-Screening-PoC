@@ -3,7 +3,7 @@ import { InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import { BARTHEL_PARTS, type StepPartProps } from '../../../utils/stepParts';
+import { BARTHEL_PARTS, type StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 
 interface BarthelOption {
   score: number;

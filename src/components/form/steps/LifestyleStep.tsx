@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
-import type { StepPartProps } from '../../../utils/stepParts';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 import { Ban, Cigarette, CigaretteOff } from 'lucide-react';
 import { ChoiceGroup, NumericChip } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
-import { SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
+import { SMOKING_LABELS, TOBACCO_LABELS } from 'kmch-screening-engine/data/formOptionLabels';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
-import type { SmokingProduct, SmokingStatus, TobaccoType } from '../../../types/screening';
+import type { SmokingProduct, SmokingStatus, TobaccoType } from 'kmch-screening-engine/types/screening';
 
 const SMOKING_KEYS: SmokingStatus[] = ['never', 'former', 'current'];
 const TOBACCO_KEYS: TobaccoType[] = ['cigarette', 'rolled', 'yatang', 'cigar', 'pipe', 'khilo', 'other'];

@@ -61,6 +61,14 @@ function loadSdk(): Promise<Liff> {
 }
 
 export async function initLine(): Promise<LineState> {
+  // Dev/test only: skip LIFF entirely and go straight to the app, sending a fixed
+  // bearer token the backend's own LINE_AUTH_DEV_BYPASS accepts as the user id
+  // directly (see docker-compose.yml). Takes priority over VITE_LIFF_ID so it also
+  // works for testing against the real backend, not just the mock API.
+  if (config.skipLineAuth) {
+    current = { userId: 'docker-test-user-1', displayName: 'Docker Test User', idToken: 'docker-test-user-1' };
+    return { status: 'ready', session: current };
+  }
   if (!config.liffId) {
     if (import.meta.env.DEV && config.useMockApi) {
       current = { userId: 'U-dev-0001', displayName: 'ผู้ทดสอบ', idToken: 'dev-token' };

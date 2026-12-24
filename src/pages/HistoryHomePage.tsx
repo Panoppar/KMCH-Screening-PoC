@@ -20,11 +20,11 @@ import { useScreening } from '../context/ScreeningContext';
 import { patientApi } from '../api/patient';
 import type { ScreeningDraft, ScreeningRecord } from '../api/types';
 import { summariseRecord } from '../utils/historySummary';
-import { computeRequiredSteps } from '../utils/requiredSteps';
-import { partCount } from '../utils/stepParts';
-import { TIME_WINDOW_LABELS } from '../data/serviceCatalog';
-import { MODULES } from '../data/modules';
-import type { StepId } from '../types/screening';
+import { computeRequiredSteps } from 'kmch-screening-engine/utils/requiredSteps';
+import { partCount } from 'kmch-screening-engine/utils/stepParts';
+import { TIME_WINDOW_LABELS } from 'kmch-screening-engine/data/serviceCatalog';
+import { MODULES } from 'kmch-screening-engine/data/modules';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import { PrimaryButton, ScreenShell } from '../components/kq';
 import styles from './HistoryHomePage.module.css';
 

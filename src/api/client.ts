@@ -1,5 +1,5 @@
 import { config } from '../config';
-import { toCamel, toSnake } from './caseConvert';
+import { toCamel, toSnake } from 'kmch-screening-engine/caseConvert';
 
 export class ApiError extends Error {
   readonly status: number;

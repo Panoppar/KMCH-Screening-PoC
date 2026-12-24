@@ -1,5 +1,5 @@
-import { FORM_VERSION } from '../engine';
-import type { Pathway, ScreeningFormData, TargetedModule } from '../types/screening';
+import { FORM_VERSION } from 'kmch-screening-engine';
+import type { Pathway, ScreeningFormData, TargetedModule } from 'kmch-screening-engine/types/screening';
 import type { ArrivalRoute, SubmitScreeningRequest } from './types';
 
 /** The questionnaire keeps the older yes/no field; the API uses arrival_route. */

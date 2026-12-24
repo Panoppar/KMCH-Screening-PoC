@@ -5,12 +5,12 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { patientApi } from '../../../api/patient';
 import { buildSubmitRequest } from '../../../api/mapping';
-import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
-import { SCHEME_LABELS } from '../../../data/planItems';
-import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
-import type { StepId } from '../../../types/screening';
+import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from 'kmch-screening-engine/data/formOptionLabels';
+import { SCHEME_LABELS } from 'kmch-screening-engine/data/planItems';
+import { OCC_HAZARD_LABELS, VACCINE_LABELS } from 'kmch-screening-engine/data/careRuleTables';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import { PrimaryButton } from '../../kq';
-import { FAMILY_OPTIONS } from '../../../data/formOptionLabels';
+import { FAMILY_OPTIONS } from 'kmch-screening-engine/data/formOptionLabels';
 
 interface Row {
   label: string;

@@ -1,6 +1,6 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { InfoRow } from '../../kq';
-import type { StepPartProps } from '../../../utils/stepParts';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormNumber } from '../../common/FormNumber';
 

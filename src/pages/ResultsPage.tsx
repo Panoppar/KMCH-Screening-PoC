@@ -5,7 +5,7 @@ import { Button } from '../components/common/Button';
 import { PageContainer } from '../components/layout/PageContainer';
 import { FilteredRecommendations } from '../components/results/FilteredRecommendations';
 import { BookingProvider } from '../components/plan/BookingContext';
-import { MODULES } from '../data/modules';
+import { MODULES } from 'kmch-screening-engine/data/modules';
 import { ModuleIcon } from '../components/onboarding/ModuleIcon';
 
 /** Result of the screening just submitted, as stored and scored by the backend. */

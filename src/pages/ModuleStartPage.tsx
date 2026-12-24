@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useScreening } from '../context/ScreeningContext';
-import { isTargetedModule } from '../data/modules';
+import { isTargetedModule } from 'kmch-screening-engine/data/modules';
 
 /**
  * Promotion entry point: `/module/<id>` (e.g. /module/memory from a LINE rich menu

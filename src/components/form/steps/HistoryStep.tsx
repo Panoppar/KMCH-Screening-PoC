@@ -1,12 +1,12 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { hasDmHtFollowup, historyPartSlugs, type StepPartProps } from '../../../utils/stepParts';
+import { hasDmHtFollowup, historyPartSlugs, type StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
-import { CHRONIC_LABELS, FAMILY_OPTIONS } from '../../../data/formOptionLabels';
+import { CHRONIC_LABELS, FAMILY_OPTIONS } from 'kmch-screening-engine/data/formOptionLabels';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
-import type { ChronicGroup, Complication, FamilyCondition, VaccineAffectingCondition } from '../../../types/screening';
+import { withExclusiveNone } from 'kmch-screening-engine/utils/exclusiveNone';
+import type { ChronicGroup, Complication, FamilyCondition, VaccineAffectingCondition } from 'kmch-screening-engine/types/screening';
 import { Counter } from '../../kq/Counter';
 import { BedDouble, Bean, Brain, Eye, Footprints, Heart, Pill, Siren } from 'lucide-react';
 import { BodyMap } from '../../kq';

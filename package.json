@@ -8,14 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run",
-    "dev:mock": "vite --mode mock",
-    "build:engine": "vite build --config vite.engine.config.ts"
+    "dev:mock": "vite --mode mock"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-thai": "^5.3.0",
     "@fontsource/prompt": "^5.3.0",
     "clsx": "^2.1.1",
+    "kmch-screening-engine": "file:../kmch-screening-engine",
     "lucide-react": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -28,7 +27,6 @@
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.88.0",
     "typescript": "~6.0.3",
-    "vite": "^8.3.4",
-    "vitest": "^3.2.7"
+    "vite": "^8.3.4"
   }
 }

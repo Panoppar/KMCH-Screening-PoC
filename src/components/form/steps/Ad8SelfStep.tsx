@@ -2,7 +2,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { InfoRow } from '../../kq';
 import { Ad8Questions } from './Ad8Questions';
-import { AD8_PARTS, type StepPartProps } from '../../../utils/stepParts';
+import { AD8_PARTS, type StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 
 
 

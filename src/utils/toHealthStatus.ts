@@ -2,8 +2,8 @@
 // DISPLAY ONLY. Tone/text/readings come from patientSummary.ts unchanged;
 // this file only regroups them for the wheel + cards. No thresholds here.
 
-import { buildPatientSummary, type SummaryRow, type Tone } from './patientSummary';
-import type { CarePlan, ScreeningFormData } from '../types/screening';
+import { buildPatientSummary, type SummaryRow, type Tone } from 'kmch-screening-engine/utils/patientSummary';
+import type { CarePlan, ScreeningFormData } from 'kmch-screening-engine/types/screening';
 import type {
   DomainIconKey,
   DomainState,

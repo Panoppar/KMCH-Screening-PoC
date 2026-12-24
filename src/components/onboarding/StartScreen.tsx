@@ -8,8 +8,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
-import { MODULES } from '../../data/modules';
-import type { Pathway, TargetedModule } from '../../types/screening';
+import { MODULES } from 'kmch-screening-engine/data/modules';
+import type { Pathway, TargetedModule } from 'kmch-screening-engine/types/screening';
 import { ChoiceGroup, MascotBubble, OptionChip, PrimaryButton, ScreenShell, TextLink } from '../kq';
 import { ModuleIcon } from './ModuleIcon';
 import styles from './StartScreen.module.css';

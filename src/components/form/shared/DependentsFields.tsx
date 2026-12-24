@@ -5,7 +5,7 @@ import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { Button } from '../../common/Button';
 import { FormNumber } from '../../common/FormNumber';
-import type { ChildInCare, ElderInCare } from '../../../types/screening';
+import type { ChildInCare, ElderInCare } from 'kmch-screening-engine/types/screening';
 
 /** Children (0-14) and older people (60+) the person looks after - asked together on one page,
  * after every question about the person themselves, with a note that the topic has changed.
