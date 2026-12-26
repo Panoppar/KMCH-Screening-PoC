@@ -19,7 +19,7 @@ export default function App() {
     <LanguageProvider>
       <LineGate>
         <ScreeningProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <NavBar />
             <main className="main-content">
               <Routes>
