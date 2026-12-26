@@ -1,5 +1,5 @@
 import { Accessibility, Brain, Cigarette, Droplet, Factory, Puzzle, Syringe } from 'lucide-react';
-import type { TargetedModule } from '../../types/screening';
+import type { TargetedModule } from 'kmch-screening-engine/types/screening';
 
 const ICONS = {
   metabolic: Droplet,

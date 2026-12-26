@@ -1,12 +1,13 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+// Patient app only (opened from the hospital LINE). The staff admin app and
+// its own backend/database have been split out of this repo entirely.
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Temporary: lets the localtunnel/ngrok public URL through Vite's host check
-    // for quick remote testing. Safe to revert once testing is done.
+    // Lets a tunnel URL (ngrok, localtunnel) through Vite's host check when testing
+    // inside LINE from a phone. Development server only.
     allowedHosts: true,
   },
 })

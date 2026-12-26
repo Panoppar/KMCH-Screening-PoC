@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
-import { useData } from '../../../hooks/useData';
-import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from '../../../data/formOptionLabels';
-import { SCHEME_LABELS } from '../../../data/planItems';
-import { OCC_HAZARD_LABELS, VACCINE_LABELS } from '../../../data/careRuleTables';
-import type { StepId } from '../../../types/screening';
+import { patientApi } from '../../../api/patient';
+import { buildSubmitRequest } from '../../../api/mapping';
+import { CHRONIC_LABELS, SEX_LABELS, SMOKING_LABELS, TOBACCO_LABELS } from 'kmch-screening-engine/data/formOptionLabels';
+import { SCHEME_LABELS } from 'kmch-screening-engine/data/planItems';
+import { OCC_HAZARD_LABELS, VACCINE_LABELS } from 'kmch-screening-engine/data/careRuleTables';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import { PrimaryButton } from '../../kq';
-import { FAMILY_OPTIONS } from '../../../data/formOptionLabels';
-import { getLineUserId } from '../../../utils/lineUser';
+import { FAMILY_OPTIONS } from 'kmch-screening-engine/data/formOptionLabels';
 
 interface Row {
   label: string;
@@ -25,34 +25,27 @@ interface Row {
 export function ReviewStep() {
   const { language, t } = useLanguage();
   const { state, submitSuccess, goToStep } = useScreening();
-  const { submitScreening, saveScreeningRecord } = useData();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [failed, setFailed] = useState(false);
   const isTh = language === 'th';
   const d = state.data;
   const steps = state.requiredSteps;
 
   async function handleSubmit() {
+    if (!state.pathway) return;
     setSubmitting(true);
-    const plan = await submitScreening(d, {
-      auditFullAdministered: steps.includes('audit-full'),
-      barthelEligible: steps.includes('barthel-adl'),
-    });
-    submitSuccess(plan);
-    // Keep this screening in the person's history (linked by LINE user id).
-    if (state.pathway) {
-      await saveScreeningRecord({
-        id: `scr-${Date.now()}`,
-        lineUserId: getLineUserId(),
-        savedAt: new Date().toISOString(),
-        pathway: state.pathway,
-        targetedModule: state.targetedModule,
-        data: d,
-        carePlan: plan,
-      });
+    setFailed(false);
+    try {
+      // The backend scores the answers and stores them with the result (rule_version included).
+      const record = await patientApi.submitScreening(buildSubmitRequest(d, state.pathway, state.targetedModule));
+      submitSuccess(record);
+      navigate('/results');
+    } catch {
+      setFailed(true);
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
-    navigate('/results');
   }
 
   const dash = '-';
@@ -92,11 +85,13 @@ export function ReviewStep() {
       { label: t.fields.sex, value: d.sex ? SEX_LABELS[d.sex][language] : dash },
       { label: isTh ? 'สิทธิการรักษา' : 'Health coverage', value: d.coverageSchemes.length ? d.coverageSchemes.map((s) => SCHEME_LABELS[s][language]).join(', ') : dash },
       {
-        // throughContract='yes' means "via employer" - the question is framed as
-        // "came in on your own?", so the displayed answer is the inverse.
         label: t.fields.throughContract,
-        value: yn(d.throughContract === 'yes' ? 'no' : d.throughContract === 'no' ? 'yes' : null) +
-          (d.throughContract === 'yes' && d.employerName ? ` (${d.employerName})` : ''),
+        value:
+          d.throughContract === 'yes'
+            ? `${isTh ? 'มาตามสัญญานายจ้าง/หน่วยงานคู่สัญญา' : 'Employer / partner contract'}${d.employerName ? ` (${d.employerName})` : ''}`
+            : d.throughContract === 'no'
+              ? isTh ? 'มาด้วยตนเอง' : 'On my own'
+              : dash,
       },
     ],
     history: [
@@ -207,6 +202,13 @@ export function ReviewStep() {
       </div>
 
       <div className="review-submit">
+        {failed && (
+          <p className="review-error" role="alert">
+            {isTh
+              ? 'ส่งแบบคัดกรองไม่สำเร็จ คำตอบของท่านยังอยู่ครบ กรุณาตรวจสอบสัญญาณอินเทอร์เน็ตแล้วกดส่งอีกครั้ง'
+              : 'Could not send your screening. Your answers are kept; check your connection and send again.'}
+          </p>
+        )}
         <PrimaryButton block onClick={handleSubmit} disabled={submitting}>
           {submitting ? t.common.loading : t.common.submit}
         </PrimaryButton>

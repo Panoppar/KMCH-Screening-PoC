@@ -1,15 +1,26 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import type { StepPartProps } from '../../../utils/stepParts';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { AreaFields } from '../shared/AreaFields';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
-import { SCHEME_LABELS } from '../../../data/planItems';
-import type { CoverageScheme } from '../../../types/screening';
+import { withExclusiveNone } from 'kmch-screening-engine/utils/exclusiveNone';
+import { SCHEME_LABELS } from 'kmch-screening-engine/data/planItems';
+import type { CoverageScheme } from 'kmch-screening-engine/types/screening';
 import { FormNumber } from '../../common/FormNumber';
 import { GraduationCap, Mars, Stethoscope, Users, Venus } from 'lucide-react';
+import { SuggestInput } from '../../common/SuggestInput';
+
+/** Suggested occupations (free text is still allowed). Stored as the words the person picked or typed. */
+const OCCUPATIONS = [
+  { th: 'รับจ้าง/ลูกจ้าง', en: 'Employee / hired worker' },
+  { th: 'ค้าขาย', en: 'Trader / seller' },
+  { th: 'รับราชการ/ข้าราชการบำนาญ', en: 'Civil servant / retired civil servant' },
+  { th: 'ธุรกิจส่วนตัว', en: 'Own business' },
+  { th: 'เกษตรกร', en: 'Farmer' },
+  { th: 'รัฐวิสาหกิจ', en: 'State enterprise' },
+];
 
 const SCHEME_KEYS: CoverageScheme[] = ['uc', 'sss', 'csmbs', 'self', 'unknown'];
 
@@ -83,7 +94,7 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
               options={[
                 { value: 'student', label: isTh ? 'นักศึกษา สจล.' : 'KMITL student', icon: <GraduationCap size={18} /> },
                 { value: 'staff', label: isTh ? 'บุคลากร สจล.' : 'KMITL staff', icon: <Stethoscope size={18} /> },
-                { value: 'general', label: isTh ? 'บุคคลทั่วไป' : 'General public', icon: <Users size={18} /> },
+                { value: 'general', label: isTh ? 'บุคคลทั่วไป (รวมผู้มาตามสัญญาหน่วยงาน)' : 'General public (incl. contract partners)', icon: <Users size={18} /> },
               ]}
             />
           </FormField>
@@ -107,26 +118,37 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
             />
           </FormField>
 
-          {/* Question is asked as "did you come in on your own?" for clarity, but the
-              stored field stays throughContract (yes = via employer/contract) so every
-              downstream gate (occGate, ReviewStep, mockPatients) is untouched. */}
+          {/* Stored as throughContract (yes = through an employer / contract partner) for the
+              engine; the API sends it as arrival_route = self | employer plus employer_name. */}
           <FormField required label={t.fields.throughContract}>
             <RadioGroup
-              name="throughContract"
-              value={d.throughContract === 'yes' ? 'no' : d.throughContract === 'no' ? 'yes' : null}
-              onChange={(v) => updateField('throughContract', v === 'yes' ? 'no' : 'yes')}
+              name="arrivalRoute"
+              value={d.throughContract}
+              onChange={(v) => updateField('throughContract', v)}
               options={[
-                { value: 'yes', label: isTh ? 'ใช่ (มาเอง)' : 'Yes, on my own' },
-                { value: 'no', label: isTh ? 'ไม่ใช่ (ผ่านนายจ้าง/คู่สัญญา)' : 'No, through my employer/contract' },
+                // No tick/cross pictures: the stored yes/no is not what these answers mean.
+                { value: 'no', label: isTh ? 'มาด้วยตนเอง' : 'On my own', icon: null },
+                {
+                  value: 'yes',
+                  label: isTh
+                    ? 'มาตามสัญญาของนายจ้างหรือหน่วยงานคู่สัญญา'
+                    : 'Under a contract of my employer or a partner organisation',
+                  icon: null,
+                },
               ]}
             />
           </FormField>
 
           {d.throughContract === 'yes' && (
-            <FormField label={t.fields.employerName}>
+            <FormField
+              required
+              label={t.fields.employerName}
+              hint={isTh ? 'ใช้จับคู่กับสัญญาและแพ็กเกจตรวจสุขภาพตามความเสี่ยงจากงาน' : 'Used to match your contract and work-related check-up package'}
+            >
               <input
                 type="text"
                 className="text-input"
+                autoComplete="organization"
                 value={d.employerName}
                 onChange={(e) => updateField('employerName', e.target.value)}
               />
@@ -139,12 +161,16 @@ export function DemographicsStep({ part = 0 }: StepPartProps) {
         <>
           <AreaFields />
 
-          <FormField label={t.fields.occupation}>
-            <input
-              type="text"
-              className="text-input"
+          <FormField
+            label={t.fields.occupation}
+            hint={isTh ? 'เลือกจากรายการ หรือพิมพ์เองหากไม่มีในรายการ' : 'Pick one, or type your own if it is not listed'}
+          >
+            <SuggestInput
               value={d.occupation}
-              onChange={(e) => updateField('occupation', e.target.value)}
+              onChange={(v) => updateField('occupation', v)}
+              suggestions={OCCUPATIONS.map((o) => o[language])}
+              listLabel={isTh ? 'อาชีพที่พบบ่อย' : 'Common occupations'}
+              autoComplete="organization-title"
             />
           </FormField>
         </>

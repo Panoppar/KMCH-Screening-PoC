@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarCheck, CircleCheck, FileText, Lightbulb, ListChecks, Package, UserRound } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { TIME_WINDOW_LABELS } from '../../data/serviceCatalog';
-import type { CarePlanDisplay, DisplayCard } from '../../utils/carePlanDisplay';
-import type { CarePlan, ScreeningFormData } from '../../types/screening';
+import { TIME_WINDOW_LABELS } from 'kmch-screening-engine/data/serviceCatalog';
+import type { CarePlanDisplay, DisplayCard } from 'kmch-screening-engine/utils/carePlanDisplay';
+import type { CarePlan, ScreeningFormData } from 'kmch-screening-engine/types/screening';
 import { toHealthStatus } from '../../utils/toHealthStatus';
 import { HealthStatusPanel } from '../results/status/HealthStatusPanel';
-import { TIME_WINDOW_ORDER } from '../../types/screening';
+import { TIME_WINDOW_ORDER } from 'kmch-screening-engine/types/screening';
 import { HotlineCard, InfoTip } from '../kq';
 import { PlanDetail, type DetailModel } from './PlanDetail';
 import { PackageDetail } from './PackageDetail';
 import { LineContact } from './LineContact';
 import { PackageOverlapCard, PlanCard, ServiceRow, SummaryTiles } from './PlanParts';
 import { cardIcon, toneOf, usePick } from './planHelpers';
+import { useOptionalLineSession } from '../../line/LineGate';
 import styles from './Plan.module.css';
 
 function toModel(card: DisplayCard): DetailModel {
@@ -48,6 +49,7 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   const { language, t } = useLanguage();
   const pick = usePick();
   const p = t.results.plan;
+  const line = useOptionalLineSession();
   const [openId, setOpenId] = useState<string | null>(null);
   const [openPkg, setOpenPkg] = useState<string | null>(null);
 
@@ -63,10 +65,17 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
   }, [openId, openPkg]);
 
   const open = openId ? models.get(openId) : undefined;
-  const openPackage = openPkg ? display.packages.find((x) => x.code === openPkg) : undefined;
+  const openPackage = openPkg
+    ? [...display.packages, ...display.otherPackages].find((x) => x.code === openPkg)
+    : undefined;
   const healthStatus = useMemo(
-    () => toHealthStatus(plan, data, { language, assessedAt: new Date(plan.generatedAt) }),
-    [plan, data, language],
+    () =>
+      toHealthStatus(plan, data, {
+        language,
+        assessedAt: new Date(plan.generatedAt),
+        profile: line ? { displayName: line.displayName, pictureUrl: line.pictureUrl } : undefined,
+      }),
+    [plan, data, language, line],
   );
   // One list of services, most urgent first; each card carries its own time window.
   const orderedCards = useMemo(
@@ -89,6 +98,11 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
     year: 'numeric',
   });
 
+  // Invitation to come back on time (screenings are yearly).
+  const next = new Date(plan.generatedAt);
+  next.setFullYear(next.getFullYear() + 1);
+  const nextRound = next.toLocaleDateString(language === 'th' ? 'th-TH' : 'en-GB', { month: 'long', year: 'numeric' });
+
   const main = openPackage ? (
     <PackageDetail pkg={openPackage} onBack={() => setOpenPkg(null)} />
   ) : open ? (
@@ -98,6 +112,14 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
       <p className={styles.updated} aria-label={p.updated(date)}>
         <CalendarCheck size={16} aria-hidden="true" />
         {date}
+      </p>
+      <p className={styles.invite}>
+        <CalendarCheck size={18} aria-hidden="true" />
+        <span>
+          {language === 'th'
+            ? `ควรคัดกรองตามรอบ เพื่อติดตามผลสุขภาพของท่าน · ครั้งถัดไปภายใน ${nextRound}`
+            : `Come back for your regular screening to follow your health · next by ${nextRound}`}
+        </span>
       </p>
       <HealthStatusPanel data={healthStatus} />
       <SummaryTiles counts={counts} />
@@ -162,7 +184,7 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
     </>
   );
 
-  const showAside = allCards.length > 0 || display.packages.length > 0;
+  const showAside = allCards.length > 0 || display.packages.length > 0 || display.otherPackages.length > 0;
 
   return (
     <div className={styles.layout}>
@@ -218,6 +240,32 @@ export function PlanScreen({ plan, display, data }: PlanScreenProps) {
               </div>
               <div className={styles.pkgList}>
                 {display.packages.map((pkg) => (
+                  <PackageOverlapCard
+                    key={pkg.code}
+                    pkg={pkg}
+                    onOpen={() => {
+                      setOpenId(null);
+                      setOpenPkg(pkg.code);
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {display.otherPackages.length > 0 && (
+            <section className={styles.asideBlock} aria-labelledby="plan-other-packages">
+              <h2 id="plan-other-packages" className={styles.asideTitle}>
+                <Package size={20} aria-hidden="true" />
+                {language === 'th' ? 'บริการอื่นของโรงพยาบาลที่จองได้' : 'Other hospital services you can book'}
+              </h2>
+              <p className={styles.asideHint}>
+                {language === 'th'
+                  ? 'ท่านเลือกจองได้ตามความต้องการ โปรแกรมของช่วงอายุอื่นบางรายการอาจไม่จำเป็นสำหรับท่าน'
+                  : 'Book whatever you need; a programme for another age group may include tests you do not need.'}
+              </p>
+              <div className={styles.pkgList}>
+                {display.otherPackages.map((pkg) => (
                   <PackageOverlapCard
                     key={pkg.code}
                     pkg={pkg}

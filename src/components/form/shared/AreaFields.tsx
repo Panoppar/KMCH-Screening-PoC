@@ -1,7 +1,7 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
-import { tambonsForPostcode } from '../../../data/postcodeGeo';
+import { tambonsForPostcode } from 'kmch-screening-engine/data/postcodeGeo';
 
 const NOT_SURE = '__not_sure__';
 

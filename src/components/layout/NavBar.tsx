@@ -1,5 +1,4 @@
 import { Link, useLocation } from 'react-router-dom';
-import { HeartPulse } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LanguageToggle } from '../common/LanguageToggle';
 import { FontScaleToggle } from '../kq/FontScaleToggle';
@@ -11,18 +10,13 @@ export function NavBar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar-brand">
-        <HeartPulse size={22} aria-hidden="true" /> {t.appName}
+      <Link to="/" className="navbar-brand" aria-label={t.appName}>
+        <img className="navbar-logo" src="/kmch-logo.png" alt="KMCH King Mongkut Chaokhunthahan Hospital" />
+        <span className="navbar-title">{isTh ? 'คัดกรองสุขภาพเชิงรุก' : 'Proactive Health Screening'}</span>
       </Link>
       <div className="navbar-nav">
         <Link to="/" className={`nav-item nav-home ${location.pathname === '/' ? 'active' : ''}`}>
           {t.common.home}
-        </Link>
-        <Link
-          to="/staff"
-          className={`nav-item ${location.pathname.startsWith('/staff') ? 'active' : ''}`}
-        >
-          {t.common.staffConsole}
         </Link>
         <FontScaleToggle
           label={isTh ? 'ขนาดตัวอักษร' : 'Text size'}

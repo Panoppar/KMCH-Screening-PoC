@@ -2,7 +2,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { LevelLegend, LevelScale } from '../../kq';
-import { AUDIT_PARTS, type StepPartProps } from '../../../utils/stepParts';
+import { AUDIT_PARTS, type StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 
 const SCALE5_TH = ['ไม่เคย', 'น้อยกว่าเดือนละครั้ง', 'เดือนละครั้ง', 'สัปดาห์ละครั้ง', 'ทุกวันหรือเกือบทุกวัน'];
 const SCALE5_EN = ['Never', 'Less than monthly', 'Monthly', 'Weekly', 'Daily or almost daily'];

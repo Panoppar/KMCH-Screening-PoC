@@ -17,16 +17,14 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useScreening } from '../context/ScreeningContext';
-import { useData } from '../hooks/useData';
-import { getLineUserId } from '../utils/lineUser';
-import type { ScreeningRecord } from '../utils/screeningHistory';
-import { clearDraft, loadDraft, type ScreeningDraft } from '../utils/screeningDraft';
+import { patientApi } from '../api/patient';
+import type { ScreeningDraft, ScreeningRecord } from '../api/types';
 import { summariseRecord } from '../utils/historySummary';
-import { computeRequiredSteps } from '../utils/requiredSteps';
-import { partCount } from '../utils/stepParts';
-import { TIME_WINDOW_LABELS } from '../data/serviceCatalog';
-import { MODULES } from '../data/modules';
-import type { StepId } from '../types/screening';
+import { computeRequiredSteps } from 'kmch-screening-engine/utils/requiredSteps';
+import { partCount } from 'kmch-screening-engine/utils/stepParts';
+import { TIME_WINDOW_LABELS } from 'kmch-screening-engine/data/serviceCatalog';
+import { MODULES } from 'kmch-screening-engine/data/modules';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import { PrimaryButton, ScreenShell } from '../components/kq';
 import styles from './HistoryHomePage.module.css';
 
@@ -60,22 +58,28 @@ export function HistoryHomePage() {
   const { language, t } = useLanguage();
   const isTh = language === 'th';
   const { reset, restoreDraft } = useScreening();
-  const { fetchScreeningHistory } = useData();
   const navigate = useNavigate();
   const [records, setRecords] = useState<ScreeningRecord[] | null>(null);
-  const [draft, setDraft] = useState<ScreeningDraft | null>(() => loadDraft(getLineUserId()));
+  const [draft, setDraft] = useState<ScreeningDraft | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
-    fetchScreeningHistory(getLineUserId()).then((r) => live && setRecords(r));
+    Promise.all([patientApi.listMyScreenings(), patientApi.getDraft()]).then(
+      ([list, d]) => {
+        if (!live) return;
+        setRecords([...list].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)));
+        setDraft(d);
+      },
+      () => live && setLoadFailed(true),
+    );
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function startNew() {
-    clearDraft(getLineUserId()); // a new screening replaces an unfinished one
+    if (draft) patientApi.deleteDraft().catch(() => {}); // a new screening replaces an unfinished one
     setDraft(null);
     reset();
     navigate('/start');
@@ -89,16 +93,16 @@ export function HistoryHomePage() {
 
   const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString(isTh ? 'th-TH' : 'en-GB', opts);
   const latest = records?.[0];
-  const nextRound = latest ? new Date(latest.savedAt) : null;
+  const nextRound = latest ? new Date(latest.submittedAt) : null;
   nextRound?.setMonth(nextRound.getMonth() + NEXT_ROUND_MONTHS);
 
   // Unfinished screening: parts done / all parts, the next part and time left.
   const progress = useMemo(() => {
     if (!draft) return null;
-    const steps = computeRequiredSteps(draft.data, draft.pathway, draft.targetedModule).filter((s) => s !== 'consent');
+    const steps = computeRequiredSteps(draft.answers, draft.pathway, draft.targetedModule).filter((s) => s !== 'consent');
     const at = Math.max(0, draft.currentStepIndex - 1); // index without consent
     const nextStep = steps[at];
-    const pagesLeft = steps.slice(at).filter((s) => s !== 'review').reduce((n, s) => n + partCount(s, draft.data), 0);
+    const pagesLeft = steps.slice(at).filter((s) => s !== 'review').reduce((n, s) => n + partCount(s, draft.answers), 0);
     return {
       done: at,
       total: steps.length,
@@ -130,7 +134,7 @@ export function HistoryHomePage() {
               <>
                 <div>
                   <div className={styles.label}>{isTh ? 'ทำล่าสุด' : 'Last done'}</div>
-                  <div className={styles.bigDate}>{fmt(new Date(latest.savedAt), { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                  <div className={styles.bigDate}>{fmt(new Date(latest.submittedAt), { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                 </div>
                 {nextRound && (
                   <div className={styles.nextRound}>
@@ -178,7 +182,7 @@ export function HistoryHomePage() {
             )}
 
             {latest && (
-              <button type="button" className={styles.planBtn} onClick={() => navigate(`/history/${latest.id}`)}>
+              <button type="button" className={styles.planBtn} onClick={() => navigate(`/history/${latest.screeningId}`)}>
                 <span>{isTh ? 'ดูแผนดูแลของฉัน' : 'See my care plan'}</span>
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
@@ -187,7 +191,14 @@ export function HistoryHomePage() {
         )}
 
         <h2 className={styles.listTitle}>{isTh ? 'ประวัติการคัดกรอง' : 'Screening history'}</h2>
-        {records === null && <p className={styles.muted}>{isTh ? 'กำลังโหลด...' : 'Loading...'}</p>}
+        {records === null && !loadFailed && <p className={styles.muted}>{isTh ? 'กำลังโหลด...' : 'Loading...'}</p>}
+        {loadFailed && (
+          <p className={styles.empty} role="alert">
+            {isTh
+              ? 'โหลดประวัติการคัดกรองไม่สำเร็จ กรุณาตรวจสอบสัญญาณอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'
+              : 'Could not load your screening history. Check your connection and open this page again.'}
+          </p>
+        )}
         {records?.length === 0 && (
           <p className={styles.empty}>
             {isTh ? 'ยังไม่เคยทำแบบคัดกรอง กดปุ่มด้านบนเพื่อเริ่ม' : 'No screenings yet. Tap the button above to start.'}
@@ -195,8 +206,8 @@ export function HistoryHomePage() {
         )}
         <ul className={styles.list}>
           {records?.map((r) => (
-            <li key={r.id}>
-              <HistoryRow record={r} onOpen={() => navigate(`/history/${r.id}`)} />
+            <li key={r.screeningId}>
+              <HistoryRow record={r} onOpen={() => navigate(`/history/${r.screeningId}`)} />
             </li>
           ))}
         </ul>
@@ -211,7 +222,7 @@ function HistoryRow({ record, onOpen }: { record: ScreeningRecord; onOpen: () =>
   const isTh = language === 'th';
   const pick = (b: { th: string; en: string }) => (isTh ? b.th : b.en);
   const s = useMemo(() => summariseRecord(record), [record]);
-  const date = new Date(record.savedAt).toLocaleDateString(isTh ? 'th-TH' : 'en-GB', {
+  const date = new Date(record.submittedAt).toLocaleDateString(isTh ? 'th-TH' : 'en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

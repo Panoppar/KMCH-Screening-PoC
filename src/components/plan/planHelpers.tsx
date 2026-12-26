@@ -22,9 +22,9 @@ import {
   Wine,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Bi, CardKey } from '../../data/planItems';
-import type { CostKind, DisplayRow } from '../../utils/carePlanDisplay';
-import type { TimeWindowCode } from '../../types/screening';
+import type { Bi, CardKey } from 'kmch-screening-engine/data/planItems';
+import type { CostKind, DisplayRow } from 'kmch-screening-engine/utils/carePlanDisplay';
+import type { TimeWindowCode } from 'kmch-screening-engine/types/screening';
 
 export type Tone = 'soon' | 'later' | 'routine';
 

@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:mock": "vite --mode mock"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-thai": "^5.3.0",
     "@fontsource/prompt": "^5.3.0",
     "clsx": "^2.1.1",
+    "kmch-screening-engine": "file:../kmch-screening-engine",
     "lucide-react": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -44,6 +44,19 @@
   min-height: var(--kq-tap-min);
 }
 
+/* Hospital logo (public/kmch-logo.png); the screening name sits beside it after a thin rule. */
+.navbar-logo {
+  display: block;
+  height: clamp(30px, 8vw, 40px);
+  width: auto;
+}
+
+.navbar-title {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--kq-gray-200);
+  line-height: 1.2;
+}
+
 .navbar-nav {
   display: flex;
   gap: 0.75rem;
@@ -1496,4 +1509,279 @@ details[open] > summary .db-chev { transform: rotate(90deg); }
     align-self: flex-end;
     width: min(360px, 100%);
   }
+}
+
+.review-error {
+  margin: 0 0 var(--space-3, 12px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff1e8;
+  color: #8a3407;
+  font-weight: 600;
+}
+
+/* ---- LINE gate (loading / open in LINE / error) ---- */
+.gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--color-bg, #f4f5f7);
+}
+.gate-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1.5px solid #e4e7eb;
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.gate-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.gate-card p {
+  margin: 0;
+  color: #374151;
+}
+.gate-logo {
+  height: 48px;
+  width: auto;
+}
+.gate-btn {
+  min-height: 52px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  background: #067a37;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.gate-detail {
+  font-size: 0.8rem;
+  color: #6b7280 !important;
+  word-break: break-word;
+}
+
+/* ---- booking hand-off ---- */
+.booking-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.booking-card {
+  background: #fff;
+  border: 1.5px solid #e4e7eb;
+  border-radius: 24px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+}
+.booking-card h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.booking-card p {
+  margin: 0;
+}
+.booking-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: #fff1e8;
+  color: #b4470b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.booking-pkg {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f4f5f7;
+  width: 100%;
+  box-sizing: border-box;
+}
+.booking-pkg small {
+  color: #4b5563;
+}
+
+/* ---- text box with suggested answers ---- */
+.suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.suggest-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--kq-border, #d1d5db);
+  border-radius: 999px;
+  background: var(--white, #fff);
+  color: var(--text-dark, #1f2937);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.suggest-chip:hover,
+.suggest-chip:focus-visible {
+  border-color: var(--kq-selected-border, #e8590c);
+  background: #fff1e8;
+}
+
+/* ---- image pop-up (middle of the screen) ---- */
+.iv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 14, 20, 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.iv {
+  width: min(560px, 100%);
+  height: min(86vh, 820px);
+  display: flex;
+  flex-direction: column;
+  /* Transparent card: only the picture and the controls float over the dimmed page. */
+  background: transparent;
+  color: #fff;
+}
+.iv-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 8px 4px;
+}
+.iv-title {
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.iv-title small {
+  font-weight: 400;
+  opacity: 0.75;
+}
+.iv-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: transparent;
+  touch-action: none;
+  cursor: zoom-in;
+  user-select: none;
+}
+.iv-stage.zoomed {
+  cursor: grab;
+}
+.iv-stage.dragging {
+  cursor: grabbing;
+}
+.iv-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.iv-stage:not(.dragging) img {
+  transition: transform 0.12s ease-out;
+}
+.iv-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0 0;
+}
+.iv-spacer {
+  flex: 1;
+}
+.iv-icon,
+.iv-action {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.iv-action {
+  padding: 0 12px;
+  white-space: nowrap;
+  background: #e8590c;
+  border-color: #e8590c;
+  color: #fff;
+}
+.iv-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.iv-icon:focus-visible,
+.iv-action:focus-visible {
+  outline: 3px solid #ffb37a;
+  outline-offset: 2px;
+}
+.iv-zoom {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.iv-prev,
+.iv-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(17, 24, 39, 0.55);
+}
+.iv-prev {
+  left: 8px;
+}
+.iv-next {
+  right: 8px;
+}
+.iv-note {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 0.9rem;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
 }

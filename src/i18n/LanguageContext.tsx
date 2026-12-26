@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Language } from '../types/screening';
+import type { Language } from 'kmch-screening-engine/types/screening';
 import { translations } from './translations';
 
 interface LanguageContextValue {

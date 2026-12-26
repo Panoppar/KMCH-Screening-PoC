@@ -4,8 +4,8 @@ import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { CheckboxGroup } from '../../common/CheckboxGroup';
 import { RadioGroup } from '../../common/RadioGroup';
-import { withExclusiveNone } from '../../../utils/exclusiveNone';
-import type { SelfcareTask } from '../../../types/screening';
+import { withExclusiveNone } from 'kmch-screening-engine/utils/exclusiveNone';
+import type { SelfcareTask } from 'kmch-screening-engine/types/screening';
 
 /**
  * C4 caregiver and C6 home self-care. Only shown to someone who may need care

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
@@ -9,9 +8,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
-import { MODULES } from '../../data/modules';
-import { PATIENT_PRESETS } from '../../data/mockPatients';
-import type { Pathway, ScreeningFormData, TargetedModule } from '../../types/screening';
+import { MODULES } from 'kmch-screening-engine/data/modules';
+import type { Pathway, TargetedModule } from 'kmch-screening-engine/types/screening';
 import { ChoiceGroup, MascotBubble, OptionChip, PrimaryButton, ScreenShell, TextLink } from '../kq';
 import { ModuleIcon } from './ModuleIcon';
 import styles from './StartScreen.module.css';
@@ -24,17 +22,15 @@ const TILE_ICONS = [<Route size={20} key="r" />, <SkipForward size={20} key="s" 
  */
 export function StartScreen() {
   const { t, language, setLanguage } = useLanguage();
-  const { state, updateField, selectPathway, loadSample, goToStep } = useScreening();
+  const { state, updateField, selectPathway, goToStep } = useScreening();
   const navigate = useNavigate();
-  const [showSamples, setShowSamples] = useState(false);
   const s = t.onboarding.start;
 
   const consented = state.data.consentGiven === 'yes';
   const declined = state.data.consentGiven === 'no';
 
   /** Consent is collected here, so the flow starts after the consent step (index 0). */
-  function begin(pathway: Pathway, module: TargetedModule | null, sample?: ScreeningFormData) {
-    if (sample) loadSample(sample);
+  function begin(pathway: Pathway, module: TargetedModule | null) {
     updateField('consentGiven', 'yes');
     selectPathway(pathway, module);
     goToStep(1);
@@ -129,27 +125,6 @@ export function StartScreen() {
             ))}
           </div>
 
-          <div className={styles.samples}>
-            <TextLink onClick={() => setShowSamples((v) => !v)} aria-expanded={showSamples}>
-              {t.onboarding.loadSample}
-            </TextLink>
-            {showSamples && (
-              <ul className={styles.sampleList}>
-                {PATIENT_PRESETS.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      className={styles.sample}
-                      disabled={!consented}
-                      onClick={() => begin(p.suggestedPathway, p.suggestedTargetedModule, p.data)}
-                    >
-                      {language === 'th' ? p.labelTh : p.labelEn}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
         </section>
       </div>
     </ScreenShell>

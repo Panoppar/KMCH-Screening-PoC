@@ -1,19 +1,22 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import type {
-  CarePlan,
   Pathway,
   ScreeningFormData,
   ScreeningState,
   StepId,
   TargetedModule,
-} from '../types/screening';
-import { createDefaultFormData } from '../utils/defaultFormData';
-import { computeRequiredSteps, hasRiskSignal } from '../utils/requiredSteps';
-import { clearDraft, saveDraft, type ScreeningDraft } from '../utils/screeningDraft';
-import { getLineUserId } from '../utils/lineUser';
+} from 'kmch-screening-engine/types/screening';
+import { createDefaultFormData } from 'kmch-screening-engine/utils/defaultFormData';
+import { computeRequiredSteps, hasRiskSignal } from 'kmch-screening-engine/utils/requiredSteps';
+import { patientApi } from '../api/patient';
+import type { ScreeningDraft, ScreeningRecord } from '../api/types';
+
+/** Wait this long after the last change before saving the unfinished screening. */
+const DRAFT_SAVE_DELAY_MS = 1500;
 
 interface FullState extends ScreeningState {
-  carePlan: CarePlan | null;
+  /** The stored screening returned by the API after submitting. */
+  record: ScreeningRecord | null;
   /** Set while the person edits an answer opened from the review page. */
   returnToReview: boolean;
 }
@@ -21,11 +24,10 @@ interface FullState extends ScreeningState {
 type Action =
   | { type: 'SELECT_PATHWAY'; pathway: Pathway; targetedModule: TargetedModule | null }
   | { type: 'UPDATE_FIELD'; field: keyof ScreeningFormData; value: ScreeningFormData[keyof ScreeningFormData] }
-  | { type: 'LOAD_SAMPLE'; data: ScreeningFormData }
   | { type: 'GO_NEXT' }
   | { type: 'GO_PREV' }
   | { type: 'GO_TO_STEP'; index: number; returnToReview?: boolean }
-  | { type: 'SUBMIT_SUCCESS'; carePlan: CarePlan }
+  | { type: 'SUBMIT_SUCCESS'; record: ScreeningRecord }
   | { type: 'RESTORE_DRAFT'; draft: ScreeningDraft }
   | { type: 'RESET' };
 
@@ -38,7 +40,7 @@ function initialState(): FullState {
     requiredSteps: computeRequiredSteps(data, null, null),
     currentStepIndex: 0,
     submitted: false,
-    carePlan: null,
+    record: null,
     returnToReview: false,
   };
 }
@@ -100,10 +102,6 @@ function reducer(state: FullState, action: Action): FullState {
         currentStepIndex: nextIndex,
       };
     }
-    case 'LOAD_SAMPLE': {
-      const requiredSteps = computeRequiredSteps(action.data, state.pathway, state.targetedModule);
-      return { ...state, data: action.data, requiredSteps, currentStepIndex: 0 };
-    }
     case 'GO_NEXT':
       if (state.returnToReview) {
         return { ...state, returnToReview: false, currentStepIndex: state.requiredSteps.length - 1 };
@@ -124,16 +122,18 @@ function reducer(state: FullState, action: Action): FullState {
       return {
         ...state,
         submitted: true,
-        carePlan: action.carePlan,
+        record: action.record,
       };
     case 'RESTORE_DRAFT': {
       const { draft } = action;
-      const requiredSteps = computeRequiredSteps(draft.data, draft.pathway, draft.targetedModule);
+      // Answers saved by an older form version keep any new field at its default.
+      const data = { ...createDefaultFormData(), ...draft.answers };
+      const requiredSteps = computeRequiredSteps(data, draft.pathway, draft.targetedModule);
       return {
         ...initialState(),
         pathway: draft.pathway,
         targetedModule: draft.targetedModule,
-        data: draft.data,
+        data,
         requiredSteps,
         currentStepIndex: clampIndex(draft.currentStepIndex, requiredSteps.length),
       };
@@ -149,11 +149,10 @@ interface ScreeningContextValue {
   state: FullState;
   selectPathway: (pathway: Pathway, targetedModule: TargetedModule | null) => void;
   updateField: <K extends keyof ScreeningFormData>(field: K, value: ScreeningFormData[K]) => void;
-  loadSample: (data: ScreeningFormData) => void;
   goNext: () => void;
   goPrev: () => void;
   goToStep: (index: number, returnToReview?: boolean) => void;
-  submitSuccess: (carePlan: CarePlan) => void;
+  submitSuccess: (record: ScreeningRecord) => void;
   /** Continue a screening saved earlier (history page "ทำต่อ"). */
   restoreDraft: (draft: ScreeningDraft) => void;
   reset: () => void;
@@ -165,21 +164,29 @@ const ScreeningContext = createContext<ScreeningContextValue | null>(null);
 export function ScreeningProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
 
-  // Keep an unfinished screening so it can be continued later; drop it once submitted.
+  // Keep an unfinished screening on the server (per LINE account) so it can be
+  // continued later, from this or another device. Saved a moment after the last
+  // change; the backend deletes it when the screening is submitted.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const id = getLineUserId();
-    if (state.submitted) {
-      clearDraft(id);
-    } else if (state.pathway && state.data.consentGiven === 'yes' && state.currentStepIndex > 0) {
-      saveDraft(id, {
-        pathway: state.pathway,
-        targetedModule: state.targetedModule,
-        data: state.data,
-        currentStepIndex: state.currentStepIndex,
-        updatedAt: new Date().toISOString(),
+    if (timer.current) clearTimeout(timer.current);
+    if (state.submitted || !state.pathway || state.data.consentGiven !== 'yes' || state.currentStepIndex === 0) return;
+    const draft: ScreeningDraft = {
+      pathway: state.pathway,
+      targetedModule: state.targetedModule,
+      answers: state.data,
+      currentStepIndex: state.currentStepIndex,
+      updatedAt: new Date().toISOString(),
+    };
+    timer.current = setTimeout(() => {
+      patientApi.saveDraft(draft).catch(() => {
+        // Not fatal: the screening can still be finished now, only "continue later" is lost.
       });
-    }
-  }, [state]);
+    }, DRAFT_SAVE_DELAY_MS);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [state.submitted, state.pathway, state.targetedModule, state.data, state.currentStepIndex]);
 
   const value = useMemo<ScreeningContextValue>(
     () => ({
@@ -191,11 +198,10 @@ export function ScreeningProvider({ children }: { children: ReactNode }) {
           field,
           value: value as ScreeningFormData[keyof ScreeningFormData],
         }),
-      loadSample: (data) => dispatch({ type: 'LOAD_SAMPLE', data }),
       goNext: () => dispatch({ type: 'GO_NEXT' }),
       goPrev: () => dispatch({ type: 'GO_PREV' }),
       goToStep: (index, returnToReview) => dispatch({ type: 'GO_TO_STEP', index, returnToReview }),
-      submitSuccess: (carePlan) => dispatch({ type: 'SUBMIT_SUCCESS', carePlan }),
+      submitSuccess: (record) => dispatch({ type: 'SUBMIT_SUCCESS', record }),
       restoreDraft: (draft) => dispatch({ type: 'RESTORE_DRAFT', draft }),
       reset: () => dispatch({ type: 'RESET' }),
       currentStepId: state.requiredSteps[state.currentStepIndex],

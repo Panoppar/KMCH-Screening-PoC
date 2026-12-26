@@ -4,8 +4,8 @@ import clsx from 'clsx';
 import { ArrowLeft, Check, ClipboardList, Footprints, HeartPulse, Sparkles, User } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useScreening } from '../../context/ScreeningContext';
-import { computeStages, DEEP_STEPS, MAIN_STAGES } from '../../utils/stages';
-import type { StepId } from '../../types/screening';
+import { computeStages, DEEP_STEPS, MAIN_STAGES } from 'kmch-screening-engine/utils/stages';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import {
   HotlineCard,
   MascotBubble,
@@ -18,8 +18,8 @@ import {
 } from '../kq';
 import { DynamicStepRenderer } from './DynamicStepRenderer';
 import { MedalScreen } from '../gamify/MedalScreen';
-import { hasDmHtFollowup, historyPartSlugs, partCount } from '../../utils/stepParts';
-import { missingAnswers } from '../../utils/requiredAnswers';
+import { hasDmHtFollowup, historyPartSlugs, partCount } from 'kmch-screening-engine/utils/stepParts';
+import { missingAnswers } from 'kmch-screening-engine/utils/requiredAnswers';
 import styles from './CoreForm.module.css';
 
 const STAGE_ICONS: Record<1 | 2 | 3, ReactNode> = {

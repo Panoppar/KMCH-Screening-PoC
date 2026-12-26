@@ -4,7 +4,7 @@ import { defaultOptionIcon } from './optionIcons';
 export interface RadioOption<T extends string> {
   value: T;
   label: string;
-  /** Picture shown before the label. Omit = automatic for yes/no/unknown/none. */
+  /** Picture shown before the label. Omit = automatic for yes/no/unknown/none; null = no picture. */
   icon?: ReactNode;
 }
 
@@ -23,7 +23,7 @@ export function RadioGroup<T extends string>({ name, options, value, onChange, v
     <div className={`option-group ${vertical ? 'vertical' : ''} ${columns ? `cols-${columns}` : ''}`}>
       {options.map((opt) => {
         const selected = value === opt.value;
-        const icon = opt.icon ?? defaultOptionIcon(opt.value);
+        const icon = opt.icon === undefined ? defaultOptionIcon(opt.value) : opt.icon;
         return (
           <label key={opt.value} className={`option-pill ${selected ? 'selected' : ''}`}>
             <input

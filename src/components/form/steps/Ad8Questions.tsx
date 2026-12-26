@@ -1,6 +1,6 @@
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { AD8_INSTRUCTION, AD8_ITEMS, AD8_OPTIONS } from '../../../data/ad8Items';
-import type { Ad8Response } from '../../../types/screening';
+import { AD8_INSTRUCTION, AD8_ITEMS, AD8_OPTIONS } from 'kmch-screening-engine/data/ad8Items';
+import type { Ad8Response } from 'kmch-screening-engine/types/screening';
 import { FormField } from '../../common/FormField';
 import { RadioGroup } from '../../common/RadioGroup';
 import { InfoRow } from '../../kq';

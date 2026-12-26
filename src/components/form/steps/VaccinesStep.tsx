@@ -14,10 +14,10 @@ import type { ReactNode } from 'react';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { CollectibleCard, CollectionMeter, InfoRow } from '../../kq';
 import { useScreening } from '../../../context/ScreeningContext';
-import { VACCINE_LABELS } from '../../../data/careRuleTables';
-import type { VaccineScreeningKey } from '../../../types/screening';
-import type { StepPartProps } from '../../../utils/stepParts';
-import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from '../../../utils/vaccineEligibility';
+import { VACCINE_LABELS } from 'kmch-screening-engine/data/careRuleTables';
+import type { VaccineScreeningKey } from 'kmch-screening-engine/types/screening';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
+import { applicableVaccineKeys, VACCINE_ITEMS_PER_PAGE } from 'kmch-screening-engine/utils/vaccineEligibility';
 
 const VACCINE_KEYS: VaccineScreeningKey[] = ['influenza', 'td_tdap', 'pneumococcal', 'shingles', 'hpv', 'hepb'];
 

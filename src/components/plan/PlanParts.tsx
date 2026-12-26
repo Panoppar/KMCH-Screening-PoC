@@ -15,11 +15,12 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { Availability } from '../../data/planItems';
-import type { CostKind, DisplayRow, PackageDisplay } from '../../utils/carePlanDisplay';
-import type { TimeWindowCode } from '../../types/screening';
+import type { Availability } from 'kmch-screening-engine/data/planItems';
+import type { CostKind, DisplayRow, PackageDisplay } from 'kmch-screening-engine/utils/carePlanDisplay';
+import type { TimeWindowCode } from 'kmch-screening-engine/types/screening';
 import { summaryIcon, toneOf, useCardCost, usePick, type Tone } from './planHelpers';
-import type { SummaryRow } from '../../utils/patientSummary';
+import type { SummaryRow } from 'kmch-screening-engine/utils/patientSummary';
+import { useBookPackage } from './BookingContext';
 import styles from './Plan.module.css';
 
 /* ---------- Badges ---------- */
@@ -203,7 +204,7 @@ export function PackageOverlapCard({ pkg, onOpen }: { pkg: PackageDisplay; onOpe
   const pick = usePick();
   const p = t.results.plan;
   const [open, setOpen] = useState(false);
-  const [booked, setBooked] = useState(false);
+  const book = useBookPackage();
   const overlap = pkg.overlaps.length;
   const extra = pkg.extras.length + (pkg.moreExtras ? 1 : 0);
 
@@ -248,15 +249,11 @@ export function PackageOverlapCard({ pkg, onOpen }: { pkg: PackageDisplay; onOpe
         )}
       </div>
 
-      {pkg.bookable ? (
-        <button
-          type="button"
-          className={clsx(styles.bookBtn, styles.pkgBook, booked && styles.bookBtnDone)}
-          disabled={booked}
-          onClick={() => setBooked(true)}
-        >
-          {booked ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <CalendarPlus size={14} aria-hidden="true" />}
-          {booked ? p.booked : p.bookNow}
+      {pkg.ageNote && <p className={styles.pkgAgeNoteSmall}>{pick(pkg.ageNote)}</p>}
+      {pkg.bookable && book ? (
+        <button type="button" className={clsx(styles.bookBtn, styles.pkgBook)} onClick={() => book(pkg.code)}>
+          <CalendarPlus size={14} aria-hidden="true" />
+          {language === 'th' ? 'จองคิว' : 'Book'}
         </button>
       ) : (
         <p className={styles.pkgClosed}>{language === 'th' ? 'ยังไม่เปิดให้บริการ' : 'Not open for booking yet'}</p>

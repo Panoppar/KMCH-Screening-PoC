@@ -3,7 +3,7 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { useScreening } from '../../../context/ScreeningContext';
 import { FormField } from '../../common/FormField';
 import { InfoTip, LevelLegend, LevelScale } from '../../kq';
-import type { StepPartProps } from '../../../utils/stepParts';
+import type { StepPartProps } from 'kmch-screening-engine/utils/stepParts';
 
 /** ST-5 stress assessment, Department of Mental Health - wording as in the official form. */
 const ITEMS_TH = [

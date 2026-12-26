@@ -1,4 +1,4 @@
-import type { StepId } from '../../types/screening';
+import type { StepId } from 'kmch-screening-engine/types/screening';
 import { ConsentStep } from './steps/ConsentStep';
 import { DemographicsStep } from './steps/DemographicsStep';
 import { HistoryStep } from './steps/HistoryStep';
