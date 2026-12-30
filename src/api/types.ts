@@ -69,3 +69,10 @@ export interface BookingHandoffResponse {
 
 // Admin-only types (AdminSession, DashboardData, AdminFlagRow/List, Export*)
 // live in the separate admin project now, not here.
+
+/** POST /satisfaction - public survey, no patient identity attached. */
+export interface SatisfactionRequest {
+  overallScore: number;
+  willReturn: boolean;
+  willRecommend: boolean;
+}
