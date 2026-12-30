@@ -143,6 +143,9 @@ export async function mockFetch(method: string, fullPath: string, token: string 
       return { status: 204 };
     }
   }
+  if (path === '/satisfaction' && method === 'POST') {
+    return { status: 204 };
+  }
   if (path === '/booking-handoffs' && method === 'POST') {
     const req = toCamel<BookingHandoffRequest>(body);
     if (!BOOKABLE_PACKAGE_IDS.includes(req.packageCode)) {
