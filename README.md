@@ -1,5 +1,9 @@
 # KMCH Proactive Health Screening — patient app (feature/patient-app-only)
 
+<!-- kmch-stack:start -->
+> Part of the **KMCH stack**. How the repos fit together: [stack overview](https://github.com/Panoppar/kmch-bi/blob/main/docs/stack.md). Related repos are listed at the end of this page.
+<!-- kmch-stack:end -->
+
 Health screening for King Mongkut Chaokhunthahan Hospital (KMCH), part of the
 Digital Healthcare Platform. Patient app only — opened from the hospital LINE
 (LIFF): screening questionnaire, plain-language care plan, package booking
@@ -57,3 +61,20 @@ integration-test stack.
 
 Clinical thresholds and rule IDs follow `KMCH_Risk_Screening_Care_Plan_IOC_v1.3.1`
 and the Display Spec v0.2. Patient wording is a draft for hospital review.
+
+<!-- kmch-stack-repos:start -->
+## Related repositories
+
+Part of the KMCH stack; see the [stack overview](https://github.com/Panoppar/kmch-bi/blob/main/docs/stack.md) for how they fit together, ports and the order to start them in.
+
+| Repo | What |
+|---|---|
+| [KMCH-Screening-PoC](https://github.com/Panoppar/KMCH-Screening-PoC) (this repo) | Patient screening app (LINE LIFF) and satisfaction survey |
+| [kmch-screening-backend](https://github.com/Panoppar/kmch-screening-backend) | Screening API |
+| [kmch-screening-db](https://github.com/Panoppar/kmch-screening-db) | Screening database migrations (golang-migrate) |
+| [kmch-screening-engine](https://github.com/Panoppar/kmch-screening-engine) | Shared scoring engine and types for the app and the API |
+| [csvdyn](https://github.com/Panoppar/csvdyn) | Desktop app that de-identifies hospital CSV exports on the staff PC |
+| [kmch-admin](https://github.com/Panoppar/kmch-admin) | Staff upload page: lands csvdyn output in the warehouse |
+| [kmch-bi](https://github.com/Panoppar/kmch-bi) | Data warehouse (bronze/silver/gold), pipeline and Metabase dashboards |
+| [ML](https://github.com/Panoppar/ML) | Area clustering and priority models on the warehouse |
+<!-- kmch-stack-repos:end -->
