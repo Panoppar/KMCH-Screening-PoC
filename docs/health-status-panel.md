@@ -1,4 +1,4 @@
-# Health Status Panel — วางลง KMCH-Screening-PoC
+# Health Status Panel — วางลง kmch-screening-frontend
 
 หน้า "สถานะสุขภาพล่าสุด" ตามดีไซน์ S1: วงล้อรายด้านที่แตะได้ + รูป LINE ตรงกลาง + การ์ดปัดขวา + ข้อย่อยที่กดได้ + แผ่นรายละเอียด
 
