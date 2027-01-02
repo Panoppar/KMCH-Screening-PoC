@@ -24,16 +24,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: kmch-screening-frontend
-      - uses: actions/checkout@v4
-        with:
-          repository: Panoppar/kmch-screening-engine
-          path: kmch-screening-engine
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install && npm run build --if-present
-        working-directory: kmch-screening-engine
-      - run: npm install && npm run build
+      - run: npm ci && npm run build
         working-directory: kmch-screening-frontend
       - name: Production bundle has no dev code
         working-directory: kmch-screening-frontend

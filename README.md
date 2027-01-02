@@ -19,13 +19,14 @@ their own repos now, not this one:
 
 Scoring itself (`scoreScreening`, the rule tables, `ScreeningFormData`/
 `CarePlan` types) is **not** in this repo — see `kmch-screening-engine`, a
-sibling checkout this app depends on via `"file:../kmch-screening-engine"`
-in `package.json` (see that repo's README for why it's wired this way, not
-as a normal npm install).
+package installed from a pinned tag on GitHub
+(`"github:Panoppar/kmch-screening-engine#v0.1.0"` in `package.json`). It must
+match the backend's tag; see the engine's README, "Versioning".
 
 ## Run it
 
-Needs `../kmch-screening-engine` checked out as a sibling folder.
+`npm install` fetches and builds the engine from GitHub. To try an unreleased
+engine change, `npm install ../kmch-screening-engine` and don't commit that.
 
 ```bash
 npm install
