@@ -18,7 +18,14 @@ const FREQ_OPTIONS_EN = ['Never', 'Monthly or less', '2-4 times/month', '2-3 tim
 const QTY_OPTIONS_TH = ['1-2 ดื่ม', '3-4 ดื่ม', '5-6 ดื่ม', '7-9 ดื่ม', '10 ดื่มขึ้นไป'];
 const QTY_OPTIONS_EN = ['1-2 drinks', '3-4 drinks', '5-6 drinks', '7-9 drinks', '10+ drinks'];
 
-/** Number-chip faces for the quantity answers (value order matches the option arrays above). */
+/** Number-chip faces for the frequency / quantity answers (value order matches the option arrays above). */
+const FREQ_CHIPS = [
+  { value: '–', unit: { th: 'ไม่เคยดื่ม', en: 'never' } },
+  { value: '1', unit: { th: 'หรือน้อยกว่า/เดือน', en: 'or less/month' } },
+  { value: '2–4', unit: { th: '/เดือน', en: '/month' } },
+  { value: '2–3', unit: { th: '/สัปดาห์', en: '/week' } },
+  { value: '4+', unit: { th: '/สัปดาห์', en: '/week' } },
+];
 const QTY_CHIPS = ['1–2', '3–4', '5–6', '7–9', '10+'];
 
 export function LifestyleStep({ part = 0 }: StepPartProps) {
@@ -113,14 +120,18 @@ export function LifestyleStep({ part = 0 }: StepPartProps) {
         <>
           <h2 className="section-heading mt-3">{isTh ? 'เครื่องดื่มแอลกอฮอล์ (ใน 12 เดือนที่ผ่านมา)' : 'Alcohol (last 12 months)'}</h2>
           <FormField required label={isTh ? '1. ดื่มบ่อยแค่ไหน' : '1. How often do you drink?'} wide>
-            {/* Written-out answers (no symbols such as "≤"), one per line. */}
-            <RadioGroup
-              name="auditC0"
-              vertical
-              value={d.auditC[0] == null ? null : String(d.auditC[0])}
-              onChange={(v) => setAuditC(0, Number(v))}
-              options={(isTh ? FREQ_OPTIONS_TH : FREQ_OPTIONS_EN).map((label, i) => ({ value: String(i), label }))}
-            />
+            <ChoiceGroup columns={5}>
+              {FREQ_CHIPS.map((c, idx) => (
+                <NumericChip
+                  key={idx}
+                  value={c.value}
+                  unit={isTh ? c.unit.th : c.unit.en}
+                  ariaLabel={(isTh ? FREQ_OPTIONS_TH : FREQ_OPTIONS_EN)[idx]}
+                  selected={d.auditC[0] === idx}
+                  onSelect={() => setAuditC(0, idx)}
+                />
+              ))}
+            </ChoiceGroup>
           </FormField>
 
           {d.auditC[0] !== 0 && (
