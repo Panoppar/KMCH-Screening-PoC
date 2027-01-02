@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "dev:mock": "vite --mode mock"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-thai": "^5.3.0",

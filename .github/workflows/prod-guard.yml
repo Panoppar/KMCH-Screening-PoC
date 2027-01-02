@@ -1,0 +1,43 @@
+# main must stay deployment-ready: development tools live on the dev branch.
+name: prod-guard
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  no-dev-only-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if dev-only files are on main
+        run: |
+          bad=0
+          for p in src/dev .env.mock Dockerfile.dev dev; do
+            if [ -e "$p" ]; then echo "::error::$p is dev-only (dev branch), not allowed on main"; bad=1; fi
+          done
+          if grep -nE "VITE_(SKIP_LINE_AUTH|USE_MOCK_API)" Dockerfile; then echo "::error::the production Dockerfile must not take dev switches"; bad=1; fi
+          exit $bad
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kmch-screening-frontend
+      - uses: actions/checkout@v4
+        with:
+          repository: Panoppar/kmch-screening-engine
+          path: kmch-screening-engine
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npm run build --if-present
+        working-directory: kmch-screening-engine
+      - run: npm install && npm run build
+        working-directory: kmch-screening-frontend
+      - name: Production bundle has no dev code
+        working-directory: kmch-screening-frontend
+        run: |
+          if cat dist/assets/*.js | grep -nE "mockFetch|docker-test-user|U-dev-0001"; then
+            echo "::error::dev-only code found in the production bundle"; exit 1
+          fi

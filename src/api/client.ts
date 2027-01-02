@@ -23,9 +23,19 @@ type TokenGetter = () => string | null;
 /**
  * One function for every API call. Bodies are sent as snake_case JSON and
  * replies converted back to camelCase. In development with VITE_USE_MOCK_API=true
- * the call is answered in the browser by src/dev/mockApi; that branch is removed
- * from production builds because import.meta.env.DEV is false there.
+ * the call is answered in the browser by src/dev/mockApi, which exists only on
+ * the dev branch (main has no mock code); that branch is removed from
+ * production builds because import.meta.env.DEV is false there.
  */
+type MockModule = {
+  mockFetch: (
+    method: string,
+    path: string,
+    token: string | null | undefined,
+    body: unknown,
+  ) => Promise<{ status: number; body?: unknown } & Record<string, unknown>>;
+};
+
 export async function send(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
@@ -36,7 +46,10 @@ export async function send(
   const payload = body === undefined ? undefined : toSnake(body);
 
   if (import.meta.env.DEV && config.useMockApi) {
-    const { mockFetch } = await import('../dev/mockApi');
+    // import.meta.glob finds nothing on main, where src/dev/ does not exist.
+    const load = import.meta.glob<MockModule>('../dev/mockApi.ts')['../dev/mockApi.ts'];
+    if (!load) throw new ApiError(0, 'no_mock_api', 'The mock API is only on the dev branch (src/dev/mockApi.ts)');
+    const { mockFetch } = await load();
     const res = await mockFetch(method, path, token, payload);
     if (res.status >= 400) {
       const err = (res.body ?? {}) as { error?: { code?: string; message?: string } };

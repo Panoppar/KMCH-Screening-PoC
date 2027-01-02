@@ -65,7 +65,8 @@ export async function initLine(): Promise<LineState> {
   // bearer token the backend's own LINE_AUTH_DEV_BYPASS accepts as the user id
   // directly (see docker-compose.yml). Takes priority over VITE_LIFF_ID so it also
   // works for testing against the real backend, not just the mock API.
-  if (config.skipLineAuth) {
+  // import.meta.env.MODE is replaced at build time, so a production build drops this block.
+  if (import.meta.env.MODE === 'devstack' && config.skipLineAuth) {
     current = { userId: 'docker-test-user-1', displayName: 'Docker Test User', idToken: 'docker-test-user-1' };
     return { status: 'ready', session: current };
   }

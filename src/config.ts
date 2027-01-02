@@ -20,7 +20,8 @@ export const config = {
    * Dev/test only: skip the LINE login gate entirely and go straight to the app,
    * sending a fixed dev bearer token on every API call. Pairs with the backend's
    * own LINE_AUTH_DEV_BYPASS, which must also be on for that token to be accepted.
-   * Must be unset in production.
+   * Honoured only in a `vite build --mode devstack` build (the dev branch's
+   * Dockerfile.dev); a normal production build ignores it, whatever is set.
    */
-  skipLineAuth: env.VITE_SKIP_LINE_AUTH === 'true',
+  skipLineAuth: env.MODE === 'devstack' && env.VITE_SKIP_LINE_AUTH === 'true',
 };

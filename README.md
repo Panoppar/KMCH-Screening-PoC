@@ -1,4 +1,4 @@
-# KMCH Proactive Health Screening — patient app (feature/patient-app-only)
+# kmch-screening-frontend — KMCH Proactive Health Screening patient app
 
 <!-- kmch-stack:start -->
 > Part of the **KMCH stack**. How the repos fit together: [stack overview](https://github.com/Panoppar/kmch-bi/blob/main/docs/stack.md). Related repos are listed at the end of this page.
@@ -29,35 +29,39 @@ Needs `../kmch-screening-engine` checked out as a sibling folder.
 
 ```bash
 npm install
-npm run dev:mock   # in-browser mock API, no real backend or LINE needed
-                   #   http://localhost:5173/
+npm run dev        # against a real backend (set VITE_API_BASE_URL)
 npm run build      # type check + production build into dist/
 ```
 
 Configuration is by `VITE_*` environment variables: see `.env.example`.
-The mock API and sample patients (`src/dev/`) are never included in a
-production build.
 
-### Testing against the real backend without a real LINE login
+### Branches: main is production, dev has the development tools
 
-Set `VITE_SKIP_LINE_AUTH=true` (see `.env.example`) to skip the LIFF/LINE
-login screen entirely and go straight to the assessment form, using a fixed
-dev bearer token. This only works against a backend running with
-`LINE_AUTH_DEV_BYPASS=true` (never production) — see
-`kmch-screening-backend`'s docker-compose.yml, which sets both for its local
-integration-test stack.
+- `main` is deployment-ready: no mock API, no sample patients, and the
+  production build cannot skip the LINE login.
+- `dev` is `main` plus development tools only: the in-browser mock API and
+  sample patients (`src/dev/`, `.env.mock`) and `Dockerfile.dev`, which builds
+  with `--mode devstack` so `VITE_SKIP_LINE_AUTH=true` skips LINE against a
+  backend running `LINE_AUTH_DEV_BYPASS=true` (the backend's dev-branch test
+  stack). See `dev/README.md` on that branch.
+- Work goes to `main` (feature branch → pull request); `main` is merged into
+  `dev`, never the other way. A check on `main` fails if dev-only files
+  appear there.
+
+Other documents: [docs/poc-documentation.html](docs/poc-documentation.html)
+(PoC documentation), [docs/health-status-panel.md](docs/health-status-panel.md)
+(health status panel design).
 
 ## Structure
 
 - `src/api/` — API client, wire types (`src/api/types.ts`), request mapping
-- `src/line/` — LIFF sign-in and LINE ID token (`VITE_SKIP_LINE_AUTH` bypass included)
+- `src/line/` — LIFF sign-in and LINE ID token (the LINE skip works only in a dev-branch `devstack` build)
 - `src/utils/toHealthStatus.ts`, `src/utils/historySummary.ts` — display-only
   adapters that stay here because they depend on this app's own component
   types/API types; everything else that used to be in `src/utils/`, plus all
   of `src/engine/`, `src/data/` and `src/types/`, moved to
   `kmch-screening-engine`
 - `src/pages/`, `src/components/` — patient app screens
-- `src/dev/` — development only: sample patients and the mock API
 
 Clinical thresholds and rule IDs follow `KMCH_Risk_Screening_Care_Plan_IOC_v1.3.1`
 and the Display Spec v0.2. Patient wording is a draft for hospital review.
